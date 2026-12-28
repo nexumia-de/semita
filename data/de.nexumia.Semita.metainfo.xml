@@ -61,62 +61,78 @@
   <screenshots>
     <screenshot type="default">
       <caption>Every level of the building on one map, with your position</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/map-phone-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.3.0/map-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Every level of the building on one map, with your position</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/map-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.3.0/map-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>The way to a room, step by step over all levels</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/route-phone-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.3.0/route-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>The way to a room, step by step over all levels</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/route-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.3.0/route-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>All steps of a route at a glance</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/steps-phone-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.3.0/steps-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>All steps of a route at a glance</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/steps-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.3.0/steps-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Places are found while you type, also without network</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/search-phone-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.3.0/search-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Places are found while you type, also without network</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/search-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.3.0/search-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A place on the map, one tap away from its route</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/place-phone-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.3.0/place-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A place on the map, one tap away from its route</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/place-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.3.0/place-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>All toilets or lecture rooms at once, on every level</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/categories-phone-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.3.0/categories-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>All toilets or lecture rooms at once, on every level</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/categories-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.3.0/categories-desktop-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The schedule of the event, with the way to each room</caption>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.3.0/schedule-phone-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The schedule of the event, with the way to each room</caption>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.3.0/schedule-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Position only if you agree, and the map for use without network</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/preferences-phone-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.3.0/preferences-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Position only if you agree, and the map for use without network</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/preferences-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.3.0/preferences-desktop-light.png</image>
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.3.0" date="2026-12-28">
+      <description>
+        <ul>
+          <li>See the event's schedule as a timeline, jump from a place to what runs there and from an event to its place on the map</li>
+          <li>Your position is found again: the app now understands the answer of the map server.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-12-28">
       <description>
         <ul>
