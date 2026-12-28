@@ -132,6 +132,10 @@ def test_a_server_without_a_schedule_has_no_button(window, monkeypatch):
     until(lambda: window.venue and window.venue.index)
     assert not window.lookup_action("schedule").get_enabled()
     assert window.agenda.schedule is None
+    app = window.get_application()
+    app.activate_action("schedule", GLib.Variant("s", ""))
+    until(lambda: window.venue and window.venue.index)
+    assert window.navigation.get_visible_page() is window.map_page
 
 
 def test_no_schedule_and_trying_again(window, server):

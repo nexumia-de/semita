@@ -46,8 +46,10 @@ read. What the app uses of `schedule.conference`:
 `track` is null for 845 of the 1143 events and `type` is `other` for 488:
 the timeline shows the track, else the type unless it is "other". Times
 are shown in the offset the file gives them, not in the phone's time
-zone: the user is at the event. An event without an offset makes the file
-unreadable for the app; an address that is no `http(s)` one is dropped.
+zone: the user is at the event. An event the app cannot read (no title,
+room or offset, an odd duration) is left out and the others stay; a day
+without an offset makes the whole file unreadable. A duration may be
+`D:HH:MM`. An address that is no `http(s)` one is dropped.
 
 # Rooms on the map
 

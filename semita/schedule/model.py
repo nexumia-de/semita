@@ -1,6 +1,7 @@
 """A schedule in the format of the c3voc schedule.json as Python objects
 (docs/schedule.md). Fields the app does not use are left out."""
 
+import contextlib
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
@@ -19,7 +20,7 @@ class Room:
     def parse(cls, data):
         assembly = data.get("assembly") or {}
         return cls(
-            data["name"],
+            _text(data["name"]),
             data.get("guid") or "",
             assembly.get("name") or "",
             assembly.get("guid") or "",
@@ -44,24 +45,23 @@ class Event:
 
     @classmethod
     def parse(cls, data):
-        start = datetime.fromisoformat(data["date"])
-        if start.tzinfo is None:
-            raise ValueError("an event without a time zone")
-        hours, _, minutes = data["duration"].partition(":")
-        people = (person.get("public_name") or person.get("name") for person in data["persons"])
+        start = _moment(data["date"])
+        people = (
+            person.get("public_name") or person.get("name") for person in data.get("persons") or ()
+        )
         url = data.get("url")
         return cls(
             str(data.get("guid") or data["id"]),
-            data["title"],
+            _text(data["title"]),
             data.get("subtitle") or "",
             start,
-            start + timedelta(hours=int(hours), minutes=int(minutes or 0)),
-            data["room"],
+            start + _duration(data["duration"]),
+            _text(data["room"]),
             data.get("track") or "",
             data.get("type") or "",
             data.get("language") or "",
             (data.get("abstract") or data.get("description") or "").strip(),
-            tuple(name for name in people if name),
+            tuple(name for name in people if isinstance(name, str) and name),
             url if url and is_web_address(url) else None,
         )
 
@@ -79,11 +79,7 @@ class Day:
 
     @classmethod
     def parse(cls, data):
-        return cls(
-            int(data["index"]),
-            datetime.fromisoformat(data["day_start"]),
-            datetime.fromisoformat(data["day_end"]),
-        )
+        return cls(int(data["index"]), _moment(data["day_start"]), _moment(data["day_end"]))
 
     def holds(self, moment):
         return self.start <= moment < self.end
@@ -114,16 +110,46 @@ def parse(data):
     """A Schedule of the decoded file. ValueError, KeyError or TypeError
     for anything else."""
     conference = data["schedule"]["conference"]
-    events = [
-        Event.parse(event)
-        for day in conference["days"]
-        for listed in day["rooms"].values()
-        for event in listed
-    ]
+    events = []
+    for day in conference["days"]:
+        for listed in day["rooms"].values():
+            for event in listed:
+                # One event the app cannot read does not take the others away.
+                with contextlib.suppress(ValueError, KeyError, TypeError, AttributeError):
+                    events.append(Event.parse(event))
     events.sort(key=lambda event: (event.start, event.room, event.title))
     return Schedule(
         conference.get("title") or "",
         tuple(sorted((Day.parse(day) for day in conference["days"]), key=lambda day: day.start)),
-        tuple(Room.parse(room) for room in conference.get("rooms") or ()),
+        tuple(_rooms(conference.get("rooms") or ())),
         tuple(events),
     )
+
+
+def _rooms(listed):
+    for room in listed:
+        with contextlib.suppress(ValueError, KeyError, TypeError, AttributeError):
+            yield Room.parse(room)
+
+
+def _text(value):
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("a name is missing")
+    return value
+
+
+def _moment(text):
+    """A time with its offset: one without cannot be compared with now."""
+    moment = datetime.fromisoformat(text)
+    if moment.tzinfo is None:
+        raise ValueError("a time without a time zone")
+    return moment
+
+
+def _duration(text):
+    """ "HH:MM", or "D:HH:MM" for more than a day."""
+    parts = [int(part) for part in text.split(":")]
+    if len(parts) not in (2, 3) or min(parts) < 0:
+        raise ValueError("no duration")
+    *days, hours, minutes = parts
+    return timedelta(days=sum(days), hours=hours, minutes=minutes)

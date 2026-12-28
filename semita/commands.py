@@ -60,6 +60,9 @@ def _show_categories(window, *names):
 
 def _schedule(window, name):
     """Of the event, or of the place `name`."""
+    if not window.agenda.available:
+        window.toast("This map has no schedule")
+        return
     place = _place(window, name) if name else None
     if name and place is None:
         return

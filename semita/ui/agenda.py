@@ -29,6 +29,11 @@ class Agenda:
         self.places_version = 0  # grows when rooms may be other places
         self._places = {}  # room name → place
 
+    @property
+    def available(self):
+        """Whether this server's event has a schedule the app knows of."""
+        return self._address is not None
+
     def open(self, client):
         """Another server: nothing of the old schedule stays."""
         self._address = development.schedule_address(client.server)

@@ -66,11 +66,39 @@ def test_another_file_is_no_schedule(broken):
         parse(broken)
 
 
-def test_an_event_without_a_time_zone_is_refused(recorded):
+def test_a_day_without_a_time_zone_is_refused(recorded):
     data = recorded("schedule")
-    data["schedule"]["conference"]["days"][1]["rooms"]["access"][0]["date"] = "2026-12-28T11:00:00"
+    data["schedule"]["conference"]["days"][0]["day_start"] = "2026-12-27T06:00:00"
     with pytest.raises(ValueError):
         parse(data)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"room": None},
+        {"title": None},
+        {"duration": None},
+        {"duration": "soon"},
+        {"date": "2026-12-28T11:00:00"},
+    ],
+)
+def test_an_event_the_app_cannot_read_is_left_out(recorded, change):
+    data = recorded("schedule")
+    data["schedule"]["conference"]["days"][1]["rooms"]["access"][0].update(change)
+    data["schedule"]["conference"]["rooms"].append({"name": None})
+    schedule = parse(data)
+    assert len(schedule.events) == 8
+    assert len(schedule.rooms) == 4
+
+
+def test_people_may_be_missing_and_an_event_may_last_days(recorded):
+    data = recorded("schedule")
+    event = data["schedule"]["conference"]["days"][1]["rooms"]["access"][0]
+    event.update({"persons": None, "duration": "1:02:30"})
+    first = parse(data).events[0]
+    assert first.people == ()
+    assert first.end - first.start == timedelta(days=1, hours=2, minutes=30)
 
 
 def test_only_web_pages_are_links(recorded):

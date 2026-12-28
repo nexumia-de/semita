@@ -162,7 +162,7 @@ class SchedulePage(Adw.NavigationPage):
         first = None
         for event in events:
             place = self._agenda.place_of(event)
-            if place is self.place:
+            if place is not None and self.place is not None and place.id == self.place.id:
                 place = None  # the user comes from there
             row = EventRow(event, now, place, self._agenda.show_place)
             if first is None and event.end > now:
