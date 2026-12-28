@@ -179,3 +179,18 @@ def test_a_new_download_ends_the_offer_to_undo(user, dialog):
     until(lambda: gone)
     assert group._undo is None
     group.button.emit("clicked")
+
+
+def test_an_unexpected_end_is_told_too(user, dialog, monkeypatch):
+    """Such an exception has no `kind`."""
+    toasts = []
+    monkeypatch.setattr(user.window, "toast", lambda title, *_: toasts.append(title))
+
+    def broken(*_args):
+        raise ValueError
+
+    monkeypatch.setattr(user.window.client, "has_tile", broken)
+    dialog.offline.button.emit("clicked")
+    dialog.close()
+    until(lambda: toasts)
+    assert toasts == ["The offline map is not complete"]

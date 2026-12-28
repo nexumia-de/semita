@@ -78,6 +78,7 @@ The files of the first four rows do not use GTK.
 - **Zoom** goes from the whole map (at least -2) to 6. Tiles are one
   zoom finer on screens with scale 2 and more. Tile edges are rounded to
   device pixels, so seams cannot appear at fractional zooms.
+- **First view:** fitted again after a resize until the map is moved.
 - **Loading:** the coarsest tiles first, then from the middle outwards.
   A missing tile shows the coarser or finer ones that are there; for one
   that fails the next coarser one is asked for, which may be stored. Tiles

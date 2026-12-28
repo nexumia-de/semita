@@ -83,6 +83,7 @@ class MapView(Adw.Bin):
         self.view = Viewport(0, 0, 0, 0, 0)
         # What to show once the size is known: a function of a viewport.
         self._at_start = lambda view: view.fitting(initial_bounds or bounds, self._insets)
+        self._started = None  # that function and the view it gave
         # Nothing in the map may hold it, or it is never freed
         # (phosh-toolkit docs/closed-pages.md).
         this = self.weak_ref()
@@ -268,11 +269,16 @@ class MapView(Adw.Bin):
         if width <= 0 or height <= 0:
             return
         if (width, height) != (self.view.width, self.view.height):
+            start = self._at_start
+            if start is None and self._started and self._started[1] == self.view:
+                # A window may be drawn once before the compositor sizes it.
+                start = self._started[0]
             self.view = replace(self.view, width=width, height=height)
-            if self._at_start:
-                self.view = self._at_start(self.view)
+            if start:
+                self.view = start(self.view)
                 self._at_start = None
             self.view = self.view.clamped(self._bounds)
+            self._started = (start, self.view) if start else None
         view, level = self.view, self._level
         surface = self.get_native().get_surface()
         palette = Palette(*(swatch.get_color() for swatch in self._swatches))
