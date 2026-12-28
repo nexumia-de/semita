@@ -1,7 +1,7 @@
 ---
 type: Concept
 title: Schedule of the event
-description: Where the schedule comes from, its format, how its rooms are found on the map (checked with 40C3), the package semita/schedule, the timeline pages and the ways between timeline and map.
+description: Where the schedule comes from, its format, how its rooms are found on the map (checked with 40C3), the package semita/schedule, the timeline pages, where a timeline opens and the ways between timeline and map.
 tags: [schedule, timeline, data, ui]
 resource: ../semita/schedule/
 generated: { by: claude-code/2.1.358, at: 2026-12-28T13:30:00Z }
@@ -10,6 +10,12 @@ sources:
   - id: schedule
     resource: https://api.events.ccc.de/congress/2026/schedule.json
     title: Schedule of 40C3, read on 2026-12-28
+  - id: gtk
+    resource: https://github.com/GNOME/gtk/tree/4.24.0
+    title: GTK 4.24.0 and 4.14.5, gdkframeclock.c, gdksurface.c, gtkwindow.c, gtklistbox.c, gtkviewport.c and gtkadjustment.c
+  - id: adw
+    resource: https://github.com/GNOME/libadwaita/blob/1.10.0/src/adw-navigation-view.c
+    title: libadwaita 1.10.0 and 1.5.0, adw-navigation-view.c
 ---
 
 The owner asked for the event's calendar in the app (issue 32): a
@@ -73,10 +79,12 @@ assembly are one place.
 |---|---|
 | `schedule/model.py` | `Schedule`, `Day`, `Room`, `Event`; `parse(data)` |
 | `schedule/rooms.py` | `match()` |
+| `schedule/current.py` | `current_day()`, `current_event()`: where a timeline opens |
 | `schedule/sources.py` | `schedule_address(server)` |
 | `api/client.py` | `Client.document(url, parse)`: JSON of another address, in the data cache with its `ETag` |
 | `ui/agenda.py` | `Agenda`: loads, matches, tells the place card, opens the pages |
 | `ui/schedule_page.py`, `event_row.py` | the timeline |
+| `ui/event_list.py` | `EventList`: its rows, and where the list stands |
 | `ui/event_page.py` | one event |
 | `ui/times.py` | texts for times |
 
@@ -91,10 +99,9 @@ holds nothing about the user.
 - **Timeline** (`SchedulePage`): the events of one day in the order of
   their start, each with start and end, title, room and track. The days
   are buttons in the bottom bar (a drop-down above five days). It opens
-  on the first day that still has something to come and scrolls to the
-  first event that has not ended. What runs is bold and says "Now", what
-  is over is dimmed. A time grid with a column per room was not built:
-  69 rooms do not fit 360 px, and nothing scrolls sideways
+  [at the current time](#where-the-timeline-opens). What runs is bold and
+  says "Now", what is over is dimmed. A time grid with a column per room
+  was not built: 69 rooms do not fit 360 px, and nothing scrolls sideways
   ([adaptive UI](../../phosh-toolkit/docs/adaptive-libadwaita.md)).
 - **From the map to the timeline**: the search bar has a schedule button
   (whole event). The card of a chosen place with events says what runs
@@ -112,6 +119,48 @@ holds nothing about the user.
 Tried on 2026-12-28 with the invented venue (`tests/demo_schedule.py`,
 today and tomorrow) at 360×720 and 1000×700, and with the live schedule
 of 40C3 on synthetic tiles: the 389 rows of its second day are made in 48 ms on the cloud host. Not verified: a phone.
+
+# Where the timeline opens
+
+At the current time, each time it is opened, also the one of a place
+(asked for by the owner on 2026-12-28). `schedule/current.py` says what
+that is:
+
+- **Day**: the one that is on or comes next, unless all its events are
+  over, else the last one with events.
+- **Event** on a day that is on: the first still running of those that
+  began last, else the next to come, else the last one. Not simply the
+  first still running: a workshop from 10:00 to 22:00 held the second day
+  of 40C3 at 10:00 all afternoon. What still runs from earlier is above
+  and says "Now". Tried with the schedule of 40C3 for every five minutes
+  of its days: the event at the upper edge had been running for at most
+  1:55 h.
+- On another day, also before and after the event: the top.
+- Moments are compared, so the time zone of the phone does not matter.
+
+The list goes there only when the page opens or another day is chosen.
+Coming back from an event's page or to the open app does not move it.
+When newer data arrives, the event at the upper edge stays where it is,
+the keyboard focus stays with its event, and a list at the top stays at
+the top.
+
+`EventList` takes the position before the first picture is drawn: nobody
+waits for it or sees the list move. It rests on this, read in the
+sources[^gtk][^adw]. The timeline's tests pass with GTK 4.14.5 and
+libadwaita 1.5.0 and, on X11 and on Wayland, with 4.24.1 and 1.10.0 from
+Ubuntu 26.10:
+
+- Rows have no size before the next layout. GTK lays out in the `layout`
+  signal of the frame clock and, asked for another layout, repeats it
+  before it draws (at most four rounds). So a handler after GTK's own can
+  measure the rows and still set the scroll position for this picture.
+- `AdwNavigationView` moves the focus into a page as soon as it is
+  pushed, the list box gives it to its `focus-child`, else to its first
+  row, and the viewport scrolls there within 0.2 s.
+- When the focused row is removed, the window moves the focus on after
+  the next picture, to the first row: a refilled list would go back to
+  the top. The new row of the event therefore takes the focus at once.
+- `Gtk.Adjustment.set_value()` ends a scroll animation that is running.
 
 # Licence
 

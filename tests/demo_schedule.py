@@ -11,6 +11,7 @@ DAY_START = 6
 # room, start, minutes, title, track, people; "+" before the start: tomorrow
 EVENTS = (
     ("Hall 1", "10:00", 30, "Opening", "Community", ("Ada",)),
+    ("Somewhere Else", "10:00", 720, "Repair Table, Open All Day", "", ()),
     ("Hall 1", "11:00", 60, "Maps of Buildings Nobody Has Drawn Yet", "Science", ("Lin", "Noor")),
     ("Hall 2", "11:00", 40, "Finding the Way Without a Satellite", "Hardware", ("Tomé",)),
     ("Workshop A", "11:30", 90, "Solder Your First Badge", "", ()),

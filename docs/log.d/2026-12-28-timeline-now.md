@@ -1,0 +1,3 @@
+* **Fix**: the [timeline](../schedule.md#where-the-timeline-opens) opens at the current time. It took the first event that had not ended, so a workshop from 10:00 to 22:00 held the second day of 40C3 at 10:00 all afternoon, and data that arrived while the page opened left it at the top.
+* **Fix**: newer data leaves the timeline where the user reads; it went back to the top when the keyboard focus was in the list, which it is after opening.
+* **Decision**: it goes to the current time only when the page opens or another day is chosen, not on the way back from an event's page or to the open app: the user may be reading.
