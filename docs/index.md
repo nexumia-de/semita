@@ -28,6 +28,8 @@ Change history: one file per entry in [log.d/](log.d/).
 * [Offline maps](offline-maps.md) - The package `semita/offline`: which tiles, how a download runs and goes on, deleting with Undo.
 * [Locator](locator.md) - The package `semita/position`: scan, states, pace; how the window uses it.
 * [Visual design](design.md) - Raspberry accent, layout of the map page, own icons.
+* [Privacy](privacy.md) - What the server learns and when, what is stored where, why each Flatpak permission is needed.
+* [Actions from outside](commands.md) - The `app.*` actions for `gapplication`, keyboard shortcuts and the release screenshots.
 * [Development environment](dev-environment.md) - Setup, check, screenshots, hosts, test data.
 * [Dependencies](dependencies.md) - Bundled modules with version and licence.
 

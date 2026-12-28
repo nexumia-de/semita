@@ -14,6 +14,7 @@ from phosh_toolkit import feedback, http, style, whats_new  # noqa: E402
 from semita import APP_ID, NAME, REPO, USER_AGENT, VERSION_LABEL  # noqa: E402
 from semita.about import about_dialog  # noqa: E402
 from semita.api import Client  # noqa: E402
+from semita.commands import install as install_commands  # noqa: E402
 from semita.development import server_address  # noqa: E402
 from semita.settings import SettingsFile  # noqa: E402
 from semita.window import Window  # noqa: E402
@@ -30,6 +31,7 @@ class Application(Adw.Application):
         self.settings = SettingsFile()
         self._add_action("about", self._on_about)
         self._add_action("quit", lambda *_: self.quit())
+        install_commands(self)
         self.set_accels_for_action("app.quit", ["<Control>q"])
         self.set_accels_for_action("win.search", ["<Control>f"])
         self.set_accels_for_action("win.preferences", ["<Control>comma"])

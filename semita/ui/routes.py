@@ -30,6 +30,7 @@ class Routes:
         self._plan = None  # the open PlanPage
         self.choices = RouteChoices(window, self._update)
         self._mine = None  # the end that is the user's position
+        self._then_steps = False  # open the steps with the answer
         self._undo = None  # the toast that brings an ended route back
 
     # What the plan page shows
@@ -149,6 +150,12 @@ class Routes:
 
         self.choices.make_page(push)
 
+    def show_steps_soon(self):
+        """With the answer, if the server is still being asked."""
+        self._then_steps = self.busy
+        if not self.busy:
+            self.show_steps()
+
     def show_steps(self, *_):
         if self.itinerary is None:
             return
@@ -163,12 +170,20 @@ class Routes:
 
     # Asking
 
+    def ask(self, origin, destination):
+        """The route between two places, as if both had been picked."""
+        self.set_end("origin", origin)
+        self.set_end("destination", destination)
+        self.open_plan()
+        self.find()
+
     def find(self, *_):
         """Ask the server for the route between the ends."""
         if not self.complete or self.busy:
             return
         self._refresh_position()
         self._asked = asked = object()
+        self._then_steps = False
         self.problem = ""
         options = self._window.state.options
         tasks.run(
@@ -192,6 +207,8 @@ class Routes:
         else:
             self._window.state.form = answer.form
             self._show(Itinerary(answer, self._window.venue))
+            if self._then_steps:
+                self.show_steps()
         self._update()
 
     def _failed(self, error, options):

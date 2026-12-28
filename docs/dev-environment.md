@@ -63,12 +63,12 @@ This asks the live server. Switches (`semita/development.py`):
 | Variable | Effect |
 |---|---|
 | `SEMITA_SYNTHETIC_TILES=1` | draws synthetic tiles instead of loading real ones; everything else is live. For hosts without access to the tile server |
-| `SEMITA_DEMO=$PWD/tests` | plays the recorded answers with synthetic tiles on localhost, no network. Used for the release screenshots; two routes are known: Hall A1 to "Marseille WC left" and to "Welcome Center Central Downstairs" |
+| `SEMITA_DEMO=$PWD/tests` | plays an [invented venue](decisions/demo-venue.md) on localhost, no network. Used for the release screenshots. One route is known: Info Desk to Lecture Room 4. With `SEMITA_POSITION` too, nobody is asked for consent, since nothing is real |
 | `SEMITA_SERVER=https://39c3.c3nav.de` | another server than the one in the preferences |
 | `SEMITA_POSITION=walk` | an invented position that moves on every 4 s, described by the real server (one request each time: not for long); also `still`, `searching`, `not-at-venue` or a `Reason` such as `wifi-off`. No Wi-Fi is read; consent is asked for as usual |
 
 The offline download goes to the tile server also with synthetic tiles. To
-try it, serve the recorded answers (`tests.recorded_server.serve()`), name
+try it, serve the invented venue (`tests.demo_server.serve()`), name
 its address in `SEMITA_SERVER`, download, and stop it for a start without
 network.
 
@@ -85,6 +85,15 @@ as an optional argument):
 `-a app.about -i de.nexumia.Semita` opens an action first. Screenshots in
 the repository's root are ignored by Git. `SEMITA_DEBUG=1` shows the
 app's debug log.
+
+# Release screenshots
+
+`release.toml` lists them, CI takes them from the built Flatpak. From the
+source tree, one of them (actions: [commands](commands.md)):
+
+```sh
+../phosh-toolkit/scripts/screenshot.sh -o shot.png -i de.nexumia.Semita -a "app.show-place('cafe')" -e SEMITA_DEMO=$PWD/tests -e SEMITA_POSITION=still -e PYTHONPATH=$PWD:$PWD/.phosh-toolkit/lib -- /usr/bin/python3.12 -m semita
+```
 
 # Hosts
 
@@ -104,6 +113,8 @@ with synthetic tiles and must be checked on a machine with access.
 - `tests/fixtures/40c3/`: answers of the live server from 2026-12-28.
   Lists are shortened (17 of 1044 locations, five ids per list), nothing
   is invented.
+- `tests/demo_venue.py` is an invented building, `tests/demo_server.py`
+  serves it, `tests/floor_plan.py` draws its tiles.
 - `tests/synthetic_tiles.py` makes plain coloured PNGs. They are
   synthetic and show no real map. The black square is a tile's top left
   corner.

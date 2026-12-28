@@ -32,6 +32,10 @@ class Venue:
     def by_id(self):
         return {place.id: place for place in self.places}
 
+    def find(self, name):
+        """The place with this slug or id (as text), or None."""
+        return next((p for p in self.places if name in (p.slug, str(p.id))), None)
+
     @property
     def main_levels(self):
         """Those with a button, from the lowest to the highest."""

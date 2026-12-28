@@ -7,14 +7,25 @@
   <summary>Find rooms and routes at an event</summary>
   <description>
     <p>
-      Venue Map is an indoor navigation client for events that publish
-      their floor plans with a c3nav server, such as the Chaos
-      Communication Congress. It is made for phones and also works on the
-      desktop.
+      Venue Map leads you through the building of an event. It shows the
+      floor plans that events publish with a c3nav server, such as the
+      Chaos Communication Congress. It is made for phones and also works
+      on the desktop.
+    </p>
+    <ul>
+      <li>See every level of the building and switch between them</li>
+      <li>Find rooms, assemblies, food and toilets while you type</li>
+      <li>Get a route and follow it step by step, without stairs if you like</li>
+      <li>See your own position from the event's Wi-Fi, only if you turn it on</li>
+      <li>Download the map and search it without network</li>
+    </ul>
+    <p>
+      The map, routes and positions come from the server of the event you
+      choose. Routes and your position need a connection to it.
     </p>
     <p>
-      Venue Map is an independent project and not affiliated with c3nav
-      or the events that use it.
+      Venue Map is an independent project and not affiliated with c3nav,
+      the Chaos Computer Club or the events that use it.
     </p>
   </description>
   <developer id="de.nexumia">
@@ -30,6 +41,14 @@
     <category>Utility</category>
     <category>Maps</category>
   </categories>
+  <keywords>
+    <keyword>indoor</keyword>
+    <keyword>navigation</keyword>
+    <keyword>floor plan</keyword>
+    <keyword>event</keyword>
+    <keyword>congress</keyword>
+    <keyword>c3nav</keyword>
+  </keywords>
   <recommends>
     <display_length compare="ge">360</display_length>
   </recommends>

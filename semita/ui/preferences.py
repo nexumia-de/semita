@@ -8,7 +8,7 @@ from gi.repository import Adw, Gtk  # noqa: E402
 from phosh_toolkit import closing  # noqa: E402
 from phosh_toolkit.style import style_row  # noqa: E402
 
-from semita.api import address  # noqa: E402
+from semita.development import server_name  # noqa: E402
 from semita.ui.offline_group import OfflineGroup  # noqa: E402
 from semita.ui.positioning import sent_text  # noqa: E402
 from semita.ui.server_page import ServerPage  # noqa: E402
@@ -52,7 +52,7 @@ class PreferencesDialog(Adw.PreferencesDialog):
 
     def _venue(self):
         group = Adw.PreferencesGroup(title="Venue")
-        self.server_row = _page_row("Map Server", address.host(self._window.client.server))
+        self.server_row = _page_row("Map Server", server_name(self._window.client.server))
         self.server_row.connect("activated", self._open_server)
         group.add(self.server_row)
         self.options_row = _page_row("Route Options", "")
