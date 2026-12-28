@@ -41,6 +41,7 @@ tasks.run(client.route, self._on_route, start, end)  # (value, error)
 | `route_options()` | `RouteOptions`, the server's defaults |
 | `route(origin, destination, options=None)` | `Route` or `NoRoute(message)` |
 | `locate([WifiPeer])` | `Position` or None |
+| `wifi_names()` | names of the networks for positions, from the web page; `()` if it has none, `ServerError` if it is another page |
 | `updates()` | `Updates`; renews the tile cookie |
 | `tile(url, stored=False, cancellable=None)` | `bytes`: the `fetch` of the map widget |
 | `tile_base(settings)`, `tile_cache` | base URL; `size()` and `clear()` of the tiles |
@@ -67,6 +68,7 @@ tasks.run(client.route, self._on_route, start, end)  # (value, error)
 | `cache`, `backoff` | `DiskCache`; pauses per origin |
 | `access` | session key, tile cookie |
 | `models`, `route`, `position` | typed answers |
+| `page` | what only the web page tells |
 | `search`, `address`, `errors` | index; server address and its folder; errors |
 
 HTTP itself, threads, address check and the cache folder come from

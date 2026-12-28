@@ -17,6 +17,9 @@ sources:
   - id: nm-quality
     resource: https://github.com/NetworkManager/NetworkManager/blob/main/src/core/nm-core-utils.c
     title: NetworkManager, nm_wifi_utils_level_to_quality()
+  - id: nm-wifi
+    resource: https://github.com/NetworkManager/NetworkManager/blob/main/src/core/devices/wifi/nm-device-wifi.c
+    title: NetworkManager, _scan_kickoff(), read on 2026-12-28
 ---
 
 Not verified: a real position. That needs the event's access points; the
@@ -46,7 +49,7 @@ non-readonly API access key for this endpoint.`
 - The server ignores networks whose name is not one of the event's
   (40C3: `40C3`, `40C3-open`, `40C3-legacy`) and access points between
   -10 and 0 or below -90 dBm for one of its methods. The API does not
-  tell the names, only the web page (`data-ssids`).
+  tell the names, only the web page (`data-ssids`, `Client.wifi_names()`).
 
 # Answer
 
@@ -56,19 +59,23 @@ if unknown), `precision_y`, `precision_rot`, `precision_z`,
 `suggested_peers` (for ranging only). No position is a normal `200` with
 `location: null` (fixture `locate_no_position`).
 
-The web client sends a scan about every 30 seconds, never faster than
-every 4, waits 20 seconds after an error and keeps the last position for
+The web client sends a scan about every 30 seconds, or as often as the
+phone's app wants, never faster than every 4, waits 20 seconds after an error and keeps the last position for
 75 seconds.
 
 # Values from NetworkManager
 
-System bus, `org.freedesktop.NetworkManager`; in the Flatpak it needs
-`--system-talk-name=org.freedesktop.NetworkManager`.
+System bus, `org.freedesktop.NetworkManager`; read by
+`semita/position/scanner.py` ([locator](locator.md)).
 
 1. `GetDevices`, keep those with `DeviceType` 2 (Wi-Fi).
-2. `Device.Wireless.RequestScan({})`. Polkit may refuse it and it fails
-   when a scan just ran: then use the list as it is. Finished when
-   `LastScan` changes.
+   `State` below 30 or `WirelessEnabled` false: Wi-Fi is off.
+2. `Device.Wireless.RequestScan({})`. Polkit may refuse it, older
+   versions refuse it when a scan just ran: then use the list as it is.
+   Current versions accept it always, but while connected start a scan at
+   most every 8 seconds (1.5 otherwise) and put earlier requests off
+   without an error.[^nm-wifi] Finished when `LastScan` (milliseconds of
+   `CLOCK_BOOTTIME`) changes.
 3. `GetAllAccessPoints`, per object:[^nm]
 
 | Property | Use |
@@ -89,12 +96,32 @@ rssi = round(0.6 * strength - 100)
 
 Everything stronger than -40 dBm becomes -40.
 
+# Permission
+
+`--system-talk-name=org.freedesktop.NetworkManager` in the manifest is
+the only way to the access points: no portal gives them, and D-Bus
+permissions cannot be narrowed to single methods. The name would also
+let the app read and change connections; it calls only `GetAll`,
+`RequestScan` and `GetAllAccessPoints`.
+
 # Privacy
 
-The scan says where somebody is. Opt-in, only while the map is open; send
-only the event's networks; never log or store scans, positions or the
-session key ([decision](decisions/positioning.md)).
+The scan says where somebody is. What leaves the phone, and only while
+locating is on and the map is visible:
+
+- to the chosen server: BSSID, name, signal strength, frequency and
+  `moved_since` of the access points of the **event's networks**, with a
+  session key that belongs to no account;
+- if the server does not name its networks, those of the network the
+  phone is connected to instead;
+- if none of them is heard, nothing.
+
+Other networks stay in memory until the scan is sorted out. Scans,
+positions and the session key are never logged or stored; the classes
+holding them show no values in their `repr`
+([decision](decisions/positioning.md)).
 
 [^server]: c3nav server source, commit 2d51d31
 [^nm]: NetworkManager D-Bus interface AccessPoint
 [^nm-quality]: NetworkManager, nm_wifi_utils_level_to_quality()
+[^nm-wifi]: NetworkManager, _scan_kickoff()
