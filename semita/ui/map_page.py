@@ -18,7 +18,7 @@ _MODIFIERS = Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK | Gdk.Mod
 
 class MapPage(Adw.NavigationPage):
     """`map` is the MapView or None. `corner` is an empty box over the
-    map's lower left corner, for buttons such as the own position."""
+    map's lower left corner; positioning.py puts its button there."""
 
     def __init__(self):
         super().__init__(title=NAME, tag="map")
@@ -140,6 +140,7 @@ def _search_bar():
 
 def _menu_button():
     menu = Gio.Menu()
+    menu.append("Preferences", "win.preferences")
     menu.append("What's New", "app.whats-new")
     menu.append("Report a Problem…", "app.report-problem")
     menu.append(f"About {NAME}", "app.about")

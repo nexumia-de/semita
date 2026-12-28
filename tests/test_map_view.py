@@ -253,3 +253,36 @@ def test_speed_of_a_drag():
     assert speed([(0, 0, 0), (50, 10, -20)], 60) == (200, -400)
     assert speed([(0, 0, 0), (50, 10, -20)], 500) == (0, 0)
     assert speed([], 5) == (0, 0)
+
+
+def test_a_tile_that_fails_is_replaced_by_a_coarser_one(app):
+    """Without network the map is only stored down to a middle zoom."""
+
+    def fetch(url, _renew):
+        if int(url.split("/")[-4]) > 1:
+            raise OSError("offline")
+        return tile_reply(url)
+
+    map_view = demo_map.map_view(fetch=fetch)
+    window = Window(app)
+    window.show_map(map_view)
+    window.present()
+    until(lambda: map_view.view.width)
+    map_view.centre_on(400, 300, zoom=4)
+    loader = map_view._loader
+    until(lambda: any(tile.zoom == 1 and loader.get(tile) for tile in loader._wanted))
+    window.destroy()
+
+
+def test_only_following_does_not_count_as_moved(shown):
+    moved = []
+    shown.map.connect("moved", lambda *_: moved.append(True))
+    shown.map.follow(300, 200, shown.map.levels[1].id)
+    shown.settle()
+    shown.map.motion.zoom_by(shown.map.view, 1, 10, 10)
+    shown.settle()
+    assert not moved
+    shown.map.centre_on(310, 200)
+    shown.map.fit((300, 200, 320, 220))
+    shown.map.set_level(shown.map.levels[0].id)
+    assert len(moved) == 3

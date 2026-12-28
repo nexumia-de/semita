@@ -10,6 +10,7 @@ import hashlib
 import json
 import logging
 import os
+import shutil
 import tempfile
 import threading
 import time
@@ -91,12 +92,43 @@ class DiskCache:
     def size(self):
         return sum(size for _used, size, _path in self._files())
 
+    def count(self):
+        return len(self._files())
+
     def clear(self):
         for _used, _size, path in self._files():
             with contextlib.suppress(OSError):
                 path.unlink()
         with self._lock:
             self._size = None
+
+    # Deleting with a way back
+
+    @property
+    def _aside(self):
+        return self.directory.with_name(f"{self.directory.name}.deleted")
+
+    def set_aside(self):
+        """Empty the cache; restore() brings the files back until drop()."""
+        self.drop()
+        with contextlib.suppress(OSError):
+            os.rename(self.directory, self._aside)
+        with self._lock:
+            self._size = None
+
+    def restore(self):
+        """Files written meanwhile are newer and stay."""
+        with contextlib.suppress(OSError):
+            self.directory.mkdir(parents=True, exist_ok=True)
+            for path in self._aside.iterdir():
+                if not (self.directory / path.name).exists():
+                    os.replace(path, self.directory / path.name)
+        self.drop()
+        with self._lock:
+            self._size = None
+
+    def drop(self):
+        shutil.rmtree(self._aside, ignore_errors=True)
 
     def _path(self, key):
         return self.directory / hashlib.sha256(key.encode()).hexdigest()

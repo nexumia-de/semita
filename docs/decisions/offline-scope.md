@@ -16,7 +16,8 @@ Accepted (2026-12-28).
   locations and every tile that was seen, each with its `ETag`. The app
   starts from these files at once and revalidates in the background.
 - A button in the preferences downloads the tiles of the main levels up
-  to a middle zoom, one after the other, with size and cancel. No
+  to a middle zoom, one after the other, with size and cancel
+  ([how](offline-download.md)). No
   automatic mass download: the server belongs to volunteers.
 - Tiles have a size limit; the longest unused go first.
 - Routes are online only. The server computes them from data it does not

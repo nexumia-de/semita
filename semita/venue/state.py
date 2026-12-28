@@ -23,6 +23,7 @@ class State:
     recent: list = field(default_factory=list)  # ids, the last one first
     options: dict | None = None  # RouteOptions the user chose
     form: list = field(default_factory=list)  # OptionFields as lists
+    locating: bool = False  # the user agreed to send Wi-Fi scans to this server
 
 
 class StateFile:
@@ -79,6 +80,17 @@ class StateFile:
     @options.setter
     def options(self, value):
         self.state.options = None if value is None else value.to_json()
+        self.save()
+
+    @property
+    def locating(self):
+        """Whether the user's position may be asked for: only their own
+        yes for this server counts."""
+        return self.state.locating is True
+
+    @locating.setter
+    def locating(self, value):
+        self.state.locating = value
         self.save()
 
     @property

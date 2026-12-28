@@ -111,14 +111,20 @@ rssi = strength - 120
 ```
 
 A scan writes its own scale over it, and nothing says which of the two a
-value is on. So the scanner reads it **before** it asks for a scan, when
-the periodic update has normally run since the last one, and converts it
-as the station's; below 30, which only a scan gives, as a scan's.
+value is on. So the scanner reads it **before** it asks for a scan and
+takes it for the station's only if the last scan (`LastScan`) ended at
+least 7 seconds ago or never, when the periodic update has run. Otherwise,
+and below 30, which only a scan gives, it is converted as a scan's. That
+is not rare: while the user moves, a scan starts 3 to 6 s after the last
+one.
+
+The two mistakes are not equally bad. A scan's value read as the
+station's is up to 20 dB too strong, and the server picks the room by the
+strongest access point; a station's value read as a scan's is at most
+12 dB too weak.
 
 Assumption, to confirm on a real phone (only read in the source): the
-value before the scan is the station's. If a scan ended less than 6
-seconds before, it can still be the scan's and is then up to 20 dB too
-strong.
+value before a scan is the station's.
 
 # Permission
 

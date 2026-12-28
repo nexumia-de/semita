@@ -64,7 +64,13 @@ This asks the live server. Switches (`semita/development.py`):
 |---|---|
 | `SEMITA_SYNTHETIC_TILES=1` | draws synthetic tiles instead of loading real ones; everything else is live. For hosts without access to the tile server |
 | `SEMITA_DEMO=$PWD/tests` | plays the recorded answers with synthetic tiles on localhost, no network. Used for the release screenshots; two routes are known: Hall A1 to "Marseille WC left" and to "Welcome Center Central Downstairs" |
-| `SEMITA_SERVER=https://39c3.c3nav.de` | another server |
+| `SEMITA_SERVER=https://39c3.c3nav.de` | another server than the one in the preferences |
+| `SEMITA_POSITION=walk` | an invented position that moves on every 4 s, described by the real server (one request each time: not for long); also `still`, `searching`, `not-at-venue` or a `Reason` such as `wifi-off`. No Wi-Fi is read; consent is asked for as usual |
+
+The offline download goes to the tile server also with synthetic tiles. To
+try it, serve the recorded answers (`tests.recorded_server.serve()`), name
+its address in `SEMITA_SERVER`, download, and stop it for a start without
+network.
 
 Clicks and keys: `xvfb-run` with `mutter --x11`, `GDK_BACKEND=x11`,
 `GSK_RENDERER=cairo`, then `xdotool` and `import -window root shot.png`.

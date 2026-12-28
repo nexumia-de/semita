@@ -37,7 +37,8 @@ ZOOM_KEYS = {
 
 class Gestures:
     """Turns input into calls of the map view: `view`, `set_view(view)`,
-    `limited(zoom)`, `motion`, `tapped_at(px, py)` and `pressed_long_at(px, py)`.
+    `limited(zoom)`, `motion`, `tapped_at(px, py)`, `pressed_long_at(px, py)`
+    and the signal "moved".
     Holds the map weakly: the map's controllers hold this object."""
 
     def __init__(self, map_view):
@@ -104,6 +105,7 @@ class Gestures:
                 return
             self._is_tap = False
             self._moved = (x, y)
+            self._map.emit("moved")
         dx, dy = x - self._moved[0], y - self._moved[1]
         self._moved = (x, y)
         self._track.append((gesture.get_current_event_time(), x, y))
@@ -190,6 +192,7 @@ class Gestures:
             self._map.set_view(view.zoomed(zoom, *self._anchor()))
         else:
             self._map.motion.stop()
+            self._map.emit("moved")
             self._map.set_view(self._map.view.panned(-dx, -dy))
         return Gdk.EVENT_STOP
 
@@ -207,6 +210,7 @@ class Gestures:
         elif key in PAN_KEYS:
             self._map.motion.stop()
             x, y = PAN_KEYS[key]
+            self._map.emit("moved")
             self._map.set_view(view.panned(x * KEY_PAN, y * KEY_PAN))
         else:
             return Gdk.EVENT_PROPAGATE

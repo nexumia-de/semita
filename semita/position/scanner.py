@@ -21,6 +21,9 @@ _DISCONNECTED = 30  # NMDeviceState; below it the device cannot scan
 _ACTIVATED = 100  # connected
 # Seconds a finished scan, whoever wanted it, is used without a new one.
 FRESH = 4
+# Seconds after the end of a scan until the strength of the connected access
+# point is surely the station's again: NetworkManager reads it every 6.
+STATION = 7
 # NetworkManager takes a request while connected at most every 8 seconds
 # and puts an earlier one off without an error; a scan takes 2 to 5.
 SCAN_TIMEOUT = 12
@@ -69,10 +72,12 @@ class WifiScanner:
         path, state = yield from self._device()
         wireless = _checked((yield self._all(path, WIRELESS)))
         # Before the scan overwrites it, the strength of the connected
-        # access point is the station's (docs/positioning.md).
+        # access point is the station's, unless the last scan has just
+        # ended (docs/positioning.md).
         before = wireless.get("ActiveAccessPoint", "/")
         station = None
-        if state == _ACTIVATED and before != "/":
+        settled = not _ended_within(STATION, wireless.get("LastScan", -1))
+        if state == _ACTIVATED and before != "/" and settled:
             answer = yield self._all(before, ACCESS_POINT)
             if not isinstance(answer, GLib.Error):
                 station = answer[0].get("Strength")
@@ -87,11 +92,11 @@ class WifiScanner:
             for each, answer in zip(paths, answers, strict=True)
             if not isinstance(answer, GLib.Error)
         }
-        active = wireless.get("ActiveAccessPoint") if state == _ACTIVATED else None
-        if active == before and active in found and station is not None:
-            found[active] = {**found[active], "Strength": station}
+        read = station is not None and wireless.get("ActiveAccessPoint") == before
+        if read and before in found:
+            found[before] = {**found[before], "Strength": station}
         now = boottime()
-        heard = (peer(each, now, key == active) for key, each in found.items())
+        heard = (peer(each, now, read and key == before) for key, each in found.items())
         peers = tuple(filter(None, heard))
         if refused is Reason.DENIED and not peers:
             raise ScanError(refused)
@@ -119,7 +124,7 @@ class WifiScanner:
     def _request(self, path, last_scan):
         """Ask for a scan and wait for its end. The Reason if it was
         refused, else None."""
-        if last_scan >= 0 and 0 <= boottime() - last_scan / 1000 < FRESH:
+        if _ended_within(FRESH, last_scan):
             return None
         finished = PropertyChange(self._bus, NM, path, WIRELESS, "LastScan")
         try:
@@ -137,6 +142,11 @@ class WifiScanner:
     def _all(self, path, interface):
         argument = GLib.Variant("(s)", (interface,))
         return call(self._bus, NM, path, PROPERTIES, "GetAll", argument)
+
+
+def _ended_within(seconds, last_scan):
+    """`last_scan` is NetworkManager's: milliseconds, -1 for never."""
+    return last_scan >= 0 and 0 <= boottime() - last_scan / 1000 < seconds
 
 
 def _checked(answer):

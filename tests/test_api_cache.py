@@ -66,3 +66,18 @@ def test_a_full_disk_is_no_error(tmp_path):
     cache = DiskCache(tmp_path / "file", 1000)
     cache.put("a", b"body", "t")
     assert cache.get("a") is None
+
+
+def test_set_aside_and_restore_keep_newer_files(tmp_path):
+    cache = DiskCache(tmp_path / "tiles", 10_000)
+    cache.put("a", b"old", "")
+    cache.put("b", b"b", "")
+    cache.set_aside()
+    assert cache.get("a") is None and cache.count() == 0
+    cache.put("a", b"new", "")
+    cache.restore()
+    assert cache.get("a").body == b"new" and cache.get("b").body == b"b"
+    cache.set_aside()
+    cache.drop()
+    cache.restore()
+    assert cache.count() == 0

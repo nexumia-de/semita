@@ -13,6 +13,7 @@ _PLACES = {
     "layers": "view-list-symbolic",
     "local_bar": "emoji-food-symbolic",
     "local_hospital": "semita-first-aid-symbolic",
+    "my_location": "semita-locate-on-symbolic",
     "music_note": "emblem-music-symbolic",
     "person": "avatar-default-symbolic",
     "record_voice_over": "audio-input-microphone-symbolic",

@@ -24,6 +24,8 @@ strengths.
   `--system-talk-name=org.freedesktop.NetworkManager`.
 - Off by default. The first tap on the locate button explains what is
   sent to which server and asks once; the preferences can turn it off.
+  The answer counts for one server: another one gets nothing until the
+  user agrees again.
 - Only networks of the event are sent, only while the map is visible and
   locating is on: every 8 seconds while the user moves, every 30 while
   the position stays the same, up to 60 without one. At first every 30

@@ -326,8 +326,8 @@ def test_another_server_starts_anew(user):
 
 def test_a_changed_map_loads_new_tiles(user):
     user.ready()
-    until(lambda: user.window._map_version)
-    user.window._map_version = "older"
+    until(lambda: user.window.map_version)
+    user.window.map_version = "older"
     generation = user.window.map._loader._generation
     user.window.retry()
     until(lambda: user.window.map._loader._generation == generation + 1)

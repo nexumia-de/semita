@@ -4,11 +4,12 @@ import os
 import sys
 from pathlib import Path
 
-from semita.api import DEFAULT_ADDRESS
+from semita.position import Locator
 
 
-def server_address():
-    """The server to start with. SEMITA_SERVER names another one. With
+def server_address(kept):
+    """The server to start with: `kept` in the settings, unless
+    SEMITA_SERVER names another one. With
     SEMITA_DEMO, the path of this repository's folder tests/, the app plays
     the recorded answers itself and needs no network."""
     if folder := os.environ.get("SEMITA_DEMO"):
@@ -16,7 +17,7 @@ def server_address():
         from tests.recorded_server import serve
 
         return serve().url
-    return os.environ.get("SEMITA_SERVER") or DEFAULT_ADDRESS
+    return os.environ.get("SEMITA_SERVER") or kept
 
 
 def tile_fetch(client):
@@ -27,3 +28,13 @@ def tile_fetch(client):
 
         return tile_reply
     return client.tile_reply
+
+
+def locator(client):
+    """The Locator of a window. SEMITA_POSITION plays an invented position
+    or a problem; only in the source tree."""
+    if what := os.environ.get("SEMITA_POSITION"):
+        from tests import fake_position
+
+        return fake_position.locator(client, what)
+    return Locator(client)

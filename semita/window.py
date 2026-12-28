@@ -15,7 +15,10 @@ from semita.api import address  # noqa: E402
 from semita.ui import texts  # noqa: E402
 from semita.ui.map_page import MapPage  # noqa: E402
 from semita.ui.map_setup import current_view, make_map, same_map  # noqa: E402
+from semita.ui.offline import OfflineMap  # noqa: E402
 from semita.ui.places import Places  # noqa: E402
+from semita.ui.positioning import Positioning  # noqa: E402
+from semita.ui.preferences import PreferencesDialog  # noqa: E402
 from semita.ui.routes import Routes  # noqa: E402
 from semita.ui.search_page import SearchPage  # noqa: E402
 from semita.venue.loading import Loading  # noqa: E402
@@ -39,7 +42,7 @@ class Window(Adw.ApplicationWindow):
         self.client = self.venue = self.state = None
         self._loading = None
         self._loaded_at = 0
-        self._map_version = None  # the server's last_map_update
+        self.map_version = None  # the server's last_map_update
         self.map_page = MapPage()
         # One navigation view per window; every further page is pushed onto it.
         self.navigation = Adw.NavigationView()
@@ -49,8 +52,14 @@ class Window(Adw.ApplicationWindow):
         closing.Closer("semita").follow(self, self.navigation)
         self.places = Places(self)
         self.routes = Routes(self)
+        self.positioning = Positioning(self)
+        self.offline = OfflineMap(self)
         self._add_actions()
         self.connect("notify::is-active", self._active_changed)
+        self.connect("notify::suspended", lambda *_: self.positioning.update_visible())
+        self.navigation.connect(
+            "notify::visible-page", lambda *_: self.positioning.update_visible()
+        )
         self.connect("close-request", self._closing)
         self._network = Gio.NetworkMonitor.get_default()
         self._watch = self._network.connect("network-changed", self._network_changed)
@@ -61,6 +70,8 @@ class Window(Adw.ApplicationWindow):
         places, routes = self.places, self.routes
         for name, call in {
             "search": lambda *_: self.search(),
+            "locate": self.positioning.locate,
+            "preferences": self._show_preferences,
             "retry": lambda *_: self.retry(),
             "place-details": places.show_details,
             "close-place": lambda *_: places.close(),
@@ -84,7 +95,7 @@ class Window(Adw.ApplicationWindow):
         self._enable_map(False)
 
     def _enable_map(self, enabled):
-        for name in ("search", "search-for", "route"):
+        for name in ("search", "search-for", "route", "locate"):
             self.enable(name, enabled)
 
     def enable(self, name, enabled):
@@ -101,13 +112,16 @@ class Window(Adw.ApplicationWindow):
         if self.venue is not None:
             self.places.close()
             self.routes.clear()
+            self.routes.choices.clear()
         self.client = client
-        self.venue = self._map_version = None
+        self.venue = self.map_version = None
         self.state = StateFile(client.server)
         self._enable_map(False)
         self.map_page.title_widget.set_subtitle(address.host(client.server))
         self.map_page.banner.set_revealed(False)
         self.map_page.show_loading()
+        self.positioning.open(client)
+        self.offline.open(client)
         self._loading = Loading(client, self._venue_changed, self._loaded)
         self._loading.load()
 
@@ -119,6 +133,7 @@ class Window(Adw.ApplicationWindow):
             view = current_view(self.map) if self.map else self.state.view
             self.show_map(make_map(self.client, venue, view))
             self.places.follow_map(self.map)
+            self.positioning.follow_map(self.map)
             if self.routes.itinerary:
                 self.map.set_route(self.routes.itinerary.lines)
             self.update_markers()
@@ -141,9 +156,9 @@ class Window(Adw.ApplicationWindow):
         """New tiles when the map changed since the last look."""
         if error is not None or self.map is None:
             return
-        if self._map_version not in (None, updates.map):
+        if self.map_version not in (None, updates.map):
             self.map.reload()
-        self._map_version = updates.map
+        self.map_version = updates.map
 
     def _tell_connection(self, error):
         banner = self.map_page.banner
@@ -177,12 +192,17 @@ class Window(Adw.ApplicationWindow):
             self._loading.load()
 
     def _remember_view(self):
+        """Not while following the user: it would say where they are."""
+        if self.positioning.following:
+            return
         if self.map and (view := current_view(self.map)):
             self.state.view = view
             self.state.save()
 
     def _closing(self, *_):
         self._remember_view()
+        self.positioning.close()
+        self.offline.close()
         self._network.disconnect(self._watch)
         return False
 
@@ -206,18 +226,27 @@ class Window(Adw.ApplicationWindow):
 
     # For pages and actions
 
-    def search(self, title="Search", chosen=None, text=""):
+    def search(self, title="Search", chosen=None, text="", position=None):
         """`chosen(place)` instead of showing the place on the map."""
         if chosen is None:
             self.navigation.pop_to_tag("map")
         page = SearchPage(
-            title, lambda: self.venue, lambda: self.state.recent, chosen or self._chosen, text
+            title,
+            lambda: self.venue,
+            lambda: self.state.recent,
+            chosen or self._chosen,
+            text,
+            position,
         )
         self.navigation.push(page)
 
     def _chosen(self, place):
         self.navigation.pop_to_tag("map")
         self.places.choose(place)
+
+    def _show_preferences(self, *_):
+        if self.client is not None and self.get_visible_dialog() is None:
+            PreferencesDialog(self).present(self)
 
     def toast(self, title, button=None, pressed=None):
         toast = Adw.Toast(title=title, use_markup=False)

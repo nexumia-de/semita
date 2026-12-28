@@ -24,7 +24,9 @@ class TileLayer:
         visible = tiles.covering(level, zoom, view.area, self._bounds)
         # A few coarse tiles first: something to see until the others come.
         coarse = tiles.covering(level, tiles.MIN_ZOOM, view.area, self._bounds)
-        self._loader.request(dict.fromkeys(coarse + visible))
+        # Without network finer tiles than the downloaded ones fail.
+        instead = [t for tile in visible if (t := self._coarser(tile))]
+        self._loader.request(dict.fromkeys(coarse + visible + instead))
         waiting = []
         for tile in visible:
             texture = self._loader.get(tile)
@@ -34,6 +36,13 @@ class TileLayer:
                 waiting.append(tile)
         for tile in waiting:
             self._placeholder(snapshot, view, tile, scale)
+
+    def _coarser(self, tile):
+        """The finest tile to ask for in place of one that fails."""
+        found = None
+        while tile and self._loader.failing(tile) and self._loader.get(tile) is None:
+            tile = found = tile.parent()
+        return found
 
     def _placeholder(self, snapshot, view, tile, scale):
         """The same place from a coarser tile, below finer ones that are

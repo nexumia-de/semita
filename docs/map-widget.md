@@ -32,6 +32,7 @@ overlay.set_child(view); overlay.add_overlay(FloorSwitcher(view))
 | `level`, `set_level(id)` | Shown main level; the place stays |
 | `view` | Current `Viewport`: `x`, `y`, `zoom`, `area`, `to_map()`, `to_widget()` |
 | `centre_on(x, y, level=None, zoom=None)` | Flies there, also before the map is shown |
+| `follow(x, y, level, zoom=None)` | The same for a place that moves; does not emit `moved` |
 | `fit(bounds, level=None)` | Flies to an area |
 | `set_insets(top, right, bottom, left)` | Pixels a sheet covers; the next `centre_on` and `fit` avoid them |
 | `set_markers([Marker(level, x, y, kind)])` | `PLACE`, `ORIGIN`, `DESTINATION` |
@@ -43,7 +44,8 @@ overlay.set_child(view); overlay.add_overlay(FloorSwitcher(view))
 | `retry_now()` | The network is back: ask for failed tiles at once |
 
 Signals: `tapped(x, y, level)`, `long-pressed(x, y, level)` (also the
-secondary mouse button), `level-changed(level)`.
+secondary mouse button), `level-changed(level)`, `moved()`: the user or the
+app went elsewhere, by anything but `follow()` and zooming.
 
 `fetch(url, renew)` is called in up to four worker threads and may block.
 It owns headers, cookies, `ETag`, the copies on disk and the pause for a
@@ -76,7 +78,8 @@ The files of the first four rows do not use GTK.
   zoom finer on screens with scale 2 and more. Tile edges are rounded to
   device pixels, so seams cannot appear at fractional zooms.
 - **Loading:** the coarsest tiles first, then from the middle outwards.
-  A missing tile shows the coarser or finer ones that are there. Tiles
+  A missing tile shows the coarser or finer ones that are there; for one
+  that fails the next coarser one is asked for, which may be stored. Tiles
   that left the view are not asked for; a request on its way finishes and
   is kept.
 - **Failures:** a tile waits 2, 4, 8 … 30 s, also one shown from an old

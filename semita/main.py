@@ -9,12 +9,13 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, Gtk  # noqa: E402
-from phosh_toolkit import feedback, http, whats_new  # noqa: E402
+from phosh_toolkit import feedback, http, style, whats_new  # noqa: E402
 
 from semita import APP_ID, NAME, REPO, USER_AGENT, VERSION_LABEL  # noqa: E402
 from semita.about import about_dialog  # noqa: E402
 from semita.api import Client  # noqa: E402
 from semita.development import server_address  # noqa: E402
+from semita.settings import SettingsFile  # noqa: E402
 from semita.window import Window  # noqa: E402
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -26,10 +27,12 @@ SOURCE_METAINFO = DATA / "de.nexumia.Semita.metainfo.xml"
 class Application(Adw.Application):
     def __init__(self):
         super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
+        self.settings = SettingsFile()
         self._add_action("about", self._on_about)
         self._add_action("quit", lambda *_: self.quit())
         self.set_accels_for_action("app.quit", ["<Control>q"])
         self.set_accels_for_action("win.search", ["<Control>f"])
+        self.set_accels_for_action("win.preferences", ["<Control>comma"])
         feedback.install(
             self,
             repo=REPO,
@@ -46,6 +49,7 @@ class Application(Adw.Application):
 
     def do_startup(self):
         Adw.Application.do_startup(self)
+        style.apply(self.settings.style)
         display = Gdk.Display.get_default()
         css = Gtk.CssProvider()
         css.load_from_path(str(Path(__file__).with_name("style.css")))
@@ -57,7 +61,9 @@ class Application(Adw.Application):
             Gtk.IconTheme.get_for_display(display).add_search_path(str(DATA / "icons"))
 
     def do_activate(self):
-        window = self.props.active_window or Window(self, Client(server_address()))
+        window = self.props.active_window or Window(
+            self, Client(server_address(self.settings.server))
+        )
         window.present()
         self.whats_new.announce(window.toasts.add_toast)
 

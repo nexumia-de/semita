@@ -5,5 +5,6 @@
 * [Own tile widget](own-tile-widget.md) - libshumate only knows Mercator; c3nav uses flat metres with negative zoom.
 * [Server address](instance-url.md) - A preference, 40c3.c3nav.de by default; nothing about an event is built in.
 * [Offline scope](offline-scope.md) - Places and tiles are cached, routes and position are online only.
+* [Offline download](offline-download.md) - One tile after the other, only where places are, at most 1500.
 * [Positioning](positioning.md) - Opt-in Wi-Fi scan through NetworkManager's D-Bus interface.
 * [AGPL-3.0 license](license.md) - Like the sibling apps.
