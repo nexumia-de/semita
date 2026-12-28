@@ -37,3 +37,22 @@ def app(tmp_path_factory):
     application.set_flags(Gio.ApplicationFlags.NON_UNIQUE)
     application.register()
     return application
+
+
+@pytest.fixture
+def server():
+    """A stand-in for the c3nav server on localhost."""
+    from tests.local_server import LocalServer
+
+    local = LocalServer()
+    yield local
+    local.stop()
+
+
+@pytest.fixture
+def client(server, tmp_path, monkeypatch):
+    """A semita.api.Client for `server` with an empty cache."""
+    from semita.api import Client
+
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    return Client(server.url, "en")
