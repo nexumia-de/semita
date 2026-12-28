@@ -9,3 +9,22 @@
   --accent-bg-color: #a8245f;
   --accent-fg-color: #ffffff;
 }
+
+/* The map (semita/map/). The swatches are invisible: the widget reads
+   their colour for what it draws. Named colours for libadwaita 1.5. */
+.semita-map { background-color: @view_bg_color; }
+.semita-map:focus-visible { outline: 2px solid @accent_bg_color; outline-offset: -2px; }
+.semita-map-accent { color: @accent_bg_color; }
+.semita-map-on-accent { color: @accent_fg_color; }
+.semita-map-text { color: @window_fg_color; }
+.semita-map-halo { color: @window_bg_color; }
+
+.semita-floors {
+  margin: 12px;
+  border-radius: 12px;
+  color: @popover_fg_color;
+  background-color: @popover_bg_color;
+  box-shadow: 0 0 0 1px alpha(@popover_shade_color, 0.5), 0 1px 5px 1px @popover_shade_color;
+}
+.semita-floors button { min-width: 44px; min-height: 44px; padding: 0; border-radius: 12px; }
+.semita-floors button:checked { background-color: @accent_bg_color; color: @accent_fg_color; }

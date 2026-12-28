@@ -22,6 +22,7 @@ Change history: one file per entry in [log.d/](log.d/).
 
 # App
 
+* [Map widget](map-widget.md) - Public API of `semita/map/`, its files, gestures, caches and what was tested how.
 * [Visual design](design.md) - Raspberry accent and the layout of the map page.
 * [Development environment](dev-environment.md) - Setup, check, screenshots, hosts, test data.
 * [Dependencies](dependencies.md) - Bundled modules with version and licence.

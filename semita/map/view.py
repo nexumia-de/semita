@@ -1,0 +1,246 @@
+"""The map widget: tiles of one level with names, route, pins and position.
+
+How to use it: docs/map-widget.md.
+"""
+
+import math
+import weakref
+from dataclasses import dataclass, replace
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, GLib, GObject, Gtk  # noqa: E402
+
+from semita.map import tiles  # noqa: E402
+from semita.map.disk_cache import DiskCache  # noqa: E402
+from semita.map.drawing import Palette  # noqa: E402
+from semita.map.gestures import Gestures  # noqa: E402
+from semita.map.label_layer import LabelLayer  # noqa: E402
+from semita.map.loader import TileLoader  # noqa: E402
+from semita.map.motion import Motion  # noqa: E402
+from semita.map.overlay_layer import OverlayLayer  # noqa: E402
+from semita.map.overlays import Outline  # noqa: E402
+from semita.map.tile_layer import TileLayer, decode  # noqa: E402
+from semita.map.viewport import Insets, Viewport  # noqa: E402
+
+# The zoom for a single place when nothing else is known; the web client's.
+PLACE_ZOOM = 3
+# Pixels a tap may miss a route line by.
+REACH = 22
+
+
+@dataclass(frozen=True)
+class Level:
+    id: int
+    short_label: str
+    title: str
+    altitude: float = 0
+
+
+class MapView(Adw.Bin):
+    """`fetch(url)` returns a tile's bytes or raises; it is called in worker
+    threads. `bounds` and `initial_bounds` are (left, bottom, right, top)
+    in metres, `levels` the main levels, `cache_dir` a folder for this
+    server's tiles or None."""
+
+    __gtype_name__ = "SemitaMapView"
+    __gsignals__ = {
+        # x and y in metres, level id
+        "tapped": (GObject.SignalFlags.RUN_FIRST, None, (float, float, int)),
+        "long-pressed": (GObject.SignalFlags.RUN_FIRST, None, (float, float, int)),
+        "level-changed": (GObject.SignalFlags.RUN_FIRST, None, (int,)),
+    }
+
+    def __init__(
+        self,
+        *,
+        tile_base,
+        fetch,
+        bounds,
+        levels,
+        initial_bounds=None,
+        initial_level=None,
+        theme=tiles.DEFAULT_THEME,
+        cache_dir=None,
+    ):
+        super().__init__(
+            hexpand=True,
+            vexpand=True,
+            focusable=True,
+            overflow=Gtk.Overflow.HIDDEN,
+            accessible_role=Gtk.AccessibleRole.IMG,
+            css_classes=["semita-map"],
+        )
+        if not levels:
+            raise ValueError("a map needs at least one level")
+        self.levels = sorted(levels, key=lambda level: level.altitude)
+        ids = [level.id for level in self.levels]
+        self._level = initial_level if initial_level in ids else ids[0]
+        self._bounds = tuple(bounds)
+        self._insets = Insets()
+        self.view = Viewport(0, 0, 0, 0, 0)
+        # What to show once the size is known: a function of a viewport.
+        self._at_start = lambda view: view.fitting(initial_bounds or bounds, self._insets)
+        this = weakref.ref(self)
+
+        def redraw():
+            if (view := this()) is not None:
+                view.queue_draw()
+
+        self._loader = TileLoader(
+            fetch,
+            lambda tile: tiles.tile_url(tile_base, tile, theme),
+            decode,
+            lambda: GLib.idle_add(redraw),
+            theme=theme,
+            disk=DiskCache(cache_dir) if cache_dir else None,
+        )
+        self._tiles = TileLayer(self._loader, self._bounds)
+        self._labels = LabelLayer(self)
+        self._overlays = OverlayLayer()
+        self._swatches = self._add_swatches()
+        self.motion = Motion(self, self.set_view, self.limited)
+        self._gestures = Gestures(self)
+        self.connect("unmap", lambda *_: self._loader.request(()))
+        self._describe()
+
+    def _add_swatches(self):
+        """Invisible widgets whose text colour the style sheet sets: the
+        way to a colour of the current style."""
+        box = Gtk.Box(visible=False)
+        swatches = []
+        for name in Palette._fields:
+            swatches.append(Gtk.Label(css_classes=[f"semita-map-{name.replace('_', '-')}"]))
+            box.append(swatches[-1])
+        self.set_child(box)
+        return swatches
+
+    def _describe(self):
+        title = next(level.title for level in self.levels if level.id == self._level)
+        self.update_property([Gtk.AccessibleProperty.LABEL], [f"Map, {title}"])
+
+    # Level and view
+
+    @property
+    def level(self):
+        return self._level
+
+    def set_level(self, level):
+        """Another floor, the same place. Ids of other levels are ignored."""
+        if level == self._level or level not in [known.id for known in self.levels]:
+            return
+        self._level = level
+        self._describe()
+        self.queue_draw()
+        self.emit("level-changed", level)
+
+    def set_insets(self, top=0, right=0, bottom=0, left=0):
+        """Pixels covered by other widgets; centre_on and fit avoid them."""
+        self._insets = Insets(top, right, bottom, left)
+
+    def centre_on(self, x, y, level=None, zoom=None):
+        """Fly to a place. Keeps the zoom unless one is given."""
+        if level is not None:
+            self.set_level(level)
+        self._go(
+            lambda view: view.centred(x, y, PLACE_ZOOM if zoom is None else zoom, self._insets),
+            lambda view: view.centred(x, y, view.zoom if zoom is None else zoom, self._insets),
+        )
+
+    def fit(self, bounds, level=None):
+        """Fly to an area (left, bottom, right, top); a small one is not
+        shown larger than a single place."""
+        if level is not None:
+            self.set_level(level)
+
+        def target(view):
+            return view.fitting(bounds, self._insets, PLACE_ZOOM)
+
+        self._go(target, target)
+
+    def _go(self, at_start, target):
+        if self._at_start:
+            self._at_start = at_start
+            self.queue_draw()
+        else:
+            self.motion.fly(self.view, target(self.view).clamped(self._bounds))
+
+    def limited(self, zoom):
+        return self.view.limited(zoom, self._bounds)
+
+    def set_view(self, view):
+        """Set the view at once, within the map."""
+        self.view = replace(view, width=self.view.width, height=self.view.height).clamped(
+            self._bounds
+        )
+        self.queue_draw()
+
+    def pinched(self, x, y, zoom, factor, px, py):
+        """The place x, y stays under the fingers' middle px, py."""
+        # The limit first: past it the map must not slide away.
+        zoom = self.limited(zoom + math.log2(factor))
+        self.set_view(self.view.placing(x, y, zoom, px, py))
+
+    def reload(self):
+        """The map changed on the server: ask for the tiles again."""
+        self._loader.reload()
+
+    # Overlays
+
+    def set_markers(self, markers):
+        self._overlays.markers = tuple(markers)
+        self.queue_draw()
+
+    def set_route(self, lines):
+        self._overlays.set_route(lines)
+        self.queue_draw()
+
+    def set_highlight(self, level=None, geometry=None):
+        """Outline a GeoJSON geometry in metres, or nothing."""
+        self._overlays.outline = Outline.from_geojson(level, geometry) if geometry else None
+        self.queue_draw()
+
+    def set_position(self, position):
+        """An overlays.Position, or None."""
+        self._overlays.position = position
+        self.queue_draw()
+
+    def set_labels(self, labels):
+        self._labels.set_labels(labels)
+        self.queue_draw()
+
+    # Input, from gestures.py
+
+    def tapped_at(self, px, py):
+        x, y = self.view.to_map(px, py)
+        link = self._overlays.link_at(self.view, self._level, x, y, REACH)
+        if link is not None:
+            self.set_level(link)
+        else:
+            self.emit("tapped", x, y, self._level)
+
+    def pressed_long_at(self, px, py):
+        self.emit("long-pressed", *self.view.to_map(px, py), self._level)
+
+    # Drawing
+
+    def do_snapshot(self, snapshot):
+        width, height = self.get_width(), self.get_height()
+        if width <= 0 or height <= 0:
+            return
+        if (width, height) != (self.view.width, self.view.height):
+            self.view = replace(self.view, width=width, height=height)
+            if self._at_start:
+                self.view = self._at_start(self.view)
+                self._at_start = None
+            self.view = self.view.clamped(self._bounds)
+        view, level = self.view, self._level
+        surface = self.get_native().get_surface()
+        palette = Palette(*(swatch.get_color() for swatch in self._swatches))
+        self._tiles.draw(snapshot, view, level, surface.get_scale())
+        self._overlays.draw_below_labels(snapshot, view, level, palette)
+        taken = self._overlays.marker_boxes(level)
+        self._labels.draw(snapshot, view, level, palette, taken)
+        self._overlays.draw_above_labels(snapshot, view, level, palette)

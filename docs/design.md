@@ -23,6 +23,11 @@ red `#E7514D` of first aid is the closest hue, so a route also has a
 white border and pins have a shape. c3nav's own violet `#9673ff` is
 avoided: the app must not look like the official one.
 
+The [map widget](map-widget.md) draws these itself. It reads its colours
+from `.semita-map-…` classes in `semita/style.css`, so they follow the
+style; names on the map have a halo in the window's background colour and
+can be read on light and dark tiles in both styles.
+
 # Layout
 
 - One `AdwNavigationView` per window; the map is its first page. Search,

@@ -58,6 +58,13 @@ PYTHONPATH=.phosh-toolkit/lib /usr/bin/python3.12 -m semita
 ../phosh-toolkit/scripts/screenshot.sh -W 1000 -H 700 -o wide.png -e PYTHONPATH=$PWD:$PWD/.phosh-toolkit/lib -- /usr/bin/python3.12 -m semita
 ```
 
+The map with synthetic tiles and the recorded places and route (level id
+as an optional argument); the app itself shows its placeholder:
+
+```sh
+../phosh-toolkit/scripts/screenshot.sh -o shot.png -d 6 -e PYTHONPATH=$PWD:$PWD/.phosh-toolkit/lib -- /usr/bin/python3.12 -m tests.demo_map 215
+```
+
 `-a app.about -i de.nexumia.Semita` opens an action first. Screenshots in
 the repository's root are ignored by Git. `SEMITA_DEBUG=1` shows the
 app's debug log.
@@ -81,4 +88,5 @@ with synthetic tiles and must be checked on a machine with access.
   Lists are shortened (17 of 1044 locations, five ids per list), nothing
   is invented.
 - `tests/synthetic_tiles.py` makes plain coloured PNGs. They are
-  synthetic and show no real map.
+  synthetic and show no real map. The black square is a tile's top left
+  corner.
