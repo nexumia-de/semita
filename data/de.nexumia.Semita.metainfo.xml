@@ -57,5 +57,68 @@
     <control>keyboard</control>
     <control>touch</control>
   </supports>
-  <releases/>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Every level of the building on one map, with your position</caption>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/map-phone-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Every level of the building on one map, with your position</caption>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/map-desktop-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The way to a room, step by step over all levels</caption>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/route-phone-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The way to a room, step by step over all levels</caption>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/route-desktop-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>All steps of a route at a glance</caption>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/steps-phone-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>All steps of a route at a glance</caption>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/steps-desktop-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Places are found while you type, also without network</caption>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/search-phone-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Places are found while you type, also without network</caption>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/search-desktop-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>A place on the map, one tap away from its route</caption>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/place-phone-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>A place on the map, one tap away from its route</caption>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/place-desktop-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Position only if you agree, and the map for use without network</caption>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/preferences-phone-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Position only if you agree, and the map for use without network</caption>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/preferences-desktop-light.png</image>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="0.1.0" date="2026-12-28">
+      <description>
+        <ul>
+          <li>See the live map with all levels, find places while typing, and read what is known about them</li>
+          <li>Hold a finger on the map to choose any point; places and seen parts of the map stay without network</li>
+          <li>Get a route between two places, follow it step by step over all levels, and avoid stairs if you like</li>
+          <li>See where you are inside the building from the event’s Wi-Fi, follow it, and start a route there</li>
+          <li>Download the whole map for use without network, choose another event’s map, and pick light or dark</li>
+          <li>Open a place, a route or a search from a script or your own keyboard shortcut</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
 </component>
