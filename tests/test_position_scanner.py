@@ -6,7 +6,7 @@ import pytest
 from gi.repository import Gio, GLib
 from phosh_toolkit.testing import run_until
 
-from semita.position.access_points import MAX_AGE, dbm, peer
+from semita.position.access_points import MAX_AGE, connected_dbm, dbm, peer
 from semita.position.scanner import WifiScanner
 from tests.fake_network_manager import NM, WLAN, FakeNetworkManager, connect
 
@@ -42,6 +42,16 @@ def test_strength_to_dbm(level):
     # nm_wifi_utils_level_to_quality()
     strength = 100 - int(100 * (-40 - level) / 60)
     assert abs(dbm(strength) - level) <= 1
+
+
+@pytest.mark.parametrize("level", range(-90, -19))
+def test_connected_strength_to_dbm(level):
+    # nl80211_xbm_to_percent()
+    assert connected_dbm(120 + level) == level
+
+
+def test_connected_strength_of_a_scan():
+    assert connected_dbm(29) == dbm(29)
 
 
 def test_access_point_values():
@@ -82,15 +92,34 @@ def test_scan(manager):
     found, error = scan(manager)
     assert error is None
     assert [(p.bssid, p.ssid, p.rssi) for p in found.peers] == [
-        ("02:00:00:00:00:01", "40C3", -60),
+        ("02:00:00:00:00:01", "40C3", -53),
         ("02:00:00:00:00:02", "Neighbour", -70),
     ]
-    assert found.connected == "40C3"
     assert len(found.of(("40C3",))) == 1
     assert "40C3" not in repr(found)
     # Just scanned: no second one.
     scan(manager)
     assert manager.calls.count("RequestScan") == 1
+
+
+def test_station_strength_is_read_before_the_scan(manager):
+    manager.slow = True
+    manager.add_device()
+    manager.add_access_point(1, "40C3", 60, connected=True)
+    results = []
+    WifiScanner(manager.client).scan(lambda *result: results.append(result))
+    run_until(lambda: "RequestScan" in manager.calls)
+    # The scan writes its own scale over it.
+    manager.add_access_point(1, "40C3", 90, connected=True)
+    manager.finish_scan()
+    run_until(lambda: results)
+    assert [p.rssi for p in results[0][0].peers] == [-60]
+
+
+def test_not_connected_is_the_scan_scale(manager):
+    manager.add_device(state=50)
+    manager.add_access_point(1, "40C3", 67, connected=True)
+    assert [p.rssi for p in scan(manager)[0].peers] == [-60]
 
 
 def test_waits_for_the_end_of_the_scan(manager):
@@ -104,7 +133,6 @@ def test_waits_for_the_end_of_the_scan(manager):
     manager.finish_scan()
     run_until(lambda: results)
     assert len(results[0][0].peers) == 1
-    assert results[0][0].connected is None
 
 
 def test_uses_the_last_list_when_no_scan_ends(manager):
