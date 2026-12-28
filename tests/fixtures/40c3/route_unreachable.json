@@ -1,0 +1,19 @@
+{
+ "request": {
+  "origin": "c:0:262.84:230.82",
+  "destination": "c:2:430:270",
+  "options_override": null
+ },
+ "options": {
+  "mode": "fastest",
+  "walk_speed": "default",
+  "restrictions": "normal",
+  "way_types": {
+   "1": "allow",
+   "2": "allow",
+   "3": "avoid",
+   "34": "avoid"
+  }
+ },
+ "error": "Unreachable location."
+}

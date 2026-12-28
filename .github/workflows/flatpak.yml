@@ -1,0 +1,22 @@
+name: Flatpak
+on:
+  push:
+    branches: [main]
+    # v<version> publishes the stable app.
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+jobs:
+  flatpak:
+    permissions:
+      contents: write
+    uses: nexumia-de/phosh-toolkit/.github/workflows/flatpak.yml@20aa356d40c8901659c86b713b9e7dee06a1bd5b # v0.27.0
+    with:
+      manifest: de.nexumia.Semita.yml
+      # Tags publish Semita, every push to main publishes Semita (Nightly);
+      # nexumia-de/phosh-apps serves both.
+      release: true
+      nightly: true
+      publish-repo: nexumia-de/phosh-apps
+    secrets:
+      PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}

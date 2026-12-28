@@ -1,0 +1,84 @@
+---
+type: Playbook
+title: Development environment
+description: Commands that set up a host or cloud container, run the app and the checks and take screenshots, and the network hosts needed.
+tags: [development, testing, network, cloud]
+generated: { by: claude-code/2.1.358, at: 2026-12-28T02:30:00Z }
+---
+
+# Setup
+
+Tried on 2026-12-28 in a cloud container with Ubuntu 24.04, as root, from
+the directory above the repositories:
+
+```sh
+SETUP_PROFILE=ci bash phosh-toolkit/setup.sh
+```
+
+This installs PyGObject, GTK 4.14, libadwaita 1.5, Broadway and the
+validators. It works for **`/usr/bin/python3.12` only**: `python3` is
+another version there and `import gi` fails with it. For Flatpak builds
+run the same line without `SETUP_PROFILE=ci`.
+
+The first check installs the rest (libsoup and libsecret typelibs, pytest,
+xvfb) and fetches the pinned toolkit into `.phosh-toolkit/`:
+
+```sh
+scripts/check.sh
+```
+
+# Check
+
+`scripts/check.sh` is what CI's job `test` runs: Ruff, metadata, tests.
+Arguments go to pytest:
+
+```sh
+scripts/check.sh tests/test_metadata.py -k pin
+```
+
+REUSE is checked by CI's Flatpak workflow; locally:
+
+```sh
+uvx reuse@6.3.0 lint
+```
+
+# Run and screenshot
+
+From the repository, after one run of the check:
+
+```sh
+PYTHONPATH=.phosh-toolkit/lib /usr/bin/python3.12 -m semita
+```
+
+```sh
+../phosh-toolkit/scripts/screenshot.sh -o shot.png -e PYTHONPATH=$PWD:$PWD/.phosh-toolkit/lib -- /usr/bin/python3.12 -m semita
+```
+
+```sh
+../phosh-toolkit/scripts/screenshot.sh -W 1000 -H 700 -o wide.png -e PYTHONPATH=$PWD:$PWD/.phosh-toolkit/lib -- /usr/bin/python3.12 -m semita
+```
+
+`-a app.about -i de.nexumia.Semita` opens an action first. Screenshots in
+the repository's root are ignored by Git. `SEMITA_DEBUG=1` shows the
+app's debug log.
+
+# Hosts
+
+| Host | For | On 2026-12-28 |
+|---|---|---|
+| `40c3.c3nav.de` | API of the default server | answers |
+| `39c3.c3nav.de` | API of last year's server | answers |
+| `tiles.40c3.c3nav.de` | map tiles | **blocked** (proxy `403`) |
+| `tiles.39c3.c3nav.de` | map tiles of last year | not tried |
+
+Plus the toolkit's needs (Ubuntu mirrors, PyPI, GitHub, Flathub for
+builds). Until the tile host is allowed, the map can only be developed
+with synthetic tiles and must be checked on a machine with access.
+
+# Test data
+
+- `tests/fixtures/40c3/`: answers of the live server from 2026-12-28.
+  Lists are shortened (17 of 1044 locations, five ids per list), nothing
+  is invented.
+- `tests/synthetic_tiles.py` makes plain coloured PNGs. They are
+  synthetic and show no real map.

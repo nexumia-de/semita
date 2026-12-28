@@ -1,0 +1,1029 @@
+{
+ "request": {
+  "origin": 3,
+  "destination": 476,
+  "options_override": null
+ },
+ "options": {
+  "mode": "fastest",
+  "walk_speed": "default",
+  "restrictions": "normal",
+  "way_types": {
+   "1": "allow",
+   "2": "allow",
+   "3": "avoid",
+   "34": "avoid"
+  }
+ },
+ "options_form": [
+  {
+   "name": "mode",
+   "type": "select",
+   "label": "Routing mode",
+   "choices": [
+    {
+     "name": "fastest",
+     "title": "fastest"
+    },
+    {
+     "name": "shortest",
+     "title": "shortest"
+    }
+   ],
+   "value": "fastest",
+   "value_display": "fastest"
+  },
+  {
+   "name": "walk_speed",
+   "type": "select",
+   "label": "Walk speed",
+   "choices": [
+    {
+     "name": "slow",
+     "title": "slow"
+    },
+    {
+     "name": "default",
+     "title": "default"
+    },
+    {
+     "name": "fast",
+     "title": "fast"
+    }
+   ],
+   "value": "default",
+   "value_display": "default"
+  },
+  {
+   "name": "waytype_1",
+   "type": "select",
+   "label": "stairs",
+   "choices": [
+    {
+     "name": "allow",
+     "title": "allow"
+    },
+    {
+     "name": "avoid_up",
+     "title": "avoid upwards"
+    },
+    {
+     "name": "avoid_down",
+     "title": "avoid downwards"
+    },
+    {
+     "name": "avoid",
+     "title": "avoid completely"
+    }
+   ],
+   "value": "allow",
+   "value_display": "allow"
+  },
+  {
+   "name": "waytype_2",
+   "type": "select",
+   "label": "escalators",
+   "choices": [
+    {
+     "name": "allow",
+     "title": "allow"
+    },
+    {
+     "name": "avoid_up",
+     "title": "avoid upwards"
+    },
+    {
+     "name": "avoid_down",
+     "title": "avoid downwards"
+    },
+    {
+     "name": "avoid",
+     "title": "avoid completely"
+    }
+   ],
+   "value": "allow",
+   "value_display": "allow"
+  },
+  {
+   "name": "waytype_3",
+   "type": "select",
+   "label": "elevators",
+   "choices": [
+    {
+     "name": "allow",
+     "title": "allow"
+    },
+    {
+     "name": "avoid_up",
+     "title": "avoid upwards"
+    },
+    {
+     "name": "avoid_down",
+     "title": "avoid downwards"
+    },
+    {
+     "name": "avoid",
+     "title": "avoid completely"
+    }
+   ],
+   "value": "avoid",
+   "value_display": "avoid completely"
+  },
+  {
+   "name": "waytype_34",
+   "type": "select",
+   "label": "freight elevators",
+   "choices": [
+    {
+     "name": "allow",
+     "title": "allow"
+    },
+    {
+     "name": "avoid_up",
+     "title": "avoid upwards"
+    },
+    {
+     "name": "avoid_down",
+     "title": "avoid downwards"
+    },
+    {
+     "name": "avoid",
+     "title": "avoid completely"
+    }
+   ],
+   "value": "avoid",
+   "value_display": "avoid completely"
+  },
+  {
+   "name": "restrictions",
+   "type": "select",
+   "label": "Access restrictions",
+   "choices": [
+    {
+     "name": "avoid",
+     "title": "avoid"
+    },
+    {
+     "name": "normal",
+     "title": "use normally"
+    },
+    {
+     "name": "prefer",
+     "title": "prefer"
+    }
+   ],
+   "value": "normal",
+   "value_display": "use normally"
+  }
+ ],
+ "report_issue_url": "/report/r/3/476/mode=fastest,walk_speed=default,waytype_1=allow,waytype_2=allow,waytype_3=avoid,waytype_34=avoid,restrictions=normal/",
+ "result": {
+  "origin": {
+   "locationtype": "space",
+   "id": 3,
+   "slug": "ha1",
+   "effective_slug": "ha1",
+   "title": "Hall A1",
+   "subtitle": "Space, 15J-22Q, Level 0",
+   "icon": null,
+   "effective_icon": null,
+   "add_search": "Halle A1",
+   "grid_square": "15J-22Q",
+   "label_settings": 1,
+   "effective_label_settings": {
+    "min_zoom": -10.0,
+    "max_zoom": 1.8,
+    "font_size": 24
+   },
+   "label_override": "A1",
+   "load_group_display": null,
+   "point": [
+    2,
+    262.84,
+    230.82
+   ],
+   "bounds": [
+    [
+     195.0,
+     155.0
+    ],
+    [
+     334.0,
+     306.0
+    ]
+   ]
+  },
+  "destination": {
+   "locationtype": "space",
+   "id": 476,
+   "slug": null,
+   "effective_slug": "s:476",
+   "title": "Marseille WC left",
+   "subtitle": "WC, 34K, Level 2",
+   "icon": null,
+   "effective_icon": "wc",
+   "add_search": "Marseille WC links",
+   "grid_square": "34K",
+   "label_settings": null,
+   "effective_label_settings": null,
+   "label_override": null,
+   "load_group_display": null,
+   "point": [
+    215,
+    564.79,
+    285.01
+   ],
+   "bounds": [
+    [
+     562.0,
+     281.0
+    ],
+    [
+     567.0,
+     290.0
+    ]
+   ]
+  },
+  "distance": 380.2,
+  "duration": 422,
+  "distance_str": "380 m",
+  "duration_str": "7 min 2 s",
+  "summary": "7 min 2 s (380 m)",
+  "options_summary": "fastest, avoid some path types",
+  "items": [
+   {
+    "id": 1948,
+    "coordinates": [
+     277.45,
+     271.72,
+     2.0
+    ],
+    "waytype": null,
+    "space": {
+     "id": 3
+    },
+    "level": {
+     "id": 2,
+     "on_top_of": null
+    },
+    "descriptions": []
+   },
+   {
+    "id": 2246,
+    "coordinates": [
+     275.85,
+     273.82,
+     0.0
+    ],
+    "waytype": null,
+    "space": {
+     "id": 827
+    },
+    "level": {
+     "id": 419,
+     "on_top_of": 2
+    },
+    "descriptions": [
+     [
+      "more_vert",
+      "Go to A1 Escalator."
+     ]
+    ]
+   },
+   {
+    "id": 2244,
+    "coordinates": [
+     265.55,
+     286.38,
+     0.0
+    ],
+    "waytype": {
+     "id": 2
+    },
+    "space": null,
+    "level": null,
+    "descriptions": [
+     [
+      "escalator-down.svg",
+      "Take the escalator downwards to Level 1."
+     ]
+    ]
+   },
+   {
+    "id": 699,
+    "coordinates": [
+     264.18,
+     288.1,
+     7.49
+    ],
+    "waytype": null,
+    "space": {
+     "id": 777
+    },
+    "level": {
+     "id": 214,
+     "on_top_of": null
+    },
+    "descriptions": [
+     [
+      "more_vert",
+      "Go to Hall A1 OG."
+     ]
+    ]
+   },
+   {
+    "id": 700,
+    "coordinates": [
+     264.69,
+     290.37,
+     7.49
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 73,
+    "coordinates": [
+     266.18,
+     291.48,
+     7.49
+    ],
+    "waytype": null,
+    "space": {
+     "id": 678
+    },
+    "level": null,
+    "descriptions": [
+     [
+      "more_vert",
+      "Go to Entrance Center Level 1."
+     ]
+    ]
+   },
+   {
+    "id": 72,
+    "coordinates": [
+     269.39,
+     293.94,
+     7.49
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 71,
+    "coordinates": [
+     273.27,
+     294.16,
+     7.49
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 69,
+    "coordinates": [
+     281.84,
+     296.66,
+     7.49
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 118,
+    "coordinates": [
+     282.83,
+     297.19,
+     7.49
+    ],
+    "waytype": null,
+    "space": {
+     "id": 677
+    },
+    "level": null,
+    "descriptions": [
+     [
+      "more_vert",
+      "Go to Skywalk."
+     ]
+    ]
+   },
+   {
+    "id": 122,
+    "coordinates": [
+     336.13,
+     303.31,
+     7.49
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 125,
+    "coordinates": [
+     336.9,
+     303.51,
+     7.49
+    ],
+    "waytype": null,
+    "space": {
+     "id": 388
+    },
+    "level": null,
+    "descriptions": [
+     [
+      "more_vert",
+      "Go to Hall B1 Upper Floor."
+     ]
+    ]
+   },
+   {
+    "id": 146,
+    "coordinates": [
+     347.35,
+     304.3,
+     7.49
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 177,
+    "coordinates": [
+     351.53,
+     306.23,
+     7.49
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 753,
+    "coordinates": [
+     357.04,
+     311.24,
+     7.49
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 2750,
+    "coordinates": [
+     371.1,
+     311.85,
+     7.49
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 2749,
+    "coordinates": [
+     374.17,
+     311.49,
+     7.49
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 160,
+    "coordinates": [
+     379.5,
+     311.41,
+     7.49
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 159,
+    "coordinates": [
+     399.69,
+     311.06,
+     7.49
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 165,
+    "coordinates": [
+     404.72,
+     308.4,
+     7.49
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 763,
+    "coordinates": [
+     407.1,
+     308.4,
+     7.49
+    ],
+    "waytype": null,
+    "space": {
+     "id": 408
+    },
+    "level": null,
+    "descriptions": [
+     [
+      "more_vert",
+      "Go to Corridor B1/B2 Upper Floor."
+     ]
+    ]
+   },
+   {
+    "id": 764,
+    "coordinates": [
+     414.45,
+     308.43,
+     7.49
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 768,
+    "coordinates": [
+     416.41,
+     308.46,
+     7.49
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 771,
+    "coordinates": [
+     421.56,
+     308.49,
+     7.49
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 872,
+    "coordinates": [
+     424.48,
+     308.29,
+     7.49
+    ],
+    "waytype": null,
+    "space": {
+     "id": 367
+    },
+    "level": null,
+    "descriptions": [
+     [
+      "more_vert",
+      "Go to Hall B2 Upper Floor."
+     ]
+    ]
+   },
+   {
+    "id": 871,
+    "coordinates": [
+     428.44,
+     308.51,
+     7.49
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 11,
+    "coordinates": [
+     430.25,
+     308.45,
+     7.49
+    ],
+    "waytype": null,
+    "space": {
+     "id": 424
+    },
+    "level": {
+     "id": 419,
+     "on_top_of": 2
+    },
+    "descriptions": [
+     [
+      "more_vert",
+      "Go to Space 424."
+     ]
+    ]
+   },
+   {
+    "id": 14,
+    "coordinates": [
+     436.09,
+     308.5,
+     4.99
+    ],
+    "waytype": {
+     "id": 1
+    },
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 12,
+    "coordinates": [
+     441.67,
+     308.49,
+     2.5
+    ],
+    "waytype": {
+     "id": 1
+    },
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 13,
+    "coordinates": [
+     446.64,
+     308.45,
+     0.0
+    ],
+    "waytype": {
+     "id": 1
+    },
+    "space": null,
+    "level": null,
+    "descriptions": [
+     [
+      "stairs-down.svg",
+      "Take the stairs downwards to Level 0."
+     ]
+    ]
+   },
+   {
+    "id": 1125,
+    "coordinates": [
+     450.49,
+     312.14,
+     2.14
+    ],
+    "waytype": null,
+    "space": {
+     "id": 68
+    },
+    "level": {
+     "id": 2,
+     "on_top_of": null
+    },
+    "descriptions": [
+     [
+      "more_vert",
+      "Go to Hall B2 Ground Floor."
+     ]
+    ]
+   },
+   {
+    "id": 1129,
+    "coordinates": [
+     461.86,
+     312.5,
+     2.14
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 1130,
+    "coordinates": [
+     474.53,
+     312.41,
+     2.14
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 1131,
+    "coordinates": [
+     486.03,
+     312.15,
+     2.14
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 1132,
+    "coordinates": [
+     496.65,
+     312.08,
+     2.14
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 1145,
+    "coordinates": [
+     510.06,
+     312.39,
+     2.14
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 1146,
+    "coordinates": [
+     519.67,
+     312.19,
+     2.14
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 1170,
+    "coordinates": [
+     524.71,
+     311.95,
+     2.14
+    ],
+    "waytype": null,
+    "space": {
+     "id": 372
+    },
+    "level": null,
+    "descriptions": [
+     [
+      "more_vert",
+      "Go to Hall B3 Ground Floor."
+     ]
+    ]
+   },
+   {
+    "id": 1171,
+    "coordinates": [
+     531.19,
+     311.99,
+     2.14
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 1174,
+    "coordinates": [
+     537.13,
+     308.41,
+     2.14
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 1175,
+    "coordinates": [
+     545.62,
+     308.41,
+     2.14
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 1183,
+    "coordinates": [
+     557.88,
+     308.44,
+     2.14
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 1187,
+    "coordinates": [
+     566.23,
+     308.56,
+     2.14
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 208,
+    "coordinates": [
+     567.92,
+     298.46,
+     2.14
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 207,
+    "coordinates": [
+     568.07,
+     295.52,
+     2.14
+    ],
+    "waytype": null,
+    "space": {
+     "id": 340
+    },
+    "level": null,
+    "descriptions": [
+     [
+      "more_vert",
+      "Go to B3 elevator foyer Level 0."
+     ]
+    ]
+   },
+   {
+    "id": 205,
+    "coordinates": [
+     568.13,
+     293.34,
+     2.14
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 313,
+    "coordinates": [
+     571.29,
+     293.4,
+     2.14
+    ],
+    "waytype": null,
+    "space": {
+     "id": 339
+    },
+    "level": null,
+    "descriptions": [
+     [
+      "more_vert",
+      "Go to B3 elevator right Level 0."
+     ]
+    ]
+   },
+   {
+    "id": 655,
+    "coordinates": [
+     571.36,
+     293.47,
+     11.23
+    ],
+    "waytype": {
+     "id": 3
+    },
+    "space": {
+     "id": 876
+    },
+    "level": {
+     "id": 215,
+     "on_top_of": null
+    },
+    "descriptions": [
+     [
+      "elevator-up.svg",
+      "Take the elevator upwards to Level 2."
+     ]
+    ]
+   },
+   {
+    "id": 631,
+    "coordinates": [
+     568.12,
+     293.31,
+     11.23
+    ],
+    "waytype": null,
+    "space": {
+     "id": 462
+    },
+    "level": null,
+    "descriptions": [
+     [
+      "more_vert",
+      "Go to Marseille Flur."
+     ]
+    ]
+   },
+   {
+    "id": 634,
+    "coordinates": [
+     563.93,
+     290.36,
+     11.23
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 633,
+    "coordinates": [
+     563.88,
+     288.89,
+     11.23
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 657,
+    "coordinates": [
+     565.63,
+     288.86,
+     11.23
+    ],
+    "waytype": null,
+    "space": {
+     "id": 476
+    },
+    "level": null,
+    "descriptions": [
+     [
+      "more_vert",
+      "Go to Marseille WC left."
+     ],
+     [
+      "done",
+      "You have reached your destination."
+     ]
+    ]
+   }
+  ]
+ }
+}

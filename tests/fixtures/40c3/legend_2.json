@@ -1,0 +1,82 @@
+{
+ "base": [],
+ "groups": [
+  {
+   "title": "Helpdesk",
+   "fill": "#FFB0AF",
+   "border": null
+  },
+  {
+   "title": "Lecture Hall",
+   "fill": "#D3CCFF",
+   "border": null
+  },
+  {
+   "title": "Bar",
+   "fill": "#D3ABE3",
+   "border": null
+  },
+  {
+   "title": "Lounge",
+   "fill": "#E5B9F6",
+   "border": null
+  },
+  {
+   "title": "Self-organized Sessions",
+   "fill": "#A0F998",
+   "border": null
+  },
+  {
+   "title": "Project",
+   "fill": "#ffddba",
+   "border": null
+  },
+  {
+   "title": "Vending",
+   "fill": "#99CEFF",
+   "border": null
+  },
+  {
+   "title": "Catering / Food ",
+   "fill": "#C9EDDB",
+   "border": null
+  },
+  {
+   "title": "Team Room",
+   "fill": "#F7E6E6",
+   "border": null
+  },
+  {
+   "title": "CERT / First Aid",
+   "fill": "#E7514D",
+   "border": null
+  },
+  {
+   "title": "Angels only room",
+   "fill": "#F8BA40",
+   "border": null
+  },
+  {
+   "title": "Quiet Room",
+   "fill": "#398CD9",
+   "border": null
+  },
+  {
+   "title": "Elevator",
+   "fill": "#00ffff",
+   "border": null
+  },
+  {
+   "title": "Backstage",
+   "fill": "#D6D6D6",
+   "border": null
+  }
+ ],
+ "obstacles": [
+  {
+   "title": "Blocks",
+   "fill": "#cccccc",
+   "border": null
+  }
+ ]
+}

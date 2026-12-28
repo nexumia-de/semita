@@ -1,0 +1,10 @@
+# Release automation: changelog fragments, release pull request and
+# screenshots (phosh-toolkit docs/releases.md).
+metainfo = "data/de.nexumia.Semita.metainfo.xml"
+version-files = ["meson.build", "semita/__init__.py"]
+
+# Taken by CI from the built Flatpak at 360x720 and 1000x700, light and
+# dark. Shots with map content need recorded data, never live data.
+[[screenshots.shot]]
+name = "main"
+caption = "Main window"

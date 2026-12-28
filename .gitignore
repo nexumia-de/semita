@@ -1,0 +1,17 @@
+# Flatpak build output
+.flatpak-builder/
+build-dir/
+repo/
+*.flatpak
+# Screenshots
+node_modules/
+package-lock.json
+/*.png
+# Python and meson
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+_build/
+/semita/config.py
+# phosh-toolkit at the pinned commit (scripts/check.sh)
+/.phosh-toolkit/

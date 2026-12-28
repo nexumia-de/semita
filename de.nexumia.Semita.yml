@@ -1,0 +1,43 @@
+id: de.nexumia.Semita
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: semita
+finish-args:
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+  # Map data, tiles and routes from the chosen c3nav server.
+  - --share=network
+# Every module pins an exact version. x-checker-data lets the weekly update
+# check propose new ones; every module installs its licence texts into
+# /app/share/licenses/<app id>/<module>/. Inventory: docs/dependencies.md.
+modules:
+  # Shared runtime code. The workflows and .pre-commit-config.yaml pin the
+  # same tag.
+  - name: phosh-toolkit
+    buildsystem: simple
+    build-commands:
+      - install -Dm644 -t "$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib", vars={"base":"/app"}))')/phosh_toolkit" lib/phosh_toolkit/*.py
+      - install -Dm644 -t /app/share/licenses/$FLATPAK_ID/phosh-toolkit LICENSE
+    sources:
+      - type: git
+        url: https://github.com/nexumia-de/phosh-toolkit.git
+        tag: v0.27.0
+        commit: 20aa356d40c8901659c86b713b9e7dee06a1bd5b
+        x-checker-data:
+          type: git
+          tag-pattern: ^v([\d.]+)$
+
+  - name: semita
+    buildsystem: meson
+    post-install:
+      - install -Dm644 ../LICENSE -t /app/share/licenses/$FLATPAK_ID/semita
+    sources:
+      - type: dir
+        path: .
+        skip:
+          - build-dir
+          - repo
+          - tests

@@ -1,0 +1,379 @@
+[
+ {
+  "locationtype": "locationgroup",
+  "id": 293,
+  "slug": "wc",
+  "effective_slug": "wc",
+  "title": "WC",
+  "subtitle": "WC Group, 49 locations",
+  "icon": "wc",
+  "effective_icon": "wc",
+  "add_search": "bathroom restroom toilet WC",
+  "label_settings": null,
+  "locations": [
+   115,
+   117,
+   118,
+   119,
+   133
+  ]
+ },
+ {
+  "locationtype": "locationgroup",
+  "id": 784,
+  "slug": "helpdesk",
+  "effective_slug": "helpdesk",
+  "title": "Helpdesk",
+  "subtitle": "Location Group, 14 locations",
+  "icon": null,
+  "effective_icon": null,
+  "add_search": "Helpdesk",
+  "label_settings": 4,
+  "locations": [
+   274,
+   798,
+   805,
+   810,
+   830
+  ]
+ },
+ {
+  "locationtype": "locationgroup",
+  "id": 794,
+  "slug": "willkommen",
+  "effective_slug": "willkommen",
+  "title": "Welcome Center",
+  "subtitle": "Location Group, 2 locations",
+  "icon": null,
+  "effective_icon": null,
+  "add_search": "Willkommenszentrum",
+  "label_settings": null,
+  "locations": [
+   274,
+   798
+  ]
+ },
+ {
+  "locationtype": "locationgroup",
+  "id": 292,
+  "slug": "backstage",
+  "effective_slug": "backstage",
+  "title": "Backstage",
+  "subtitle": "Color group, 14 locations",
+  "icon": "door_open",
+  "effective_icon": "door_open",
+  "add_search": "Backstage",
+  "label_settings": null,
+  "locations": [
+   285,
+   287,
+   303,
+   316,
+   321
+  ]
+ },
+ {
+  "locationtype": "space",
+  "id": 476,
+  "slug": null,
+  "effective_slug": "s:476",
+  "title": "Marseille WC left",
+  "subtitle": "WC, 34K, Level 2",
+  "icon": null,
+  "effective_icon": "wc",
+  "add_search": "Marseille WC links",
+  "grid_square": "34K",
+  "label_settings": null,
+  "effective_label_settings": null,
+  "label_override": null,
+  "load_group_display": null,
+  "point": [
+   215,
+   564.79,
+   285.01
+  ],
+  "bounds": [
+   [
+    562.0,
+    281.0
+   ],
+   [
+    567.0,
+    290.0
+   ]
+  ]
+ },
+ {
+  "locationtype": "area",
+  "id": 274,
+  "slug": "welcome-em-d",
+  "effective_slug": "welcome-em-d",
+  "title": "Welcome Center Central Downstairs",
+  "subtitle": "Helpdesk, 17H-18H, Central Entrance Ground Floor, Level 0",
+  "icon": null,
+  "effective_icon": null,
+  "add_search": "Willkommenszentrum Mitte EG",
+  "grid_square": "17H-18H",
+  "label_settings": null,
+  "effective_label_settings": {
+   "min_zoom": 1.2,
+   "max_zoom": 10.0,
+   "font_size": 20
+  },
+  "label_override": "Welcome Center",
+  "load_group_display": null,
+  "point": [
+   2,
+   240.71,
+   339.49
+  ],
+  "bounds": [
+   [
+    236.0,
+    334.0
+   ],
+   [
+    246.0,
+    345.0
+   ]
+  ]
+ },
+ {
+  "locationtype": "poi",
+  "id": 951,
+  "slug": null,
+  "effective_slug": "p:951",
+  "title": "Foyer east hall manager",
+  "subtitle": "Hallenmeister, 38J, B4 hall manager, Level 0",
+  "icon": null,
+  "effective_icon": null,
+  "add_search": "Foyer Ost Hallenmeister",
+  "grid_square": "38J",
+  "label_settings": null,
+  "effective_label_settings": null,
+  "label_override": null,
+  "load_group_display": null,
+  "point": [
+   2,
+   658.6,
+   300.13
+  ]
+ },
+ {
+  "locationtype": "level",
+  "id": 2,
+  "slug": "l-0",
+  "effective_slug": "l-0",
+  "title": "Level 0",
+  "subtitle": "Level",
+  "icon": null,
+  "effective_icon": "layers",
+  "add_search": "EG",
+  "grid_square": null,
+  "label_settings": null,
+  "effective_label_settings": null,
+  "label_override": null,
+  "load_group_display": null,
+  "level_index": "0"
+ },
+ {
+  "locationtype": "space",
+  "id": 3,
+  "slug": "ha1",
+  "effective_slug": "ha1",
+  "title": "Hall A1",
+  "subtitle": "Space, 15J-22Q, Level 0",
+  "icon": null,
+  "effective_icon": null,
+  "add_search": "Halle A1",
+  "grid_square": "15J-22Q",
+  "label_settings": 1,
+  "effective_label_settings": {
+   "min_zoom": -10.0,
+   "max_zoom": 1.8,
+   "font_size": 24
+  },
+  "label_override": "A1",
+  "load_group_display": null,
+  "point": [
+   2,
+   262.84,
+   230.82
+  ],
+  "bounds": [
+   [
+    195.0,
+    155.0
+   ],
+   [
+    334.0,
+    306.0
+   ]
+  ]
+ },
+ {
+  "locationtype": "space",
+  "id": 130,
+  "slug": null,
+  "effective_slug": "s:130",
+  "title": "Central Entrance Ground Floor",
+  "subtitle": "Space, 17G-21L, Level 0",
+  "icon": null,
+  "effective_icon": null,
+  "add_search": "Eingang Mitte EG",
+  "grid_square": "17G-21L",
+  "label_settings": 1,
+  "effective_label_settings": {
+   "min_zoom": -10.0,
+   "max_zoom": 1.8,
+   "font_size": 24
+  },
+  "label_override": "Central Entrance",
+  "load_group_display": null,
+  "point": [
+   2,
+   258.06,
+   311.44
+  ],
+  "bounds": [
+   [
+    220.0,
+    255.0
+   ],
+   [
+    309.0,
+    361.0
+   ]
+  ]
+ },
+ {
+  "locationtype": "space",
+  "id": 132,
+  "slug": null,
+  "effective_slug": "s:132",
+  "title": "Central Entrance Atrium",
+  "subtitle": "Space, 14I-17L, Level 0",
+  "icon": null,
+  "effective_icon": null,
+  "add_search": "Eingang Mitte Atrium",
+  "grid_square": "14I-17L",
+  "label_settings": null,
+  "effective_label_settings": null,
+  "label_override": null,
+  "load_group_display": null,
+  "point": [
+   2,
+   203.29,
+   290.11
+  ],
+  "bounds": [
+   [
+    172.0,
+    261.0
+   ],
+   [
+    235.0,
+    319.0
+   ]
+  ]
+ },
+ {
+  "locationtype": "level",
+  "id": 213,
+  "slug": "level-z",
+  "effective_slug": "level-z",
+  "title": "Level Z",
+  "subtitle": "Level",
+  "icon": null,
+  "effective_icon": "layers",
+  "add_search": "ZG",
+  "grid_square": null,
+  "label_settings": null,
+  "effective_label_settings": null,
+  "label_override": null,
+  "load_group_display": null,
+  "level_index": "0.5"
+ },
+ {
+  "locationtype": "level",
+  "id": 214,
+  "slug": "l-1",
+  "effective_slug": "l-1",
+  "title": "Level 1",
+  "subtitle": "Level",
+  "icon": null,
+  "effective_icon": "layers",
+  "add_search": "1. OG",
+  "grid_square": null,
+  "label_settings": null,
+  "effective_label_settings": null,
+  "label_override": null,
+  "load_group_display": null,
+  "level_index": "1"
+ },
+ {
+  "locationtype": "level",
+  "id": 215,
+  "slug": "l-2",
+  "effective_slug": "l-2",
+  "title": "Level 2",
+  "subtitle": "Level",
+  "icon": null,
+  "effective_icon": "layers",
+  "add_search": "2. OG",
+  "grid_square": null,
+  "label_settings": null,
+  "effective_label_settings": null,
+  "label_override": null,
+  "load_group_display": null,
+  "level_index": "2"
+ },
+ {
+  "locationtype": "level",
+  "id": 216,
+  "slug": "l-3",
+  "effective_slug": "l-3",
+  "title": "Level 3",
+  "subtitle": "Level",
+  "icon": null,
+  "effective_icon": "layers",
+  "add_search": "3. OG",
+  "grid_square": null,
+  "label_settings": null,
+  "effective_label_settings": null,
+  "label_override": null,
+  "load_group_display": null,
+  "level_index": "3"
+ },
+ {
+  "locationtype": "space",
+  "id": 462,
+  "slug": null,
+  "effective_slug": "s:462",
+  "title": "Marseille Flur",
+  "subtitle": "Space, 33J-34K, Level 2",
+  "icon": null,
+  "effective_icon": null,
+  "add_search": "Marseille Foyer",
+  "grid_square": "33J-34K",
+  "label_settings": null,
+  "effective_label_settings": null,
+  "label_override": null,
+  "load_group_display": null,
+  "point": [
+   215,
+   559.76,
+   295.92
+  ],
+  "bounds": [
+   [
+    541.0,
+    288.0
+   ],
+   [
+    577.0,
+    298.0
+   ]
+  ]
+ }
+]

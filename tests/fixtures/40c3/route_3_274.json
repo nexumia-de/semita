@@ -1,0 +1,463 @@
+{
+ "request": {
+  "origin": 3,
+  "destination": 274,
+  "options_override": null
+ },
+ "options": {
+  "mode": "fastest",
+  "walk_speed": "default",
+  "restrictions": "normal",
+  "way_types": {
+   "1": "allow",
+   "2": "allow",
+   "3": "avoid",
+   "34": "avoid"
+  }
+ },
+ "options_form": [
+  {
+   "name": "mode",
+   "type": "select",
+   "label": "Routing mode",
+   "choices": [
+    {
+     "name": "fastest",
+     "title": "fastest"
+    },
+    {
+     "name": "shortest",
+     "title": "shortest"
+    }
+   ],
+   "value": "fastest",
+   "value_display": "fastest"
+  },
+  {
+   "name": "walk_speed",
+   "type": "select",
+   "label": "Walk speed",
+   "choices": [
+    {
+     "name": "slow",
+     "title": "slow"
+    },
+    {
+     "name": "default",
+     "title": "default"
+    },
+    {
+     "name": "fast",
+     "title": "fast"
+    }
+   ],
+   "value": "default",
+   "value_display": "default"
+  },
+  {
+   "name": "waytype_1",
+   "type": "select",
+   "label": "stairs",
+   "choices": [
+    {
+     "name": "allow",
+     "title": "allow"
+    },
+    {
+     "name": "avoid_up",
+     "title": "avoid upwards"
+    },
+    {
+     "name": "avoid_down",
+     "title": "avoid downwards"
+    },
+    {
+     "name": "avoid",
+     "title": "avoid completely"
+    }
+   ],
+   "value": "allow",
+   "value_display": "allow"
+  },
+  {
+   "name": "waytype_2",
+   "type": "select",
+   "label": "escalators",
+   "choices": [
+    {
+     "name": "allow",
+     "title": "allow"
+    },
+    {
+     "name": "avoid_up",
+     "title": "avoid upwards"
+    },
+    {
+     "name": "avoid_down",
+     "title": "avoid downwards"
+    },
+    {
+     "name": "avoid",
+     "title": "avoid completely"
+    }
+   ],
+   "value": "allow",
+   "value_display": "allow"
+  },
+  {
+   "name": "waytype_3",
+   "type": "select",
+   "label": "elevators",
+   "choices": [
+    {
+     "name": "allow",
+     "title": "allow"
+    },
+    {
+     "name": "avoid_up",
+     "title": "avoid upwards"
+    },
+    {
+     "name": "avoid_down",
+     "title": "avoid downwards"
+    },
+    {
+     "name": "avoid",
+     "title": "avoid completely"
+    }
+   ],
+   "value": "avoid",
+   "value_display": "avoid completely"
+  },
+  {
+   "name": "waytype_34",
+   "type": "select",
+   "label": "freight elevators",
+   "choices": [
+    {
+     "name": "allow",
+     "title": "allow"
+    },
+    {
+     "name": "avoid_up",
+     "title": "avoid upwards"
+    },
+    {
+     "name": "avoid_down",
+     "title": "avoid downwards"
+    },
+    {
+     "name": "avoid",
+     "title": "avoid completely"
+    }
+   ],
+   "value": "avoid",
+   "value_display": "avoid completely"
+  },
+  {
+   "name": "restrictions",
+   "type": "select",
+   "label": "Access restrictions",
+   "choices": [
+    {
+     "name": "avoid",
+     "title": "avoid"
+    },
+    {
+     "name": "normal",
+     "title": "use normally"
+    },
+    {
+     "name": "prefer",
+     "title": "prefer"
+    }
+   ],
+   "value": "normal",
+   "value_display": "use normally"
+  }
+ ],
+ "report_issue_url": "/report/r/3/274/mode=fastest,walk_speed=default,waytype_1=allow,waytype_2=allow,waytype_3=avoid,waytype_34=avoid,restrictions=normal/",
+ "result": {
+  "origin": {
+   "locationtype": "space",
+   "id": 3,
+   "slug": "ha1",
+   "effective_slug": "ha1",
+   "title": "Hall A1",
+   "subtitle": "Space, 15J-22Q, Level 0",
+   "icon": null,
+   "effective_icon": null,
+   "add_search": "Halle A1",
+   "grid_square": "15J-22Q",
+   "label_settings": 1,
+   "effective_label_settings": {
+    "min_zoom": -10.0,
+    "max_zoom": 1.8,
+    "font_size": 24
+   },
+   "label_override": "A1",
+   "load_group_display": null,
+   "point": [
+    2,
+    262.84,
+    230.82
+   ],
+   "bounds": [
+    [
+     195.0,
+     155.0
+    ],
+    [
+     334.0,
+     306.0
+    ]
+   ]
+  },
+  "destination": {
+   "locationtype": "area",
+   "id": 274,
+   "slug": "welcome-em-d",
+   "effective_slug": "welcome-em-d",
+   "title": "Welcome Center Central Downstairs",
+   "subtitle": "Helpdesk, 17H-18H, Central Entrance Ground Floor, Level 0",
+   "icon": null,
+   "effective_icon": null,
+   "add_search": "Willkommenszentrum Mitte EG",
+   "grid_square": "17H-18H",
+   "label_settings": null,
+   "effective_label_settings": {
+    "min_zoom": 1.2,
+    "max_zoom": 10.0,
+    "font_size": 20
+   },
+   "label_override": "Welcome Center",
+   "load_group_display": null,
+   "point": [
+    2,
+    240.71,
+    339.49
+   ],
+   "bounds": [
+    [
+     236.0,
+     334.0
+    ],
+    [
+     246.0,
+     345.0
+    ]
+   ]
+  },
+  "distance": 49.2,
+  "duration": 50,
+  "distance_str": "49 m",
+  "duration_str": "50 s",
+  "summary": "50 s (49 m)",
+  "options_summary": "fastest, avoid some path types",
+  "items": [
+   {
+    "id": 1970,
+    "coordinates": [
+     229.99,
+     294.31,
+     2.0
+    ],
+    "waytype": null,
+    "space": {
+     "id": 3
+    },
+    "level": {
+     "id": 2,
+     "on_top_of": null
+    },
+    "descriptions": []
+   },
+   {
+    "id": 1837,
+    "coordinates": [
+     228.59,
+     296.34,
+     2.0
+    ],
+    "waytype": null,
+    "space": {
+     "id": 132
+    },
+    "level": null,
+    "descriptions": [
+     [
+      "more_vert",
+      "Go to Central Entrance Atrium."
+     ]
+    ]
+   },
+   {
+    "id": 1832,
+    "coordinates": [
+     229.51,
+     305.02,
+     2.0
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 1487,
+    "coordinates": [
+     230.44,
+     306.09,
+     2.0
+    ],
+    "waytype": null,
+    "space": {
+     "id": 130
+    },
+    "level": null,
+    "descriptions": [
+     [
+      "more_vert",
+      "Go to Central Entrance Ground Floor."
+     ]
+    ]
+   },
+   {
+    "id": 1498,
+    "coordinates": [
+     231.09,
+     308.98,
+     2.0
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 1477,
+    "coordinates": [
+     232.17,
+     310.65,
+     2.0
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 1458,
+    "coordinates": [
+     235.6,
+     313.2,
+     2.6
+    ],
+    "waytype": {
+     "id": 1
+    },
+    "space": null,
+    "level": null,
+    "descriptions": [
+     [
+      "stairs-up.svg",
+      "Take the stairs upwards."
+     ],
+     [
+      "more_vert",
+      "27 m remaining to your destination."
+     ]
+    ]
+   },
+   {
+    "id": 1460,
+    "coordinates": [
+     236.63,
+     316.57,
+     2.6
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 1514,
+    "coordinates": [
+     237.89,
+     320.8,
+     2.6
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 1513,
+    "coordinates": [
+     238.19,
+     324.54,
+     2.6
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 1435,
+    "coordinates": [
+     239.98,
+     329.8,
+     2.6
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 1432,
+    "coordinates": [
+     242.68,
+     333.13,
+     2.6
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 1472,
+    "coordinates": [
+     243.59,
+     336.51,
+     2.6
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": []
+   },
+   {
+    "id": 1474,
+    "coordinates": [
+     245.08,
+     338.29,
+     2.6
+    ],
+    "waytype": null,
+    "space": null,
+    "level": null,
+    "descriptions": [
+     [
+      "done",
+      "You have reached your destination."
+     ]
+    ]
+   }
+  ]
+ }
+}

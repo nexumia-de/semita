@@ -1,0 +1,11 @@
+/* Semita's accent: raspberry, a hue the map's area colours do not use
+   (docs/design.md). libadwaita 1.5 hosts only read the named colours. */
+@define-color accent_bg_color #a8245f;
+@define-color accent_fg_color #ffffff;
+@define-color accent_color #a8245f;
+
+/* libadwaita 1.6+ derives the accent text colour from these. */
+:root {
+  --accent-bg-color: #a8245f;
+  --accent-fg-color: #ffffff;
+}

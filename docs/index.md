@@ -1,0 +1,31 @@
+---
+okf_version: "0.2"
+---
+
+# Semita knowledge bundle
+
+[Open Knowledge Format](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)
+(OKF v0.2) bundle of this app. Shared Phosh knowledge lives in
+[../../phosh-toolkit/docs/index.md](../../phosh-toolkit/docs/index.md).
+Change history: one file per entry in [log.d/](log.d/).
+
+# Plan
+
+* [Roadmap](roadmap.md) - Goals; the work items are GitHub issues.
+
+# Server
+
+* [c3nav API](c3nav-api.md) - Endpoints, keys, coordinates, levels, locations, cache, errors, themes, licence of the map data.
+* [Map tiles](tiles.md) - URL, zoom, arithmetic, access cookie; not verified with real tiles yet.
+* [Routes](routing.md) - Request, options, answer, how to draw a route over levels.
+* [Position from Wi-Fi](positioning.md) - Request, answer, values from NetworkManager, privacy.
+
+# App
+
+* [Visual design](design.md) - Raspberry accent and the layout of the map page.
+* [Development environment](dev-environment.md) - Setup, check, screenshots, hosts, test data.
+* [Dependencies](dependencies.md) - Bundled modules with version and licence.
+
+# Decision records
+
+* [Decisions](decisions/index.md) - Why the app is set up the way it is.

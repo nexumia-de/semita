@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Venue Map
+GenericName=Indoor Navigation
+Comment=Find rooms and routes at an event
+Exec=semita
+Icon=de.nexumia.Semita
+Terminal=false
+Categories=GTK;Utility;Maps;
+Keywords=semita;map;indoor;navigation;route;room;event;congress;c3nav;
+StartupNotify=true
+X-Purism-FormFactor=Workstation;Mobile;

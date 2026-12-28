@@ -1,0 +1,117 @@
+{
+ "id": 274,
+ "level": 2,
+ "space": null,
+ "external_url": null,
+ "display": [
+  [
+   "Type",
+   "Area"
+  ],
+  [
+   "ID",
+   "274"
+  ],
+  [
+   "Slug",
+   "welcome-em-d"
+  ],
+  [
+   "Space",
+   {
+    "id": 130,
+    "slug": "s:130",
+    "title": "Central Entrance Ground Floor",
+    "can_search": true
+   }
+  ],
+  [
+   "Location Groups",
+   [
+    {
+     "id": 784,
+     "slug": "helpdesk",
+     "title": "Helpdesk",
+     "can_search": true
+    },
+    {
+     "id": 794,
+     "slug": "willkommen",
+     "title": "Welcome Center",
+     "can_search": true
+    }
+   ]
+  ],
+  [
+   "Franchises",
+   [
+    {
+     "id": 833,
+     "slug": "welcome",
+     "title": "Welcome Center",
+     "can_search": true
+    }
+   ]
+  ],
+  [
+   "Grid Squares",
+   "17H-18H"
+  ],
+  [
+   "Title (English)",
+   "Welcome Center Central Downstairs"
+  ],
+  [
+   "Title (German)",
+   "Willkommenszentrum Mitte EG"
+  ],
+  [
+   "Access Restriction",
+   null
+  ],
+  [
+   "searchable",
+   "yes"
+  ],
+  [
+   "can describe",
+   "yes"
+  ],
+  [
+   "icon",
+   null
+  ],
+  [
+   "Is this B1?",
+   "hopefully"
+  ]
+ ],
+ "geometry": {
+  "type": "Polygon",
+  "coordinates": [
+   [
+    [
+     236.26,
+     340.9
+    ],
+    [
+     240.43,
+     344.07
+    ],
+    [
+     245.11,
+     338.11
+    ],
+    [
+     241.06,
+     334.89
+    ],
+    [
+     236.26,
+     340.9
+    ]
+   ]
+  ]
+ },
+ "editor_url": null
+}

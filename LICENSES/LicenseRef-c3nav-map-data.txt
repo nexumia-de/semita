@@ -1,0 +1,7 @@
+Short extracts of public API answers of a c3nav instance (map data of an
+event), kept only as recorded input for this repository's tests.
+
+The instance states no licence for its map data (checked on 2026-12-28).
+The rights stay with the c3nav team and the people who made the map. No
+licence is granted here; the extracts are not part of the application and
+are not installed with it.

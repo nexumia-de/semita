@@ -1,0 +1,33 @@
+{
+ "last_site_update": 2,
+ "last_map_update": "bhe_tqpvku",
+ "user_data": {
+  "logged_in": false,
+  "allow_editor": false,
+  "allow_control_panel": true,
+  "mesh_control": false,
+  "has_positions": false,
+  "title": "Login",
+  "subtitle": null,
+  "permissions": [],
+  "overlays": [
+   {
+    "id": 35,
+    "titles": {
+     "de": "ISDN Zugangspunkte",
+     "en": "ISDN points of presence"
+    },
+    "title": "ISDN points of presence",
+    "description": "",
+    "stroke_color": null,
+    "stroke_width": null,
+    "stroke_opacity": null,
+    "fill_color": null,
+    "fill_opacity": null,
+    "cluster_points": false,
+    "update_interval": null
+   }
+  ],
+  "quests": {}
+ }
+}

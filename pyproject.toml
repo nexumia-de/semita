@@ -1,0 +1,16 @@
+# Only tool configuration; the app is built and installed with meson.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+# Ubuntu 24.04 runs the tests on 3.12; the GNOME runtime is newer.
+target-version = "py312"
+extend-exclude = [".phosh-toolkit"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["semita", "tests"]

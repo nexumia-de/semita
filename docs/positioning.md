@@ -1,0 +1,100 @@
+---
+type: Reference
+title: Position from Wi-Fi
+description: Request and answer of POST positioning/locate/ and how a Linux phone gets the values from NetworkManager, with the conversion from percent to dBm.
+tags: [positioning, wifi, networkmanager, privacy, dbus]
+generated: { by: claude-code/2.1.358, at: 2026-12-28T02:30:00Z }
+sources:
+  - id: server
+    resource: https://github.com/c3nav/c3nav/tree/2d51d31
+    title: c3nav server source, commit 2d51d31 (the version 40c3.c3nav.de reports on /about/)
+  - id: live
+    resource: https://40c3.c3nav.de/api/v2/openapi.json
+    title: Live API of 40c3.c3nav.de, requests on 2026-12-28
+  - id: nm
+    resource: https://github.com/NetworkManager/NetworkManager/blob/main/introspection/org.freedesktop.NetworkManager.AccessPoint.xml
+    title: NetworkManager D-Bus interface AccessPoint
+  - id: nm-quality
+    resource: https://github.com/NetworkManager/NetworkManager/blob/main/src/core/nm-core-utils.c
+    title: NetworkManager, nm_wifi_utils_level_to_quality()
+---
+
+Not verified: a real position. That needs the event's access points; the
+answer's `location` below is from the schema, everything else was tried
+on 2026-12-28.
+
+# Request
+
+`POST /api/v2/positioning/locate/` with a **session key**
+([API](c3nav-api.md#authentication)); `anonymous` gets `403 You need a
+non-readonly API access key for this endpoint.`
+
+```json
+{"wifi_peers": [{"bssid": "02:00:00:00:00:01", "ssid": "40C3",
+                 "rssi": -60, "frequency": 5180, "moved_since": 4.5}],
+ "ibeacon_peers": []}
+```
+
+- Both lists are required, also when empty.
+- `bssid`, `ssid` and `rssi` (dBm, a negative whole number) are required
+  per peer. `frequency` is documented as kHz, but the example is 2472:
+  send MHz.
+- `moved_since`: metres walked at most since the measurement, about 1.5 ×
+  its age in seconds.
+- `distance`, `ranging_*`, `ap_name`: 802.11mc ranging and vendor data,
+  which NetworkManager does not offer; leave them out.
+- The server ignores networks whose name is not one of the event's
+  (40C3: `40C3`, `40C3-open`, `40C3-legacy`) and access points between
+  -10 and 0 or below -90 dBm for one of its methods. The API does not
+  tell the names, only the web page (`data-ssids`).
+
+# Answer
+
+`location` (null or like a [custom location](c3nav-api.md#locations) with
+`level`, `space`, `point`, `title`), `precision` in metres (radius, null
+if unknown), `precision_y`, `precision_rot`, `precision_z`,
+`suggested_peers` (for ranging only). No position is a normal `200` with
+`location: null` (fixture `locate_no_position`).
+
+The web client sends a scan about every 30 seconds, never faster than
+every 4, waits 20 seconds after an error and keeps the last position for
+75 seconds.
+
+# Values from NetworkManager
+
+System bus, `org.freedesktop.NetworkManager`; in the Flatpak it needs
+`--system-talk-name=org.freedesktop.NetworkManager`.
+
+1. `GetDevices`, keep those with `DeviceType` 2 (Wi-Fi).
+2. `Device.Wireless.RequestScan({})`. Polkit may refuse it and it fails
+   when a scan just ran: then use the list as it is. Finished when
+   `LastScan` changes.
+3. `GetAllAccessPoints`, per object:[^nm]
+
+| Property | Use |
+|---|---|
+| `HwAddress` | `bssid` |
+| `Ssid` (bytes) | `ssid`, UTF-8 |
+| `Frequency` (MHz) | `frequency` |
+| `Strength` (0…100 %) | `rssi`, converted |
+| `LastSeen` (seconds of `CLOCK_BOOTTIME`, -1 never) | age, for `moved_since`; drop old ones |
+
+`Strength` is no dBm value. NetworkManager computes `100 -
+int(100 * (-40 - dBm) / 60)` with dBm limited to -100…-40;[^nm-quality]
+the way back is
+
+```
+rssi = round(0.6 * strength - 100)
+```
+
+Everything stronger than -40 dBm becomes -40.
+
+# Privacy
+
+The scan says where somebody is. Opt-in, only while the map is open; send
+only the event's networks; never log or store scans, positions or the
+session key ([decision](decisions/positioning.md)).
+
+[^server]: c3nav server source, commit 2d51d31
+[^nm]: NetworkManager D-Bus interface AccessPoint
+[^nm-quality]: NetworkManager, nm_wifi_utils_level_to_quality()

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>de.nexumia.Semita</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-or-later</project_license>
+  <name>Venue Map</name>
+  <summary>Find rooms and routes at an event</summary>
+  <description>
+    <p>
+      Venue Map is an indoor navigation client for events that publish
+      their floor plans with a c3nav server, such as the Chaos
+      Communication Congress. It is made for phones and also works on the
+      desktop.
+    </p>
+    <p>
+      Venue Map is an independent project and not affiliated with c3nav
+      or the events that use it.
+    </p>
+  </description>
+  <developer id="de.nexumia">
+    <name>suitably</name>
+  </developer>
+  <url type="homepage">https://github.com/nexumia-de/semita</url>
+  <url type="bugtracker">https://github.com/nexumia-de/semita/issues</url>
+  <url type="vcs-browser">https://github.com/nexumia-de/semita</url>
+  <url type="donation">https://liberapay.com/suitably</url>
+  <launchable type="desktop-id">de.nexumia.Semita.desktop</launchable>
+  <content_rating type="oars-1.1"/>
+  <categories>
+    <category>Utility</category>
+    <category>Maps</category>
+  </categories>
+  <recommends>
+    <display_length compare="ge">360</display_length>
+  </recommends>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+  <releases/>
+</component>

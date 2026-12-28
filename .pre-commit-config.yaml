@@ -1,0 +1,13 @@
+# Checks before every commit; installed by phosh-toolkit's setup.sh.
+# rev of phosh-toolkit moves together with the manifest and the workflows.
+repos:
+  - repo: https://github.com/nexumia-de/phosh-toolkit
+    # The commit of the toolkit tag the app's workflows pin.
+    rev: 20aa356d40c8901659c86b713b9e7dee06a1bd5b  # frozen: v0.27.0
+    hooks:
+      - id: phosh-metadata
+      - id: phosh-changelog
+  - repo: https://github.com/fsfe/reuse-tool
+    rev: ea739bff9c6daa1c4c8a5c5dfd069f3fb0374728  # frozen: v6.3.0
+    hooks:
+      - id: reuse
