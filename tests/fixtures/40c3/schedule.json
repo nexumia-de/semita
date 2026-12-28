@@ -1,0 +1,270 @@
+{
+ "schedule": {
+  "version": "extract",
+  "base_url": "https://events.ccc.de/congress/2026/hub/",
+  "conference": {
+   "acronym": "40c3",
+   "title": "40th Chaos Communication Congress",
+   "start": "2026-12-27T10:30:00+00:00",
+   "end": "2026-12-30T15:00:00+00:00",
+   "daysCount": 4,
+   "timeslot_duration": "00:10",
+   "time_zone_name": "Europe/Berlin",
+   "url": "https://events.ccc.de/congress/2026/hub/",
+   "rooms": [
+    {
+     "type": "lecturehall",
+     "name": "access",
+     "slug": "29-access",
+     "guid": "1f2ddfbc-7e8c-5af7-b018-ccdac5b7f5c2",
+     "assembly": {
+      "type": "Assembly",
+      "name": "CCC",
+      "slug": "ccc",
+      "guid": "0b7ab120-e62b-4315-a23c-90b70fd93696"
+     }
+    },
+    {
+     "type": "stage",
+     "name": "c3lounge",
+     "slug": "33-c3lounge",
+     "guid": "fd9d8ea5-f5df-466b-aba0-7267aeacdc8b",
+     "assembly": {
+      "type": "Assembly",
+      "name": "Lounge",
+      "slug": "lounge",
+      "guid": "35417f65-b16c-43fb-a7d3-434e0793097c"
+     }
+    },
+    {
+     "type": "stage",
+     "name": "Art&Play Stage",
+     "slug": "art-play-stage",
+     "guid": "38c05351-aa20-48b8-a0af-0d935951045b",
+     "assembly": {
+      "type": "Assembly",
+      "name": "Art&Play",
+      "slug": "art",
+      "guid": "c3c2d299-f94e-4755-8043-e1182f765d6e"
+     }
+    },
+    {
+     "type": "stage",
+     "name": "c-tage",
+     "slug": "c-tage",
+     "guid": "ee0fc8aa-03e5-410f-8b66-0f719aa66ebb",
+     "assembly": {
+      "type": "Assembly",
+      "name": "c-base",
+      "slug": "cbase",
+      "guid": "d58dd49f-2aec-4396-8ac6-61d3a2a2cd67"
+     }
+    }
+   ],
+   "days": [
+    {
+     "index": 1,
+     "date": "2026-12-27",
+     "day_start": "2026-12-27T06:00:00+01:00",
+     "day_end": "2026-12-28T06:00:00+01:00",
+     "rooms": {}
+    },
+    {
+     "index": 2,
+     "date": "2026-12-28",
+     "day_start": "2026-12-28T06:00:00+01:00",
+     "day_end": "2026-12-29T06:00:00+01:00",
+     "rooms": {
+      "access": [
+       {
+        "guid": "2e19fbbb-f3cc-575b-86c7-4cf36ed1d5bb",
+        "id": 3936,
+        "date": "2026-12-28T11:00:00+01:00",
+        "start": "11:00",
+        "duration": "00:40",
+        "room": "access",
+        "slug": "40c3-3936-online-ads-and-mercenary-spyware-a-match-made-in-heaven",
+        "title": "Online Ads and Mercenary Spyware: A Match Made in Heaven?",
+        "subtitle": null,
+        "language": "en",
+        "track": "Ethics, Society and Politics",
+        "type": "Talk",
+        "url": "https://events.ccc.de/congress/2026/hub/event/40c3-3936-online-ads-and-mercenary-spyware-a-match-made-in-heaven/",
+        "abstract": "",
+        "description": "",
+        "persons": []
+       },
+       {
+        "guid": "a0c0a6b4-8667-55e3-a06e-3d9bb81ec7a5",
+        "id": 2968,
+        "date": "2026-12-28T11:55:00+01:00",
+        "start": "11:55",
+        "duration": "00:40",
+        "room": "access",
+        "slug": "40c3-2968-uncovering-global-exploitation-in-the-telecom-ecosystem",
+        "title": "Uncovering Global Exploitation in the Telecom Ecosystem",
+        "subtitle": null,
+        "language": "en",
+        "track": "Security and Hacking",
+        "type": "Talk",
+        "url": "https://events.ccc.de/congress/2026/hub/event/40c3-2968-uncovering-global-exploitation-in-the-telecom-ecosystem/",
+        "abstract": "",
+        "description": "",
+        "persons": []
+       }
+      ],
+      "c-tage": [
+       {
+        "guid": "1346d438-c612-431d-8f1b-7f2c1a94fee9",
+        "id": 134643,
+        "date": "2026-12-28T11:00:00+01:00",
+        "start": "11:00",
+        "duration": "00:25",
+        "room": "c-tage",
+        "slug": "foss-hardware-upgrades-end-of-10-im-jahr-2027-die-own-your-phone-kampagne",
+        "title": "FOSS-Hardware-Upgrades: „End of 10“ im Jahr 2027 & die „Own Your Phone“-Kampagne",
+        "subtitle": null,
+        "language": "de",
+        "track": null,
+        "type": "other",
+        "url": "https://events.ccc.de/congress/2026/hub/event/foss-hardware-upgrades-end-of-10-im-jahr-2027-die-own-your-phone-kampagne/",
+        "abstract": "",
+        "description": "",
+        "persons": []
+       },
+       {
+        "guid": "fd212caa-d5a8-425a-853d-6e0e45688621",
+        "id": 212584,
+        "date": "2026-12-28T12:00:00+01:00",
+        "start": "12:00",
+        "duration": "01:00",
+        "room": "c-tage",
+        "slug": "digital-solidarity-and-the-preservation-of-public-knowledge-with-bittorrent-and-activitypub-4d",
+        "title": "BitTorrent, Digital Solidarity, and the Preservation of Public Knowledge (with a sprinkle of ActivityPub)",
+        "subtitle": null,
+        "language": "en",
+        "track": null,
+        "type": "other",
+        "url": "https://events.ccc.de/congress/2026/hub/event/digital-solidarity-and-the-preservation-of-public-knowledge-with-bittorrent-and-activitypub-4d/",
+        "abstract": "",
+        "description": "",
+        "persons": []
+       }
+      ],
+      "Art&Play Stage": [
+       {
+        "guid": "53fef644-5bbb-4cd4-95a4-3dc8f7b127e7",
+        "id": 536445,
+        "date": "2026-12-28T16:30:00+01:00",
+        "start": "16:30",
+        "duration": "00:45",
+        "room": "Art&Play Stage",
+        "slug": "psychic-radio-2f311e6a-tag2-1400",
+        "title": "Psychic Radio [interactive installation]",
+        "subtitle": null,
+        "language": "de, en",
+        "track": null,
+        "type": "other",
+        "url": "https://events.ccc.de/congress/2026/hub/event/psychic-radio-2f311e6a-tag2-1400/",
+        "abstract": "",
+        "description": "",
+        "persons": []
+       },
+       {
+        "guid": "fe841d3c-b3b5-4071-a1ab-c64c7fa9dfb5",
+        "id": 841335,
+        "date": "2026-12-28T18:45:00+01:00",
+        "start": "18:45",
+        "duration": "01:00",
+        "room": "Art&Play Stage",
+        "slug": "zwischen-ordnung-und-gelebter-realitat-c55ec0b9-tag2-1845",
+        "title": "Zwischen Ordnung und gelebter Realität [lecture performance]",
+        "subtitle": null,
+        "language": "de",
+        "track": null,
+        "type": "other",
+        "url": "https://events.ccc.de/congress/2026/hub/event/zwischen-ordnung-und-gelebter-realitat-c55ec0b9-tag2-1845/",
+        "abstract": "",
+        "description": "",
+        "persons": []
+       }
+      ],
+      "c3lounge": [
+       {
+        "guid": "6901417b-e218-5cdc-b60b-09b14054526e",
+        "id": 4015,
+        "date": "2026-12-28T12:30:00+01:00",
+        "start": "12:30",
+        "duration": "01:15",
+        "room": "c3lounge",
+        "slug": "40c3-chaos-computer-music-club-4015-kinderdisccco-mit-knopfchen-anton",
+        "title": "KinderdisCCCo mit Knöpfchen & Anton",
+        "subtitle": null,
+        "language": "de",
+        "track": "DJ-Set",
+        "type": "DJ Set",
+        "url": "https://events.ccc.de/congress/2026/hub/event/40c3-chaos-computer-music-club-4015-kinderdisccco-mit-knopfchen-anton/",
+        "abstract": "",
+        "description": "",
+        "persons": []
+       },
+       {
+        "guid": "9528a286-dfd8-5afc-9711-bf5c9cf912a7",
+        "id": 2907,
+        "date": "2026-12-28T14:30:00+01:00",
+        "start": "14:30",
+        "duration": "01:30",
+        "room": "c3lounge",
+        "slug": "40c3-chaos-computer-music-club-2907-the-overlooked-women-of-jazz-on-original-78-rpm-shellac-records",
+        "title": "The Overlooked Women of Jazz – on Original 78 rpm Shellac Records",
+        "subtitle": null,
+        "language": "en",
+        "track": null,
+        "type": "Talk",
+        "url": "https://events.ccc.de/congress/2026/hub/event/40c3-chaos-computer-music-club-2907-the-overlooked-women-of-jazz-on-original-78-rpm-shellac-records/",
+        "abstract": "",
+        "description": "",
+        "persons": []
+       }
+      ]
+     }
+    },
+    {
+     "index": 3,
+     "date": "2026-12-29",
+     "day_start": "2026-12-29T06:00:00+01:00",
+     "day_end": "2026-12-30T06:00:00+01:00",
+     "rooms": {
+      "access": [
+       {
+        "guid": "7206198d-1e3f-5439-91d3-6bff3654e06f",
+        "id": 2897,
+        "date": "2026-12-29T11:00:00+01:00",
+        "start": "11:00",
+        "duration": "00:40",
+        "room": "access",
+        "slug": "40c3-2897-netflix-on-the-autobahn",
+        "title": "Netflix on the Autobahn",
+        "subtitle": null,
+        "language": "de",
+        "track": "Hardware",
+        "type": "Talk",
+        "url": "https://events.ccc.de/congress/2026/hub/event/40c3-2897-netflix-on-the-autobahn/",
+        "abstract": "",
+        "description": "",
+        "persons": []
+       }
+      ]
+     }
+    },
+    {
+     "index": 4,
+     "date": "2026-12-30",
+     "day_start": "2026-12-30T06:00:00+01:00",
+     "day_end": "2026-12-31T06:00:00+01:00",
+     "rooms": {}
+    }
+   ]
+  }
+ }
+}

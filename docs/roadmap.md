@@ -19,6 +19,8 @@ Someone with a Phosh phone at the congress finds a room and gets there:
 - A route is drawn over all levels, with steps to read while walking, and
   can avoid stairs.
 - The own position appears for those who turn it on.
+- The event's [schedule](schedule.md) is a timeline that leads to the map
+  and back.
 
 # After that
 

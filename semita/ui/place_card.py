@@ -37,6 +37,23 @@ class PlaceCard(Gtk.Box):
             )
         )
         self.append(top)
+        self._when = text("caption", "dim-label")
+        self._what = text()
+        coming = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+        coming.append(self._when)
+        coming.append(self._what)
+        line = Gtk.Box(spacing=12)
+        line.append(Gtk.Image(icon_name="semita-schedule-symbolic"))
+        line.append(coming)
+        line.append(Gtk.Image(icon_name="go-next-symbolic", css_classes=["dim-label"]))
+        self.schedule = Gtk.Button(
+            child=line,
+            tooltip_text="Schedule of This Place",
+            action_name="win.place-schedule",
+            css_classes=["flat"],
+            visible=False,
+        )
+        self.append(self.schedule)
         self.append(RouteButtons())
 
     def show_place(self, place):
@@ -44,3 +61,12 @@ class PlaceCard(Gtk.Box):
         self._title.set_label(place.title)
         self._subtitle.set_label(place.subtitle)
         self._subtitle.set_visible(bool(place.subtitle))
+
+    def show_coming(self, coming):
+        """`coming`: (when, event or None) of ui/times.py for a place with
+        events, shown as the way to its timeline; None for any other."""
+        self.schedule.set_visible(coming is not None)
+        if coming is not None:
+            when, event = coming
+            self._when.set_label(when if event else "All events are over")
+            self._what.set_label(event.title if event else "Schedule")

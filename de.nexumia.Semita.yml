@@ -8,7 +8,8 @@ finish-args:
   - --socket=fallback-x11
   - --socket=wayland
   - --device=dri
-  # Map data, tiles and routes from the chosen c3nav server.
+  # Map data, tiles and routes from the chosen c3nav server; the schedule
+  # of the event from its own host (docs/schedule.md).
   - --share=network
   # The access points around the phone, for the position; read only after
   # the user turned locating on (docs/positioning.md, "Permission").

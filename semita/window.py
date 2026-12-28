@@ -15,6 +15,7 @@ from semita import NAME, NIGHTLY  # noqa: E402
 from semita.api.models import is_web_address  # noqa: E402
 from semita.development import server_name  # noqa: E402
 from semita.ui import texts  # noqa: E402
+from semita.ui.agenda import Agenda  # noqa: E402
 from semita.ui.categories_page import CategoriesPage  # noqa: E402
 from semita.ui.filters import Filters  # noqa: E402
 from semita.ui.map_page import MapPage  # noqa: E402
@@ -60,6 +61,7 @@ class Window(Adw.ApplicationWindow):
         self.filters = Filters(self)
         self.positioning = Positioning(self)
         self.offline = OfflineMap(self)
+        self.agenda = Agenda(self)
         self._add_actions()
         self.connect("notify::is-active", self._active_changed)
         self.connect("notify::suspended", lambda *_: self.positioning.update_visible())
@@ -81,6 +83,8 @@ class Window(Adw.ApplicationWindow):
             "retry": lambda *_: self.retry(),
             "place-details": places.show_details,
             "close-place": lambda *_: places.close(),
+            "schedule": lambda *_: self.agenda.open_page(),
+            "place-schedule": self.agenda.open_for_place,
             "categories": self.filters.open_page,
             "clear-categories": self.filters.clear,
             "show-categories": self.filters.show_on_map,
@@ -133,6 +137,7 @@ class Window(Adw.ApplicationWindow):
         self.map_page.show_loading()
         self.positioning.open(client)
         self.offline.open(client)
+        self.agenda.open(client)
         self._loading = Loading(client, self._venue_changed, self._loaded)
         self._loading.load()
 
@@ -149,6 +154,7 @@ class Window(Adw.ApplicationWindow):
                 self.map.set_route(self.routes.itinerary.lines)
             self.update_markers()
         self.filters.refresh()
+        self.agenda.venue_changed()
         self._enable_map(True)
         for page in self.navigation.get_navigation_stack():
             if isinstance(page, SearchPage | CategoriesPage):
@@ -173,6 +179,7 @@ class Window(Adw.ApplicationWindow):
             self.map_page.show_error(title, text)
             return
         self._tell_connection(error)
+        self.agenda.load()
         tasks.run(self.client.updates, partial(self._updated, self.client))
 
     def _updated(self, client, updates, error):
@@ -243,6 +250,7 @@ class Window(Adw.ApplicationWindow):
         """The bar below the map: the place, else the route, else search."""
         shown = "place" if self.places.place else "route" if self.routes.itinerary else "search"
         self.map_page.show_bar(shown)
+        self.agenda.update_card()
 
     def update_markers(self):
         self.map.set_markers([*self.routes.markers, *self.places.markers])

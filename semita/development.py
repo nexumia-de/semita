@@ -2,10 +2,12 @@
 
 import os
 import sys
+from datetime import datetime
 from pathlib import Path
 
 from semita.api import address
 from semita.position import Locator
+from semita.schedule import sources
 
 DEMO_NAME = "map.example.org"
 _demo_servers = set()  # addresses of the invented venue in this run
@@ -30,6 +32,24 @@ def server_name(server):
     """What to call `server` on screen. The demo's port changes with each
     start."""
     return DEMO_NAME if server in _demo_servers else address.host(server)
+
+
+def schedule_address(server):
+    """Where the schedule of the event at `server` is, or None. The
+    invented venue has an invented one; SEMITA_SCHEDULE names another."""
+    if server in _demo_servers:
+        return f"{server}/schedule.json"
+    return os.environ.get("SEMITA_SCHEDULE") or sources.schedule_address(server)
+
+
+def now(zone):
+    """The time in `zone`. SEMITA_NOW=14:20 plays that time of today, so
+    that a screenshot of the schedule looks the same at any hour."""
+    moment = datetime.now(zone)
+    if played := os.environ.get("SEMITA_NOW"):
+        hour, _, minute = played.partition(":")
+        moment = moment.replace(hour=int(hour), minute=int(minute or 0), second=0, microsecond=0)
+    return moment
 
 
 def is_played(server):

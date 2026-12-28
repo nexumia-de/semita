@@ -1,0 +1,138 @@
+[
+ {
+  "locationtype": "space",
+  "id": 5,
+  "slug": "ha4",
+  "effective_slug": "ha4",
+  "title": "Hall A4",
+  "subtitle": "Space, 10D-17J, Level 0",
+  "icon": null,
+  "effective_icon": null,
+  "add_search": "Halle A4",
+  "grid_square": "10D-17J",
+  "label_settings": null,
+  "effective_label_settings": null,
+  "label_override": null,
+  "load_group_display": null,
+  "point": [
+   2,
+   164.05,
+   353.62
+  ],
+  "bounds": [
+   [
+    98.0,
+    290.0
+   ],
+   [
+    225.0,
+    422.0
+   ]
+  ]
+ },
+ {
+  "locationtype": "area",
+  "id": 867,
+  "slug": "access",
+  "effective_slug": "access",
+  "title": "access",
+  "subtitle": "Lecture Hall, 10E-16J, Hall A4, Level 0",
+  "icon": null,
+  "effective_icon": "record_voice_over",
+  "add_search": "1f2ddfbc-7e8c-5af7-b018-ccdac5b7f5c2",
+  "grid_square": "10E-16J",
+  "label_settings": null,
+  "effective_label_settings": {
+   "min_zoom": -10.0,
+   "max_zoom": 1.8,
+   "font_size": 24
+  },
+  "label_override": null,
+  "load_group_display": null,
+  "point": [
+   2,
+   151.4,
+   353.15
+  ],
+  "bounds": [
+   [
+    97.0,
+    297.0
+   ],
+   [
+    206.0,
+    409.0
+   ]
+  ]
+ },
+ {
+  "locationtype": "area",
+  "id": 881,
+  "slug": "c3lounge",
+  "effective_slug": "c3lounge",
+  "title": "c3lounge",
+  "subtitle": "Lounge, 12N-17S, Hall A2, Level 0",
+  "icon": null,
+  "effective_icon": "music_note",
+  "add_search": "35417f65-b16c-43fb-a7d3-434e0793097c",
+  "grid_square": "12N-17S",
+  "label_settings": 1,
+  "effective_label_settings": {
+   "min_zoom": -10.0,
+   "max_zoom": 1.8,
+   "font_size": 24
+  },
+  "label_override": null,
+  "load_group_display": null,
+  "point": [
+   2,
+   184.59,
+   179.57
+  ],
+  "bounds": [
+   [
+    133.0,
+    126.0
+   ],
+   [
+    234.0,
+    229.0
+   ]
+  ]
+ },
+ {
+  "locationtype": "area",
+  "id": 1320,
+  "slug": "cbase",
+  "effective_slug": "cbase",
+  "title": "c-base",
+  "subtitle": "Assembly Habitat, 20O-21P, Hall A1, Level 0",
+  "icon": null,
+  "effective_icon": "group",
+  "add_search": "d58dd49f-2aec-4396-8ac6-61d3a2a2cd67",
+  "grid_square": "20O-21P",
+  "label_settings": null,
+  "effective_label_settings": {
+   "min_zoom": -10.0,
+   "max_zoom": 3.5,
+   "font_size": 19
+  },
+  "label_override": null,
+  "load_group_display": null,
+  "point": [
+   2,
+   294.53,
+   191.66
+  ],
+  "bounds": [
+   [
+    280.0,
+    175.0
+   ],
+   [
+    312.0,
+    206.0
+   ]
+  ]
+ }
+]

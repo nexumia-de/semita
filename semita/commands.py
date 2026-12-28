@@ -12,6 +12,7 @@ def install(app):
         ("show-place", "s", _show_place),
         ("categories", None, _categories),
         ("show-categories", "as", _show_categories),
+        ("schedule", "s", _schedule),
         ("show-route", "(ss)", _show_route),
         ("show-route-steps", None, _show_steps),
         ("locate", None, _locate),
@@ -55,6 +56,17 @@ def _show_categories(window, *names):
     if any(name not in known for name in names):
         window.toast("This category is not on the map")
     window.filters.choose(found)
+
+
+def _schedule(window, name):
+    """Of the event, or of the place `name`."""
+    place = _place(window, name) if name else None
+    if name and place is None:
+        return
+    window.navigation.pop_to_tag("map")
+    if place is not None:
+        window.places.choose(place)
+    window.agenda.open_page(place)
 
 
 def _show_route(window, start, goal):

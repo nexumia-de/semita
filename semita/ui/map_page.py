@@ -47,7 +47,9 @@ class MapPage(Adw.NavigationPage):
         self.route_card = RouteCard()
         # What the map is used for right now; no pages with a way back.
         self._bars = Gtk.Stack(vhomogeneous=False)
-        self._bars.add_named(_search_bar(), "search")
+        self.schedule_button = icon_button("semita-schedule-symbolic", "Schedule", "win.schedule")
+        self.schedule_button.set_visible(False)
+        self._bars.add_named(_search_bar(self.schedule_button), "search")
         self._bars.add_named(self.place_card, "place")
         self._bars.add_named(self.route_card, "route")
         # Not a bottom bar of the toolbar view: libadwaita 1.5 gives those
@@ -164,13 +166,15 @@ class MapPage(Adw.NavigationPage):
         return Gdk.EVENT_PROPAGATE
 
 
-def _search_bar():
-    """Looks like a field, opens the search page: no keyboard over the map."""
+def _search_bar(schedule):
+    """Looks like a field, opens the search page: no keyboard over the map.
+    `schedule`: the button for it, shown for events that have one."""
     content = Gtk.Box(spacing=12)
     content.append(Gtk.Image(icon_name="system-search-symbolic"))
     content.append(Gtk.Label(label="Search Places", xalign=0, hexpand=True))
     box = Gtk.Box(spacing=6)
     box.append(Gtk.Button(child=content, hexpand=True, action_name="win.search"))
+    box.append(schedule)
     box.append(icon_button("semita-categories-symbolic", "Categories", "win.categories"))
     box.append(icon_button("semita-route-symbolic", "Plan Route", "win.route"))
     return box

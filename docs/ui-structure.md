@@ -28,6 +28,7 @@ sources:
 | `ui/routes.py` | `Routes`: the ends, the request, the current step |
 | `ui/filters.py`, `ui/categories_page.py`, `ui/filter_chip.py` | `Filters`: the chosen categories and their spots; the page to choose them; what the map says about it |
 | `ui/search_page.py`, `details_page.py`, `plan_page.py`, `options_page.py`, `steps_page.py` | pushed pages |
+| `ui/agenda.py`, `schedule_page.py`, `event_row.py`, `event_page.py`, `times.py` | `Agenda`: the event's [schedule](schedule.md), its timeline and what the place card says of it |
 | `ui/positioning.py`, `ui/locate_button.py` | `Positioning`: consent, dot, following; the button |
 | `ui/route_choices.py` | the route options, for the route page and the preferences |
 | `ui/preferences.py`, `ui/server_page.py`, `ui/offline_group.py` | the preferences |
@@ -42,6 +43,8 @@ window nor each other.
 
 The bar below the map shows the chosen place, else the route, else the
 search button (`Window.update_bar`). Everything longer is a pushed page.
+The card of a place with events has a line that opens its timeline
+([schedule](schedule.md#pages-and-ways)).
 `AdwBottomSheet` was not used: a drag on the map and one on a sheet above
 it are hard to tell apart, a sheet has no back swipe, and the hosts that
 run the tests have libadwaita 1.5 without it. The bar is not a bottom bar
@@ -116,7 +119,8 @@ can be where a person is.
 At the start, on "Try Again", when the network comes back while offline,
 and when the window becomes active after more than two minutes. Nothing
 polls. `last_map_update` of `updates/fetch/` is compared each time; a new
-value reloads the tiles.
+value reloads the tiles. The [schedule](schedule.md) is asked for after
+each of these reads, with its `ETag`.
 
 # Own position
 

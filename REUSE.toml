@@ -21,3 +21,11 @@ path = "tests/fixtures/40c3/**"
 precedence = "override"
 SPDX-FileCopyrightText = "The c3nav team and the 40C3 map contributors"
 SPDX-License-Identifier = "LicenseRef-c3nav-map-data"
+
+# Titles, rooms and times of nine events of 40C3, without abstracts and
+# people. The schedule states no licence (docs/schedule.md).
+[[annotations]]
+path = "tests/fixtures/40c3/schedule.json"
+precedence = "override"
+SPDX-FileCopyrightText = "Chaos Computer Club e.V. and the people who hold the events"
+SPDX-License-Identifier = "LicenseRef-event-schedule"

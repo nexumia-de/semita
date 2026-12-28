@@ -25,6 +25,8 @@ ROUTE_TIMEOUT = 40
 UPDATES_TIMEOUT = 8
 DATA_LIMIT = 30 * 1024 * 1024
 TILE_LIMIT = 300 * 1024 * 1024
+# A schedule is some megabytes on a crowded network.
+DOCUMENT_TIMEOUT = 40
 # Tiles change rarely; not every look at the map has to ask again.
 TILE_MAX_AGE = 600
 
@@ -190,6 +192,17 @@ class Client:
         names = parsed(page.wifi_names, answer.body)
         self._data.cache.put(key, json.dumps(names).encode(), "")
         return names
+
+    # Other addresses
+
+    def document(self, url, parse, stored=False):
+        """What `parse` makes of the JSON at another address than the
+        server's (the schedule), kept on disk like the server's answers.
+        No key and no language go there."""
+        headers = {"Accept": "application/json"}
+        if stored:
+            return self._data.stored(url, headers, parse=_json(parse))
+        return self._data.get(url, headers, parse=_json(parse), timeout=DOCUMENT_TIMEOUT).value
 
     # Requests
 

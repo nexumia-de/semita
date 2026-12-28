@@ -41,6 +41,9 @@ can be read on light and dark tiles in both styles.
 - A [filter by category](ui-structure.md#categories) shows a chip at the
   upper left of the map and a dot on the level buttons that have such
   places. The dot is repeated in the button's tooltip and accessible name.
+- The [schedule](schedule.md#pages-and-ways) is a list per day with the
+  days as buttons in the bottom bar; the way to the map is a pin button
+  of 44 px in each row. "Now" is a word and bold type, not a colour.
 - The search field is at the bottom, right above the on-screen keyboard.
 - While a toast is shown on the map, the buttons over the map move up.
 - "Delete Offline Data" is no red button: it can be undone.
