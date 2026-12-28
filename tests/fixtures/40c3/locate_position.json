@@ -1,0 +1,37 @@
+{
+ "location": {
+  "id": "c:0:262.84:230.82",
+  "slug": "c:0:262.84:230.82",
+  "effective_slug": "c:0:262.84:230.82",
+  "icon": "pin_drop",
+  "effective_icon": "pin_drop",
+  "title": "Near Attraktor",
+  "subtitle": "19M, Hall A1, Level 0",
+  "level": 2,
+  "space": 3,
+  "areas": [],
+  "grid_square": "19M",
+  "near_area": 1212,
+  "near_poi": null,
+  "nearby": [
+   1212,
+   1556,
+   2094,
+   1306,
+   2393
+  ],
+  "altitude": 2.0,
+  "geometry": {
+   "type": "Point",
+   "coordinates": [
+    262.84,
+    230.82
+   ]
+  }
+ },
+ "precision": null,
+ "precision_y": null,
+ "precision_rot": null,
+ "precision_z": null,
+ "suggested_peers": []
+}

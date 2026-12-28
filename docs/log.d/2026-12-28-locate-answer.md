@@ -1,0 +1,1 @@
+* **Fix**: the position answer of the live server has no `locationtype`, `point` and `bounds`, so every position was read as a server error ("The server finds no positions"). Found at 40C3 on a Fairphone 6; [positioning](../positioning.md) now describes the real answer, fixture `locate_position`.

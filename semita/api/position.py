@@ -35,4 +35,14 @@ class Position:
         """None when the server does not know the access points."""
         if data["location"] is None:
             return None
-        return cls(Location.parse(data["location"]), data.get("precision"))
+        return cls(Location.parse(_as_place(data["location"])), data.get("precision"))
+
+
+def _as_place(found):
+    """The location of a position as map/locations/c:…/ gives it: here the
+    server leaves out the type, `point` and `bounds`."""
+    place = {"locationtype": "customlocation", **found}
+    if place.get("point") is None:
+        x, y = found["geometry"]["coordinates"]
+        place["point"] = [found["level"], x, y]
+    return place
