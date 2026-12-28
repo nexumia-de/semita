@@ -60,7 +60,7 @@ install_data('data/icons/hicolor/scalable/apps' / base_id + '.svg',
 install_data('data/icons/hicolor/symbolic/apps' / base_id + '-symbolic.svg',
   install_dir: icons / 'symbolic/apps', rename: app_id + '-symbolic.svg')
 # Icons only the app itself uses; Flatpak does not export them.
-foreach name : ['ahead', 'elevator', 'first-aid', 'locate-follow', 'locate-none',
+foreach name : ['ahead', 'categories', 'elevator', 'first-aid', 'locate-follow', 'locate-none',
     'locate-off', 'locate-on', 'locate-search', 'route', 'stairs', 'swap', 'toilets']
   install_data('data/icons/hicolor/symbolic/apps/semita-' + name + '-symbolic.svg',
     install_dir: icons / 'symbolic/apps')

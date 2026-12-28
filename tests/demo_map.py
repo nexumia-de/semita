@@ -18,6 +18,7 @@ from semita.map import (
     Marker,
     Position,
     RouteLine,
+    Spot,
 )
 from tests.conftest import FIXTURES
 from tests.synthetic_tiles import tile_reply
@@ -66,6 +67,14 @@ def fill(view):
             RouteLine(2, tuple(map(tuple, items[:30]))),
             RouteLine(2, tuple(map(tuple, items[29:])), link=215),
             RouteLine(215, tuple(map(tuple, items[29:]))),
+        ]
+    )
+    # Not real places: one with an icon, one unknown to the theme, one plain.
+    view.set_spots(
+        [
+            Spot(2, 390, 300, "semita-toilets-symbolic"),
+            Spot(2, 410, 300, "no-such-icon"),
+            Spot(215, 400, 310),
         ]
     )
     view.set_markers(

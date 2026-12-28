@@ -37,6 +37,7 @@ overlay.set_child(view); overlay.add_overlay(FloorSwitcher(view))
 | `reveal(x, y)` | Moves just as far as needed to show a pin there |
 | `set_insets(top, right, bottom, left)` | Pixels a sheet covers; the next `centre_on` and `fit` avoid them |
 | `set_markers([Marker(level, x, y, kind)])` | `PLACE`, `ORIGIN`, `DESTINATION` |
+| `set_spots([Spot(level, x, y, icon)])` | Many places at once as discs with a symbolic icon (None or unknown: a plain dot); names give way to them |
 | `set_highlight(level, geojson)`, `set_highlight()` | Outline of a place, or none |
 | `set_route([RouteLine(level, points, dashed, link)])` | A tap on a line with `link` opens that level |
 | `set_position(Position(level, x, y, accuracy))`, `None` | Own position |
@@ -47,6 +48,9 @@ overlay.set_child(view); overlay.add_overlay(FloorSwitcher(view))
 Signals: `tapped(x, y, level)`, `long-pressed(x, y, level)` (also the
 secondary mouse button), `level-changed(level)`, `moved()`: the user or the
 app went elsewhere, by anything but `follow()` and zooming.
+
+`FloorSwitcher.mark(levels, why)` puts a dot on the buttons of these
+levels and `why` into their tooltip and accessible name.
 
 `fetch(url, renew)` is called in up to four worker threads and may block.
 It owns headers, cookies, `ETag`, the copies on disk and the pause for a
@@ -67,7 +71,7 @@ it holds it, all handlers go through `weak_ref()`
 | `viewport.py` | Metres to pixels, zoom around a point, limits, flights |
 | `loader.py` | Threads, retries, textures in memory |
 | `overlays.py`, `label_choice.py` | Overlay data, line clipping, which names fit |
-| `tile_layer.py`, `overlay_layer.py`, `label_layer.py`, `drawing.py` | Drawing |
+| `tile_layer.py`, `overlay_layer.py`, `spot_layer.py`, `label_layer.py`, `drawing.py` | Drawing |
 | `gestures.py`, `motion.py` | Input; flights and coasting |
 | `view.py`, `floor_switcher.py` | The widgets |
 

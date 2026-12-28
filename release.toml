@@ -37,6 +37,11 @@ caption = "A place on the map, one tap away from its route"
 actions = ["app.show-place('cafe')"]
 
 [[screenshots.shot]]
+name = "categories"
+caption = "All toilets or lecture rooms at once, on every level"
+actions = ["app.show-categories(['wc', 'lectures'])"]
+
+[[screenshots.shot]]
 name = "preferences"
 caption = "Position only if you agree, and the map for use without network"
 actions = ["app.preferences"]

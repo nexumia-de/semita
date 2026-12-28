@@ -99,7 +99,16 @@ class Venue:
         if place.bounds and not place.members:
             box = place.bounds
             return points[0].level, (box.left, box.bottom, box.right, box.top)
+        return self.extent(points, level)
+
+    @staticmethod
+    def extent(points, level):
+        """(level, (left, bottom, right, top)) around the Points of one
+        level: of `level` if some are there, else of the one with most.
+        None without points."""
         found = [point.level for point in points]
+        if not found:
+            return None
         if level not in found:
             level = max(found, key=found.count)
         here = [point for point in points if point.level == level]

@@ -15,6 +15,8 @@ from semita import NAME, NIGHTLY  # noqa: E402
 from semita.api.models import is_web_address  # noqa: E402
 from semita.development import server_name  # noqa: E402
 from semita.ui import texts  # noqa: E402
+from semita.ui.categories_page import CategoriesPage  # noqa: E402
+from semita.ui.filters import Filters  # noqa: E402
 from semita.ui.map_page import MapPage  # noqa: E402
 from semita.ui.map_setup import current_view, make_map, same_map  # noqa: E402
 from semita.ui.offline import OfflineMap  # noqa: E402
@@ -55,6 +57,7 @@ class Window(Adw.ApplicationWindow):
         closing.Closer("semita").follow(self, self.navigation)
         self.places = Places(self)
         self.routes = Routes(self)
+        self.filters = Filters(self)
         self.positioning = Positioning(self)
         self.offline = OfflineMap(self)
         self._add_actions()
@@ -78,6 +81,9 @@ class Window(Adw.ApplicationWindow):
             "retry": lambda *_: self.retry(),
             "place-details": places.show_details,
             "close-place": lambda *_: places.close(),
+            "categories": self.filters.open_page,
+            "clear-categories": self.filters.clear,
+            "show-categories": self.filters.show_on_map,
             "copy-place-link": places.copy_link,
             "route": routes.open_plan,
             "route-from-here": lambda *_: routes.use_place("origin"),
@@ -96,9 +102,11 @@ class Window(Adw.ApplicationWindow):
         search_for.connect("activate", lambda _action, text: self.search(text=text.get_string()))
         self.add_action(search_for)
         self._enable_map(False)
+        for name in ("clear-categories", "show-categories"):
+            self.enable(name, False)
 
     def _enable_map(self, enabled):
-        for name in ("search", "search-for", "route", "locate"):
+        for name in ("search", "search-for", "categories", "route", "locate"):
             self.enable(name, enabled)
 
     def enable(self, name, enabled):
@@ -114,6 +122,7 @@ class Window(Adw.ApplicationWindow):
         self.navigation.pop_to_tag("map")
         self.places.close()
         self.routes.reset()
+        self.filters.clear()
         self._waiting = []
         self.client = client
         self.venue = self.map_version = None
@@ -139,9 +148,10 @@ class Window(Adw.ApplicationWindow):
             if self.routes.itinerary:
                 self.map.set_route(self.routes.itinerary.lines)
             self.update_markers()
+        self.filters.refresh()
         self._enable_map(True)
         for page in self.navigation.get_navigation_stack():
-            if isinstance(page, SearchPage):
+            if isinstance(page, SearchPage | CategoriesPage):
                 page.venue_changed()
         if venue.index is not None:
             waiting, self._waiting = self._waiting, []

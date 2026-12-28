@@ -30,6 +30,7 @@ class FloorSwitcher(Gtk.ScrolledWindow):
         )
         box.update_property([Gtk.AccessibleProperty.LABEL], ["Levels"])
         self.buttons = {}
+        self._titles = {level.id: level.title for level in map_view.levels}
         group = None
         for level in reversed(map_view.levels):
             button = Gtk.ToggleButton(
@@ -46,6 +47,17 @@ class FloorSwitcher(Gtk.ScrolledWindow):
             box.append(button)
         self.set_child(box)
         map_view.connect("level-changed", weakly(self._level_changed))
+
+    def mark(self, levels, why=""):
+        """A dot on the buttons of these levels; `why` tells screen readers
+        and the pointer what it means."""
+        for level, button in self.buttons.items():
+            marked = level in levels
+            (button.add_css_class if marked else button.remove_css_class)("semita-marked")
+            title = self._titles[level]
+            label = f"{title}, {why}" if marked and why else title
+            button.set_tooltip_text(label)
+            button.update_property([Gtk.AccessibleProperty.LABEL], [label])
 
     def _level_changed(self, _map, level):
         self.buttons[level].set_active(True)

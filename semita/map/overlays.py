@@ -16,6 +16,17 @@ class Marker:
 
 
 @dataclass(frozen=True)
+class Spot:
+    """One of many places shown at once, such as every toilet. `icon` is
+    the name of a symbolic icon, or None for a plain dot."""
+
+    level: int
+    x: float
+    y: float
+    icon: str | None = None
+
+
+@dataclass(frozen=True)
 class Outline:
     """A highlighted place: closed rings, open lines and single points,
     each a list of (x, y)."""

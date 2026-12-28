@@ -38,6 +38,9 @@ can be read on light and dark tiles in both styles.
   The step keeps room for two lines, so the buttons do not move.
 - Over the map: level buttons at the lower right, the locate button
   ([states](ui-structure.md#own-position)) at the lower left.
+- A [filter by category](ui-structure.md#categories) shows a chip at the
+  upper left of the map and a dot on the level buttons that have such
+  places. The dot is repeated in the button's tooltip and accessible name.
 - The search field is at the bottom, right above the on-screen keyboard.
 - While a toast is shown on the map, the buttons over the map move up.
 - "Delete Offline Data" is no red button: it can be undone.
@@ -50,7 +53,8 @@ can be read on light and dark tiles in both styles.
 
 # Icons
 
-Adwaita has no toilets, elevator, stairs, first aid, route, swap,
+Adwaita has no toilets, elevator, stairs, first aid, route, swap, funnel
+(`semita-categories-symbolic`),
 "straight on" and the states of the locate button; `semita-…-symbolic` in
 `data/icons` are drawn for this app.
 The server's names are mapped in `semita/ui/icons.py`.
