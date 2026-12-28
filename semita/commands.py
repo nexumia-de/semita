@@ -51,8 +51,8 @@ def _show_categories(window, *names):
     known = {
         name: group for group in window.venue.categories for name in (group.slug, str(group.id))
     }
-    found = [known[name] for name in names if name in known]
-    if len(found) < len(names):
+    found = list(dict.fromkeys(known[name] for name in names if name in known))
+    if any(name not in known for name in names):
         window.toast("This category is not on the map")
     window.filters.choose(found)
 

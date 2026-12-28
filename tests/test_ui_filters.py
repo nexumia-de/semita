@@ -1,5 +1,7 @@
 """Filtering the map by categories, in the invented venue."""
 
+from dataclasses import replace
+
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -40,7 +42,7 @@ def test_a_category_shows_its_places_on_the_level_that_has_them(app, window):  #
 
 
 def test_several_categories_and_one_that_is_unknown(app, window):  # noqa: F811
-    show(app, window, "wc", str(FOOD), "nothing")
+    show(app, window, "wc", str(FOOD), "nothing", str(WC))
     assert window.filters.chosen == [WC, FOOD]
     assert window.map_page.filter_chip.text == "2 Categories"
     assert len(spots(window)) == 3
@@ -110,3 +112,13 @@ def test_another_server_starts_without_a_filter(app, window):  # noqa: F811
     assert not window.map_page.filter_chip.get_visible()
     until(lambda: window.venue and window.venue.index)
     assert not window.map._spots.boxes(demo.GROUND)
+
+
+def test_a_moving_place_is_never_a_spot(app, window):  # noqa: F811
+    show(app, window, "wc")
+    venue = window.venue
+    person = replace(venue.by_id[14], type="dynamiclocation")
+    venue.by_id[14] = person
+    window.filters.refresh()
+    assert person not in [place for place, _ in window.filters._spots]
+    assert len(spots(window)) == 1

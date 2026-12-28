@@ -6,6 +6,7 @@ import math
 from semita.map import Spot
 from semita.ui import icons
 from semita.ui.categories_page import CategoriesPage
+from semita.venue.venue import MOVING
 
 # Pixels of the map that the chip covers at its upper edge.
 CHIP = 68
@@ -54,7 +55,8 @@ class Filters:
         self._spots, seen = [], set()
         for category in categories:
             for place in venue.members(category):
-                if place.point is None or place.id in seen:
+                # Never a moving place: it can be where a person is.
+                if place.type == MOVING or place.point is None or place.id in seen:
                     continue
                 seen.add(place.id)
                 level = venue.main_level(place.point.level)
