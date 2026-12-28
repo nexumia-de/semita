@@ -159,6 +159,15 @@ def test_an_old_copy_is_shown_and_asked_for_again(server):
     assert len(server.asked) == 2
 
 
+def test_the_first_failure_is_told(server):
+    server.errors["t0"] = OSError()
+    ready = []
+    load = loader.TileLoader(server.fetch, url, bytes, lambda: ready.append(1))
+    load.request(TILES[:1])
+    until(lambda: ready)
+    assert load.failing(TILES[0]) and not load.failing(TILES[1])
+
+
 def test_a_missing_tile_is_not_asked_for_again(server):
     clock = Clock()
     server.errors["t0"] = NotFound()

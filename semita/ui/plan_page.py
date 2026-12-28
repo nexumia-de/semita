@@ -55,10 +55,8 @@ class PlanPage(Adw.NavigationPage):
         for end, row in self._ends.items():
             place = getattr(routes, end)
             row.set_subtitle(place.title if place else "Choose a place")
-        self._options.set_sensitive(bool(routes.form))
-        self._options.set_subtitle(
-            routes.options_text if routes.form else "Available after the first route"
-        )
+        self._options.set_sensitive(routes.choices.available)
+        self._options.set_subtitle(routes.choices.text)
         # The old text stays while the banner slides away.
         if routes.problem:
             self._banner.set_title(routes.problem)

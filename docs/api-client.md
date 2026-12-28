@@ -46,6 +46,7 @@ tasks.run(client.route, self._on_route, start, end)  # (value, error)
 | `tile(url, stored=False, cancellable=None)` | `bytes` |
 | `tile_reply(url, renew=False)` | `Reply(value, live)`: the `fetch` of the map widget; `renew` asks although the copy was confirmed lately |
 | `tile_base(settings)`, `tile_cache` | base URL; `size()` and `clear()` of the tiles |
+| `has_tile(url, max_age)`, `caches`, `folder` | for the [offline map](offline-maps.md) |
 | `online`, `retry_now()` | last contact; end a pause after errors |
 
 - The reading calls take `stored=True`: only the disk, None without a copy.

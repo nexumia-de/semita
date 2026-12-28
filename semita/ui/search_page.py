@@ -14,13 +14,15 @@ RESULTS = 40
 
 class SearchPage(Adw.NavigationPage):
     """`venue()` gives the current Venue, `recent()` ids of the last used
-    places; `chosen(place)` runs once a place is tapped."""
+    places; `chosen(place)` runs once a place is tapped. `position`: the
+    user's, offered first, or None."""
 
-    def __init__(self, title, venue, recent, chosen, text=""):
+    def __init__(self, title, venue, recent, chosen, text="", position=None):
         super().__init__(title=title)
         self._venue = venue
         self._recent = recent
         self._chosen = chosen
+        self._position = position
         self._entry = Gtk.SearchEntry(placeholder_text="Room, assembly, toilets…", hexpand=True)
         self._entry.set_text(text)
         self._entry.connect("search-changed", self._search)
@@ -84,7 +86,8 @@ class SearchPage(Adw.NavigationPage):
             self._ideas.remove(child)
         venue = self._venue()
         recent = [venue.by_id[known] for known in self._recent() if known in venue.by_id]
-        for title, places in (("Recent", recent), ("Categories", venue.categories)):
+        here = [self._position] if self._position else []
+        for title, places in (("", here), ("Recent", recent), ("Categories", venue.categories)):
             if not places:
                 continue
             group = Adw.PreferencesGroup(title=title)

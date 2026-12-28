@@ -22,9 +22,10 @@ Change history: one file per entry in [log.d/](log.d/).
 
 # App
 
-* [Structure of the UI](ui-structure.md) - Classes between client and map, the bar and the pages, what a tap means, what is remembered, where position and preferences hook in.
+* [Structure of the UI](ui-structure.md) - Classes between client and map, the bar and the pages, what a tap means, the own position, the preferences, what is remembered.
 * [Map widget](map-widget.md) - Public API of `semita/map/`, its files, gestures, caches and what was tested how.
 * [API client](api-client.md) - The package `semita/api`: calls, threading rule, cache, errors, keys, search index.
+* [Offline maps](offline-maps.md) - The package `semita/offline`: which tiles, how a download runs and goes on, deleting with Undo.
 * [Locator](locator.md) - The package `semita/position`: scan, states, pace; how the window uses it.
 * [Visual design](design.md) - Raspberry accent, layout of the map page, own icons.
 * [Development environment](dev-environment.md) - Setup, check, screenshots, hosts, test data.

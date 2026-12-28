@@ -1,7 +1,7 @@
 ---
 type: Concept
 title: Structure of the user interface
-description: Which class does what between the API client and the map, how the bar below the map and the pushed pages work, what a tap means, what is remembered, and where position and preferences hook in.
+description: Which class does what between the API client and the map, how the bar below the map and the pushed pages work, what a tap means, the own position, the preferences and what is remembered.
 tags: [ui, architecture, search, route, state]
 generated: { by: claude-code/2.1.358, at: 2026-12-28T06:00:00Z }
 sources:
@@ -27,6 +27,10 @@ sources:
 | `ui/places.py` | `Places`: taps, the chosen place, its outline and details |
 | `ui/routes.py` | `Routes`: the ends, the request, the current step |
 | `ui/search_page.py`, `details_page.py`, `plan_page.py`, `options_page.py`, `steps_page.py` | pushed pages |
+| `ui/positioning.py`, `ui/locate_button.py` | `Positioning`: consent, dot, following; the button |
+| `ui/route_choices.py` | the route options, for the route page and the preferences |
+| `ui/preferences.py`, `ui/server_page.py`, `ui/offline_group.py` | the preferences |
+| `settings.py`, `venue/server_check.py` | style and server of the app; whether a map answers at an address |
 | `ui/widgets.py`, `icons.py`, `texts.py` | shared parts; server icon names to symbolic icons; error texts |
 
 Buttons use the window's actions (`win.route-to-here`, `win.next-step` …,
@@ -78,8 +82,9 @@ whatever app takes it, and the user sees only the server's title.
 # Kept per server
 
 `$XDG_DATA_HOME/semita/<server>/state.json`: level and view, the last 8
-places, chosen route options and the last `options_form`. Never points on
-the map or moving places, which can be where a person is.
+places, chosen route options, the last `options_form` and whether the
+position may be asked for. Never points on the map or moving places, which
+can be where a person is.
 
 # Fresh data
 
@@ -88,13 +93,35 @@ and when the window becomes active after more than two minutes. Nothing
 polls. `last_map_update` of `updates/fetch/` is compared each time; a new
 value reloads the tiles.
 
-# Where the next slices hook in
+# Own position
 
-- **Own position:** `MapPage.corner` is an empty box over the lower left
-  of the map for the button; `MapView.set_position()` draws. A
-  `Locator` belongs to a client: make it in `Window.open()`. A position is
-  a `Location`, so `Routes.set_end("origin", fix.location)` works.
-- **Preferences:** the menu in `ui/map_page.py` and an action in
-  `main.py`. `Window.open(Client(address))` changes the server; nothing of
-  the old one stays. `development.server_address()` is where the kept
-  address goes. `OptionsPage` does not need the plan page.
+`Positioning` makes a [`Locator`](locator.md) with each client and starts
+it only if the user agreed for this server: in the dialog of the first
+tap or with the switch in the preferences. Then it runs at each start of
+the app, while the map page is the visible one and the window not
+suspended.
+
+- The button's icon and name tell the state: off (crossed out), searching
+  (empty ring), found (ring with a dot), following (filled), no position
+  (exclamation mark). Why there is none is said in one toast after a tap,
+  never by itself.
+- A tap goes to the position and **follows** it: each new fix moves the
+  map and its level until the map view emits `moved` (dragged, another
+  level, another place).
+- A view that shows where the user is, is not remembered, the one before
+  stays (`ui/view_privacy.py`): less than a screen from where the map
+  followed them or 50 m from their position. Another level or turning the
+  position off changes nothing about that.
+- "Route To Here" starts at the position if there is one and no start was
+  chosen; the search for the start offers "My Position" first. When the
+  route is asked for again, the position of that moment is sent.
+
+# Preferences
+
+One page, ordered by use: position, offline map ([how](offline-maps.md)),
+server and route options, style. The server page checks an address first;
+`Window.open(Client(address))` then changes the server, and nothing of the
+old one stays. The route options are those of the route page, so they too
+exist only after the first route: the server sends their form with it.
+
+Style and server address are in `$XDG_CONFIG_HOME/semita/settings.json`.

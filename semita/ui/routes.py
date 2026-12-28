@@ -1,20 +1,17 @@
 """The route: its ends, asking the server, and walking along its steps."""
 
-import logging
 from functools import partial
 
 from phosh_toolkit import closing, tasks
 
-from semita.api import NotFound, Refused
-from semita.api.route import NoRoute, RouteOptions
+from semita.api import NotFound, Offline, Refused
+from semita.api.route import NoRoute
 from semita.map import ORIGIN, Marker
 from semita.ui import texts
-from semita.ui.options_page import OptionsPage
 from semita.ui.plan_page import PlanPage
+from semita.ui.route_choices import RouteChoices
 from semita.ui.steps_page import StepsPage
 from semita.venue.itinerary import Itinerary
-
-log = logging.getLogger(__name__)
 
 TITLES = {"origin": "Choose Start", "destination": "Choose Destination"}
 
@@ -31,7 +28,8 @@ class Routes:
         self.can_retry = False
         self._asked = None
         self._plan = None  # the open PlanPage
-        self._defaults = None  # the server's RouteOptions
+        self.choices = RouteChoices(window, self._update)
+        self._mine = None  # the end that is the user's position
         self._undo = None  # the toast that brings an ended route back
 
     # What the plan page shows
@@ -43,16 +41,6 @@ class Routes:
     @property
     def busy(self):
         return self._asked is not None
-
-    @property
-    def form(self):
-        return self._window.state.form
-
-    @property
-    def options_text(self):
-        if self._window.state.options is None:
-            return "Default"
-        return "Changed"
 
     def _update(self):
         if self._plan is not None and not closing.closed(self._plan):
@@ -70,6 +58,24 @@ class Routes:
             setattr(self, other, None)
         self._forget_answer()
 
+    @property
+    def _position(self):
+        return self._window.positioning.place
+
+    def start_here(self):
+        """The user's position as the start."""
+        self._mine = self._position
+        self.set_end("origin", self._mine)
+
+    def _refresh_position(self):
+        """The user may have walked on since it was chosen."""
+        now = self._position
+        for end in TITLES:
+            if now and self._mine and getattr(self, end) is self._mine:
+                setattr(self, end, now)
+                self._mine = now
+                break
+
     def swap(self):
         self.origin, self.destination = self.destination, self.origin
         self._forget_answer()
@@ -85,6 +91,8 @@ class Routes:
         if place is None:
             return
         self.set_end(end, place)
+        if end == "destination" and self.origin is None and self._position:
+            self.start_here()
         self.open_plan()
         if self.complete:
             self.find()
@@ -117,39 +125,29 @@ class Routes:
 
     def pick(self, end):
         self._forget_answer()
-        self._window.search(TITLES[end], partial(self._picked, end))
+        # Only as the start: nobody asks for the way to where they are.
+        mine = self._position if end == "origin" else None
+        self._window.search(TITLES[end], partial(self._picked, end, mine), position=mine)
 
-    def _picked(self, end, place):
+    def _picked(self, end, mine, place):
         """The last missing end starts the search for the route; a changed
         one does not, more changes may follow."""
         was_complete = self.complete
         self._window.state.used(place)
         self.set_end(end, place)
+        if place is mine:
+            self._mine = place
         self._window.navigation.pop()
         if self.complete and not was_complete:
             self.find()
 
     def edit_options(self):
-        state, client = self._window.state, self._window.client
+        def push(page):
+            navigation = self._window.navigation
+            if self._plan is not None and navigation.get_visible_page() is self._plan:
+                navigation.push(page)
 
-        def changed(options):
-            state.options = options
-            self._update()
-
-        def show(defaults, error):
-            if client is not self._window.client:
-                return
-            if error is not None:
-                log.debug("no default options: %s", error)
-            self._defaults = defaults or self._defaults or RouteOptions()
-            if self._plan is not None and self._window.navigation.get_visible_page() is self._plan:
-                page = OptionsPage(self.form, self._defaults, state.options, changed)
-                self._window.navigation.push(page)
-
-        if self._defaults is not None:
-            show(self._defaults, None)
-        else:
-            tasks.run(client.route_options, show)
+        self.choices.make_page(push)
 
     def show_steps(self, *_):
         if self.itinerary is None:
@@ -169,6 +167,7 @@ class Routes:
         """Ask the server for the route between the ends."""
         if not self.complete or self.busy:
             return
+        self._refresh_position()
         self._asked = asked = object()
         self.problem = ""
         options = self._window.state.options
@@ -204,6 +203,8 @@ class Routes:
             # The event changed its options; keeping them would fail for ever.
             self._window.state.options = None
             self.problem = "The server no longer takes these route options, the defaults are set"
+        elif isinstance(error, Offline):
+            self.problem = "Routes need a connection to the map server"
         else:
             self.problem = texts.problem(error)
 
@@ -259,7 +260,8 @@ class Routes:
         """Another server: its options, places and map are others."""
         if self._undo is not None:
             self._undo.dismiss()
-        self._undo = self._plan = self._defaults = None
+        self._undo = self._plan = self._mine = None
+        self.choices.clear()
         self.problem = ""
         self.can_retry = False
         self.clear()

@@ -50,6 +50,8 @@ class MapView(Adw.Bin):
         "tapped": (GObject.SignalFlags.RUN_FIRST, None, (float, float, int)),
         "long-pressed": (GObject.SignalFlags.RUN_FIRST, None, (float, float, int)),
         "level-changed": (GObject.SignalFlags.RUN_FIRST, None, (int,)),
+        # The user or the app went elsewhere: anything but follow() and zooming.
+        "moved": (GObject.SignalFlags.RUN_FIRST, None, ()),
     }
 
     def __init__(
@@ -127,12 +129,17 @@ class MapView(Adw.Bin):
 
     def set_level(self, level):
         """Another floor, the same place. Ids of other levels are ignored."""
+        if self._show_level(level):
+            self.emit("moved")
+
+    def _show_level(self, level):
         if level == self._level or level not in [known.id for known in self.levels]:
-            return
+            return False
         self._level = level
         self._describe()
         self.queue_draw()
         self.emit("level-changed", level)
+        return True
 
     def set_insets(self, top=0, right=0, bottom=0, left=0):
         """Pixels covered by other widgets; centre_on and fit avoid them."""
@@ -141,7 +148,17 @@ class MapView(Adw.Bin):
     def centre_on(self, x, y, level=None, zoom=None):
         """Fly to a place. Keeps the zoom unless one is given."""
         if level is not None:
-            self.set_level(level)
+            self._show_level(level)
+        self.emit("moved")
+        self._centre(x, y, zoom)
+
+    def follow(self, x, y, level, zoom=None):
+        """Like centre_on(), for a place that moves: the only way to move
+        the map that does not emit "moved"."""
+        self._show_level(level)
+        self._centre(x, y, zoom)
+
+    def _centre(self, x, y, zoom):
         self._go(
             lambda view: view.centred(x, y, PLACE_ZOOM if zoom is None else zoom, self._insets),
             lambda view: view.centred(x, y, view.zoom if zoom is None else zoom, self._insets),
@@ -151,7 +168,8 @@ class MapView(Adw.Bin):
         """Fly to an area (left, bottom, right, top); a small one is not
         shown larger than a single place."""
         if level is not None:
-            self.set_level(level)
+            self._show_level(level)
+        self.emit("moved")
 
         def target(view):
             return view.fitting(bounds, self._insets, PLACE_ZOOM)
@@ -172,6 +190,7 @@ class MapView(Adw.Bin):
         dx = max(left - px, 0) + min(right - px, 0)
         dy = max(top - py, 0) + min(bottom - py, 0)
         if dx or dy:
+            self.emit("moved")
             self.motion.fly(view, view.panned(dx, dy).clamped(self._bounds))
 
     def _go(self, at_start, target):

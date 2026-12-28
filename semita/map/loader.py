@@ -35,7 +35,7 @@ class TileLoader:
     `renew` a copy must not be used without asking the server. It may raise;
     an exception with `status` 404 means there is no such tile.
     `decode(bytes)` makes the texture. Both, and `on_ready()` after each new
-    texture, are called in a worker thread."""
+    texture and when a tile starts failing, are called in a worker thread."""
 
     def __init__(self, fetch, url_for, decode, on_ready, *, clock=time.monotonic):
         self._fetch = fetch
@@ -61,6 +61,11 @@ class TileLoader:
                 return None
             self._entries.move_to_end(tile)
             return entry.texture
+
+    def failing(self, tile):
+        """Whether the last try failed; it is asked for again later."""
+        with self._work:
+            return tile in self._retries
 
     def request(self, tiles):
         """Load these tiles, the first ones first, and forget earlier
@@ -145,8 +150,11 @@ class TileLoader:
                     return  # about the map before reload(): ask again
                 if getattr(error, "status", None) in NEVER:
                     self._missing.add(tile)
-                else:
-                    self._wait(tile)
+                    return
+                first = tile not in self._retries
+                self._wait(tile)
+            if first:
+                self._on_ready()
             return
         with self._work:
             current = generation == self._generation

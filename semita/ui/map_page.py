@@ -15,10 +15,13 @@ from semita.ui.widgets import bar, icon_button  # noqa: E402
 
 _MODIFIERS = Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK | Gdk.ModifierType.SUPER_MASK
 
+# Pixels a toast takes at the lower edge of the map.
+TOAST = 64
+
 
 class MapPage(Adw.NavigationPage):
     """`map` is the MapView or None. `corner` is an empty box over the
-    map's lower left corner, for buttons such as the own position."""
+    map's lower left corner; positioning.py puts its button there."""
 
     def __init__(self):
         super().__init__(title=NAME, tag="map")
@@ -35,6 +38,8 @@ class MapPage(Adw.NavigationPage):
             margin_start=12,
             margin_bottom=12,
         )
+        self._floors = None  # the FloorSwitcher
+        self._toasts_shown = 0
         self.place_card = PlaceCard()
         self.route_card = RouteCard()
         # What the map is used for right now; no pages with a way back.
@@ -79,8 +84,10 @@ class MapPage(Adw.NavigationPage):
         if self.corner.get_parent():
             self.corner.get_parent().remove_overlay(self.corner)
         overlay = Gtk.Overlay(child=map_view)
-        overlay.add_overlay(FloorSwitcher(map_view))
+        self._floors = FloorSwitcher(map_view)
+        overlay.add_overlay(self._floors)
         overlay.add_overlay(self.corner)
+        self._lift()
         self._show(overlay)
         self.map = map_view
         self._bottom.set_visible(True)
@@ -89,6 +96,25 @@ class MapPage(Adw.NavigationPage):
         self.map = None
         self._content.set_child(content)
         self._bottom.set_visible(False)
+
+    # Toasts
+
+    def add_toast(self, toast):
+        """Above the bar and below the buttons over the map."""
+        self._toasts_shown += 1
+        toast.connect("dismissed", self._toast_gone)
+        self._lift()
+        self.toasts.add_toast(toast)
+
+    def _toast_gone(self, _toast):
+        self._toasts_shown -= 1
+        self._lift()
+
+    def _lift(self):
+        room = TOAST if self._toasts_shown else 0
+        self.corner.set_margin_bottom(12 + room)
+        if self._floors is not None:
+            self._floors.set_margin_bottom(room)
 
     # The bar
 
@@ -141,6 +167,7 @@ def _search_bar():
 
 def _menu_button():
     menu = Gio.Menu()
+    menu.append("Preferences", "win.preferences")
     menu.append("What's New", "app.whats-new")
     menu.append("Report a Problem…", "app.report-problem")
     menu.append(f"About {NAME}", "app.about")

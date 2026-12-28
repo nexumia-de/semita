@@ -334,19 +334,19 @@ def test_nothing_of_the_old_server_comes_back(user):
     user.on(PlanPage)
     routes.edit_options()
     user.on(OptionsPage)
-    assert routes._defaults
+    assert routes.choices._defaults
     window.navigation.pop_to_tag("map")
     window.toast = lambda _title, _button, undo: undone.append(undo) or Adw.Toast()
     user.do("end-route")
     old, other = window.client, recorded_server.serve()
     window.open(Client(other.url, "en"))
-    assert (routes._defaults, routes.origin, routes._undo) == (None, None, None)
+    assert (routes.choices._defaults, routes.origin, routes._undo) == (None, None, None)
     undone[0]()
     window._updated(old, SimpleNamespace(map="old"), None)
     user.ready()
     undone[0]()
     assert (routes.itinerary, window.map._overlays.route) == (None, ())
-    assert window._map_version != "old"
+    assert window.map_version != "old"
     other.stop()
 
 
@@ -375,8 +375,8 @@ def test_a_place_tapped_at_the_lower_edge_is_not_hidden(user):
 
 def test_a_changed_map_loads_new_tiles(user):
     user.ready()
-    until(lambda: user.window._map_version)
-    user.window._map_version = "older"
+    until(lambda: user.window.map_version)
+    user.window.map_version = "older"
     generation = user.window.map._loader._generation
     user.window.retry()
     until(lambda: user.window.map._loader._generation == generation + 1)

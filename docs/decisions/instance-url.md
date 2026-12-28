@@ -19,7 +19,9 @@ Accepted (2026-12-28).
   [API](../c3nav-api.md), the tile base only from `tile_server`.
 - Settings that belong to one server (last view, route options, theme,
   names of the event's Wi-Fi) and the cache are kept per server.
-- An address is checked with `map/settings/` before it is saved.
+- An address is checked with `map/settings/` and `map/bounds/` before it is
+  saved. The preferences suggest 40C3 and 39C3; choosing the default saves
+  nothing, so that a release can change it.
 
 # Consequences
 

@@ -6,8 +6,8 @@ import pytest
 from gi.repository import Gio, GLib
 from phosh_toolkit.testing import run_until
 
-from semita.position.access_points import MAX_AGE, connected_dbm, dbm, peer
-from semita.position.scanner import WifiScanner
+from semita.position.access_points import MAX_AGE, boottime, connected_dbm, dbm, peer
+from semita.position.scanner import STATION, WifiScanner
 from tests.fake_network_manager import NM, WLAN, FakeNetworkManager, connect
 
 
@@ -114,6 +114,30 @@ def test_station_strength_is_read_before_the_scan(manager):
     manager.finish_scan()
     run_until(lambda: results)
     assert [p.rssi for p in results[0][0].peers] == [-60]
+
+
+@pytest.mark.parametrize(("age", "rssi"), [(5, -46), (STATION + 1, -60)])
+def test_strength_soon_after_a_scan_is_on_the_scan_scale(manager, age, rssi):
+    manager.slow = True
+    manager.add_device()
+    manager.add_access_point(1, "40C3", 60, connected=True)
+    ended = int((boottime() - age) * 1000)
+    manager.add(WLAN, f"{NM}.Device.Wireless", LastScan=("x", ended))
+    results = []
+    WifiScanner(manager.client).scan(lambda *result: results.append(result))
+    run_until(lambda: "RequestScan" in manager.calls)
+    manager.add_access_point(1, "40C3", 90, connected=True)
+    manager.finish_scan()
+    run_until(lambda: results)
+    assert [p.rssi for p in results[0][0].peers] == [rssi]
+
+
+def test_a_fresh_list_is_on_the_scan_scale(manager):
+    manager.add_device()
+    manager.add_access_point(1, "40C3", 67, connected=True)
+    manager.finish_scan()
+    assert [p.rssi for p in scan(manager)[0].peers] == [-60]
+    assert "RequestScan" not in manager.calls
 
 
 def test_not_connected_is_the_scan_scale(manager):

@@ -56,7 +56,7 @@ def network_name(properties):
 def peer(properties, now, connected=False):
     """The WifiPeer for the properties of an access point, or None if it
     is hidden, incomplete or was not heard for MAX_AGE. `now` is
-    boottime(), `connected` whether the phone is connected to it."""
+    boottime(), `connected` whether "Strength" is on the station's scale."""
     name = network_name(properties)
     bssid = str(properties.get("HwAddress", "")).lower()
     strength = properties.get("Strength")

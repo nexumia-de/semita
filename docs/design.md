@@ -36,9 +36,11 @@ can be read on light and dark tiles in both styles.
 - Below the map one bar: search, or the chosen place with both route
   buttons, or the route with the current step between Previous and Next.
   The step keeps room for two lines, so the buttons do not move.
-- Over the map: level buttons at the lower right, room for the locate
-  button at the lower left.
+- Over the map: level buttons at the lower right, the locate button
+  ([states](ui-structure.md#own-position)) at the lower left.
 - The search field is at the bottom, right above the on-screen keyboard.
+- While a toast is shown on the map, the buttons over the map move up.
+- "Delete Offline Data" is no red button: it can be undone.
 - Offline: a banner; no map at all: a status page. "No route" is a banner
   on the route page, in the server's words.
 - The header bar names the server below the title: it is the source of
@@ -48,11 +50,12 @@ can be read on light and dark tiles in both styles.
 
 # Icons
 
-Adwaita has no toilets, elevator, stairs, first aid, route, swap and
-"straight on"; `semita-…-symbolic` in `data/icons` are drawn for this app.
+Adwaita has no toilets, elevator, stairs, first aid, route, swap,
+"straight on" and the states of the locate button; `semita-…-symbolic` in
+`data/icons` are drawn for this app.
 The server's names are mapped in `semita/ui/icons.py`.
 
 # Style
 
-Light and dark follow the system. The preferences will offer Follow
-System, Light and Dark (`phosh_toolkit.style.style_row`).
+The preferences offer Follow System, Light and Dark
+(`phosh_toolkit.style.style_row`); the choice is kept and applied at once.

@@ -36,7 +36,7 @@ class Client:
     def __init__(self, server=address.DEFAULT_ADDRESS, language=None):
         self.server = address.clean(server)
         self.language = language or system_language()
-        folder = app_dir("cache", "semita") / address.folder(self.server)
+        self.folder = folder = app_dir("cache", "semita") / address.folder(self.server)
         connection = http.Client(USER_AGENT)
         backoff = Backoff()
         self._data = Fetcher(connection, DiskCache(folder / "data", DATA_LIMIT), backoff)
@@ -54,6 +54,11 @@ class Client:
     def tile_cache(self):
         """The DiskCache of the tiles, for its size() and clear()."""
         return self._tiles.cache
+
+    @property
+    def caches(self):
+        """The DiskCaches of all answers and of the tiles."""
+        return self._data.cache, self._tiles.cache
 
     def retry_now(self):
         """End a pause after errors: the network changed or the user
@@ -121,6 +126,11 @@ class Client:
                 return Reply(known, True)
         headers = self._tile_access.headers(url)
         return self._tiles.get(url, headers, cancellable=cancellable)
+
+    def has_tile(self, url, max_age):
+        """Whether the picture is on disk and was confirmed less than
+        `max_age` seconds ago."""
+        return self._tiles.stored(url, max_age=max_age) is not None
 
     def tile_base(self, settings):
         base = settings.tile_server or f"{self.server}/map/"
