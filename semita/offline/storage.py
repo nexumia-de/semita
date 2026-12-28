@@ -18,6 +18,7 @@ class Record:
     finished: float = 0  # 0: not yet
     done: int = 0
     total: int = 0
+    updates: bool = False  # a whole map was there before
 
     @property
     def complete(self):

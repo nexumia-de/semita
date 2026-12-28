@@ -205,10 +205,10 @@ class Window(Adw.ApplicationWindow):
             self._loading.load()
 
     def _remember_view(self):
-        """Not while following the user: it would say where they are."""
-        if self.positioning.following:
+        """An earlier one stays if this one says where the user is."""
+        if not self.map or self.positioning.own_place.shown_in(self.map.view):
             return
-        if self.map and (view := current_view(self.map)):
+        if view := current_view(self.map):
             self.state.view = view
             self.state.save()
 

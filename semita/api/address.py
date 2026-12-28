@@ -20,7 +20,12 @@ def clean(text):
     """The base URL for what the user typed: https (http for localhost
     only), without trailing slash. Raises AddressError with a text to
     show."""
-    address = normalize(text)
+    try:
+        address = normalize(text)
+    except AddressError:
+        raise
+    except ValueError:  # of urlsplit, for "http://[" (phosh-toolkit)
+        raise AddressError("This is not an address") from None
     if not is_private(address):
         raise AddressError("Use an address with https")
     parts = urlsplit(address)

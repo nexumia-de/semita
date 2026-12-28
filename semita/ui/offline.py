@@ -2,6 +2,7 @@
 while its dialog is closed and then says how it ended."""
 
 from semita.offline import Download, Phase, Storage
+from semita.ui import texts
 
 
 class OfflineMap:
@@ -31,6 +32,9 @@ class OfflineMap:
         if not ended or self.watched or download is not self.download:
             return
         if download.phase is Phase.FAILED:
-            self._window.toast("The offline map is not complete")
+            full = download.error.kind == "storage"
+            self._window.toast(
+                texts.problem(download.error) if full else "The offline map is not complete"
+            )
         elif download.record.complete:
             self._window.toast("The offline map is ready")

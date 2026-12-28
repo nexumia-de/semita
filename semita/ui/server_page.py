@@ -26,6 +26,8 @@ class ServerPage(Adw.NavigationPage):
         self._current = current
         self._changed = changed
         self._asked = None
+        # Going back takes the choice back.
+        self.connect("hidden", self._forget)
         self._banner = Adw.Banner()
         events = Adw.PreferencesGroup(title="Events")
         self._rows = []
@@ -70,6 +72,9 @@ class ServerPage(Adw.NavigationPage):
         self._banner.set_revealed(False)
         self._set_busy(True)
         tasks.run(checked_client, partial(self._answered, asked), text)
+
+    def _forget(self, *_):
+        self._asked = None
 
     def _answered(self, asked, client, error):
         if asked is not self._asked or closing.closed(self):

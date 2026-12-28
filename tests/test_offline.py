@@ -188,6 +188,27 @@ def test_tiles_that_are_not_there_and_a_server_that_refuses(job, client, monkeyp
     assert download.record.complete is (phase is Phase.IDLE)
 
 
+def test_a_full_disk_stops_the_download(job, client, monkeypatch):
+    monkeypatch.setattr(client.caches[1], "put", lambda *_: None)
+    download = job.make()
+    download.start(job.plan, job.settings)
+    ended(download)
+    assert download.phase is Phase.FAILED and download.error.kind == "storage"
+    assert not download.record.complete and len(asked(job.server)) == 1
+
+
+def test_an_interrupted_update_is_told_apart(job):
+    download = job.make()
+    download.start(job.plan, job.settings)
+    run_until(lambda: download.record.done)
+    assert not download.record.updates
+    ended(download)
+    download.start(job.plan, job.settings)
+    run_until(lambda: download.record.partial)
+    download.cancel()
+    assert job.make().record.updates
+
+
 def test_requests_come_one_after_the_other_with_a_rest(job, client, monkeypatch):
     times = []
     load = client.tile_reply
