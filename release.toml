@@ -6,7 +6,7 @@ version-files = ["meson.build", "semita/__init__.py"]
 # An invented venue with an invented position, without network: no real map
 # data (semita/development.py, tests/demo_venue.py).
 [screenshots]
-env = { SEMITA_DEMO = "{root}/tests", SEMITA_POSITION = "still" }
+env = { SEMITA_DEMO = "{root}/tests", SEMITA_POSITION = "still", SEMITA_NOW = "14:20" }
 expose = ["{root}/tests"]
 delay = 4
 
@@ -40,6 +40,11 @@ actions = ["app.show-place('cafe')"]
 name = "categories"
 caption = "All toilets or lecture rooms at once, on every level"
 actions = ["app.show-categories(['wc', 'lectures'])"]
+
+[[screenshots.shot]]
+name = "schedule"
+caption = "The schedule of the event, with the way to each room"
+actions = ["app.schedule('')"]
 
 [[screenshots.shot]]
 name = "preferences"

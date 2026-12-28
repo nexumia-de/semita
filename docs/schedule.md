@@ -1,0 +1,122 @@
+---
+type: Concept
+title: Schedule of the event
+description: Where the schedule comes from, its format, how its rooms are found on the map (checked with 40C3), the package semita/schedule, the timeline pages and the ways between timeline and map.
+tags: [schedule, timeline, data, ui]
+resource: ../semita/schedule/
+generated: { by: claude-code/2.1.358, at: 2026-12-28T13:30:00Z }
+verified: { by: claude-code/2.1.358, at: 2026-12-28T13:00:00Z }
+sources:
+  - id: schedule
+    resource: https://api.events.ccc.de/congress/2026/schedule.json
+    title: Schedule of 40C3, read on 2026-12-28
+---
+
+The owner asked for the event's calendar in the app (issue 32): a
+timeline, from a place on the map straight to its timeline, and from an
+event of the timeline straight to its place on the map.
+
+# Source
+
+A c3nav server does not say where the schedule of its event is: no
+endpoint of the [API](c3nav-api.md) names it. `semita/schedule/sources.py`
+therefore lists the events the app knows by the host of their map:
+
+| Map | Schedule | On 2026-12-28 |
+|---|---|---|
+| `40c3.c3nav.de` | `https://api.events.ccc.de/congress/2026/schedule.json` | answers, 2.9 MB, with `ETag`, 1143 events in 69 rooms on 4 days[^schedule] |
+| `39c3.c3nav.de` | not known | `…/congress/2025/schedule.json` answers `404` |
+
+Also `404`: `fahrplan.events.ccc.de/congress/2026/fahrplan/schedule.json`
+and `…/schedule/export/schedule.json`. A map without an entry has no
+schedule button; nothing else changes for it.
+
+# Format
+
+The schedule.json of the c3voc tools, the same file other schedule apps
+read. What the app uses of `schedule.conference`:
+
+- `title`, `rooms[]`: `name`, `guid`, `assembly` (`name`, `guid`, `slug`).
+- `days[]`: `index`, `day_start`, `day_end` with offset (06:00 to 06:00
+  of the next day at 40C3) and `rooms`: `{room name: [event]}`.
+- Event: `guid`, `date` (start with offset), `duration` (`HH:MM`), `room`,
+  `title`, `subtitle`, `track`, `type`, `language`, `abstract` (else
+  `description`), `persons[].public_name`, `url`.
+
+`track` is null for 845 of the 1143 events and `type` is `other` for 488:
+the timeline shows the track, else the type unless it is "other". Times
+are shown in the offset the file gives them, not in the phone's time
+zone: the user is at the event. An event the app cannot read (no title,
+room or offset, an odd duration) is left out and the others stay; a day
+without an offset makes the whole file unreadable. A duration may be
+`D:HH:MM`. An address that is no `http(s)` one is dropped.
+
+# Rooms on the map
+
+`schedule.match(schedule, places)` gives `{room name: place}`. In this
+order, for places with a point:
+
+1. the room's `guid` is a word of the place's `add_search`,
+2. the place's title is the room's name (case ignored),
+3. the `guid` of the room's assembly is a word of `add_search`,
+4. the place's slug is the assembly's.
+
+Checked with the live data of 40C3: 364 events by 1, 375 by 2, 354 by 3,
+none more by 4, **50 without a place** (9 rooms, mostly "Call for Art"
+spaces named after a hall and a floor). 3 and 4 give the area of the
+assembly for each of its rooms, e.g. three workshop tables of one
+assembly are one place.
+
+# Code
+
+| Module | Job |
+|---|---|
+| `schedule/model.py` | `Schedule`, `Day`, `Room`, `Event`; `parse(data)` |
+| `schedule/rooms.py` | `match()` |
+| `schedule/sources.py` | `schedule_address(server)` |
+| `api/client.py` | `Client.document(url, parse)`: JSON of another address, in the data cache with its `ETag` |
+| `ui/agenda.py` | `Agenda`: loads, matches, tells the place card, opens the pages |
+| `ui/schedule_page.py`, `event_row.py` | the timeline |
+| `ui/event_page.py` | one event |
+| `ui/times.py` | texts for times |
+
+The schedule is read with [`follow`](api-client.md): the copy on disk at
+once, then the server with `If-None-Match`. That happens whenever the
+venue is read ([fresh data](ui-structure.md#fresh-data)), so at most as
+often as the map asks, and never by a timer. The file goes to no log and
+holds nothing about the user.
+
+# Pages and ways
+
+- **Timeline** (`SchedulePage`): the events of one day in the order of
+  their start, each with start and end, title, room and track. The days
+  are buttons in the bottom bar (a drop-down above five days). It opens
+  on the first day that still has something to come and scrolls to the
+  first event that has not ended. What runs is bold and says "Now", what
+  is over is dimmed. A time grid with a column per room was not built:
+  69 rooms do not fit 360 px, and nothing scrolls sideways
+  ([adaptive UI](../../phosh-toolkit/docs/adaptive-libadwaita.md)).
+- **From the map to the timeline**: the search bar has a schedule button
+  (whole event). The card of a chosen place with events says what runs
+  there or comes next ("Now until 15:00", "Next at 14:30", "Next on Tue 29
+  at 11:00"); a tap opens the timeline of that place. A space (a hall)
+  also counts the rooms whose point lies in its box on its level, so a
+  hall lists what its assemblies do.
+- **From the timeline to the map**: the pin button of a row and "Show on
+  Map" on the event's page go back to the map and choose the place, as a
+  search does. From there "Route To Here" is one tap. Rooms that are not
+  on the map have no pin.
+- The line on the card is worked out when a place is chosen and when the
+  schedule arrives, not by a clock.
+
+Tried on 2026-12-28 with the invented venue (`tests/demo_schedule.py`,
+today and tomorrow) at 360×720 and 1000×700, and with the live schedule
+of 40C3 on synthetic tiles: the 389 rows of its second day are made in 48 ms on the cloud host. Not verified: a phone.
+
+# Licence
+
+The schedule states no licence. The app shows it and stores a copy in its
+cache like any reader; nothing of it is in the app. The extract in
+`tests/fixtures/40c3/schedule.json` has titles, rooms and times of nine
+events and neither abstracts nor people
+(`LICENSES/LicenseRef-event-schedule.txt`).

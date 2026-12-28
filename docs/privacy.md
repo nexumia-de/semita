@@ -23,9 +23,14 @@ To the chosen map server, over https, with the app's name and version as
 The tile server gets the access cookie of c3nav
 ([tiles](tiles.md#access-cookie)); it names no person.
 
+To the host of the event's schedule (40C3: `api.events.ccc.de`), with the
+same `User-Agent` and nothing else: one request for the
+[schedule](schedule.md) each time the map is read, for maps the app knows
+a schedule of. It does not learn which events or places are looked at.
+
 To GitHub: only what the user sends with "Report a Problem"
 ([feedback](../../phosh-toolkit/docs/feedback.md)). Links open in the
-browser. Nothing else is contacted.
+browser, also the web page of an event. Nothing else is contacted.
 
 Never sent: the text typed into the search, Wi-Fi networks that are not
 the event's.

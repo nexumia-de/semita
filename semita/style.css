@@ -49,3 +49,6 @@
 .semita-floors button.semita-marked:checked {
   background-image: radial-gradient(circle at 35px 9px, @accent_fg_color 3px, transparent 3.5px);
 }
+
+/* The way from an event of the schedule to the map: a target for a thumb. */
+.semita-row-button { min-width: 44px; min-height: 44px; padding: 0; }

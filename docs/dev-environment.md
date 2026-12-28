@@ -65,6 +65,8 @@ This asks the live server. Switches (`semita/development.py`):
 | `SEMITA_SYNTHETIC_TILES=1` | draws synthetic tiles instead of loading real ones; everything else is live. For hosts without access to the tile server |
 | `SEMITA_DEMO=$PWD/tests` | plays an [invented venue](decisions/demo-venue.md) on localhost, no network. Used for the release screenshots. One route is known: Info Desk to Lecture Room 4. With `SEMITA_POSITION` too, this venue asks for no consent and stores none; a server chosen in the preferences asks as usual |
 | `SEMITA_SERVER=https://39c3.c3nav.de` | another server than the one in the preferences |
+| `SEMITA_SCHEDULE=https://…/schedule.json` | the [schedule](schedule.md) to show with any server; the invented venue has an invented one of today and tomorrow |
+| `SEMITA_NOW=14:20` | plays this time of today in the schedule, for screenshots that look the same at any hour |
 | `SEMITA_POSITION=walk` | an invented position that moves on every 4 s, described by the real server (one request each time: not for long); also `still`, `searching`, `not-at-venue` or a `Reason` such as `wifi-off`. No Wi-Fi is read; consent is asked for as usual |
 
 The offline download goes to the tile server also with synthetic tiles. To
@@ -103,8 +105,10 @@ source tree, one of them (actions: [commands](commands.md)):
 | `39c3.c3nav.de` | API of last year's server | answers |
 | `tiles.40c3.c3nav.de` | map tiles | **blocked** (proxy `403`) |
 | `tiles.39c3.c3nav.de` | map tiles of last year | not tried |
+| `api.events.ccc.de` | [schedule](schedule.md) of 40C3 | answers |
+| `fahrplan.events.ccc.de`, `events.ccc.de` | looking for a schedule's address; web pages of events | answer |
 
-In cloud sessions the API hosts are allowed in the environment "nexumia
+In cloud sessions the API and schedule hosts are allowed in the environment "nexumia
 Phosh apps" only; a session in the Default one gets a proxy `403` and has
 to be moved there.
 

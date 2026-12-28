@@ -16,6 +16,7 @@ wait until the places of the server are known.
 | `show-place` | place | shows it on the map |
 | `categories` | – | opens the page that lists the categories |
 | `show-categories` | list of categories | filters the map by them; an empty list clears the filter |
+| `schedule` | place or `''` | opens the timeline of the place, or of the whole event |
 | `show-route` | (start, destination) | asks for the route and shows it |
 | `show-route-steps` | – | opens the steps of the route, also of one still asked for |
 | `locate` | – | like the locate button, with the same question for consent |

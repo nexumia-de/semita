@@ -5,6 +5,7 @@ import json
 import math
 import re
 
+from tests import demo_schedule
 from tests import demo_venue as demo
 from tests.floor_plan import tile_png
 from tests.local_server import LocalServer
@@ -46,6 +47,8 @@ def serve():
         server.api(f"map/locations/{room.id}/display/", _details(room))
         server.api(f"map/locations/{room.id}/geometry/", _shape(room))
     server.answers["POST /api/v2/routing/route/"] = _route
+    # Of today, whenever it is asked for.
+    server.answers["GET /schedule.json"] = lambda _request: (200, demo_schedule.build(), {})
     return server
 
 

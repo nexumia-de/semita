@@ -1,0 +1,8 @@
+A short extract of the public schedule of an event (titles, rooms and
+times of a few events, without abstracts and without people), kept only as
+recorded input for this repository's tests.
+
+The schedule states no licence (checked on 2026-12-28). The rights stay
+with the organisers of the event and the people who hold the events. No
+licence is granted here; the extract is not part of the application and is
+not installed with it.
