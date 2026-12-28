@@ -5,13 +5,19 @@ than a page."""
 
 import gc
 import time
+from datetime import timedelta
 
+import gi
 import pytest
 
-from semita.ui.event_page import EventPage
-from tests import demo_schedule
-from tests.test_ui import until
-from tests.test_ui_schedule import page_of, server, window  # noqa: F401
+gi.require_version("Gtk", "4.0")
+from gi.repository import Gtk  # noqa: E402
+
+from semita import development  # noqa: E402
+from semita.ui.event_page import EventPage  # noqa: E402
+from tests import demo_schedule  # noqa: E402
+from tests.test_ui import until  # noqa: E402
+from tests.test_ui_schedule import page_of, server, window  # noqa: E402, F401
 
 NOW = "What the Stairs Know About You"  # from 14:00 on
 SEEN = "Finding the Way Without a Satellite"  # at 11:00, as is the next
@@ -116,6 +122,23 @@ def test_the_timeline_of_a_place(window):
     until(lambda: edge(page) == ("Break at 14:40", 0))
 
 
+def test_the_first_start(window, monkeypatch):
+    """The page is there and says that it loads when the schedule arrives."""
+    agenda = window.agenda
+    schedule, agenda.schedule = agenda.schedule, None
+    monkeypatch.setattr(agenda, "load", lambda: None)
+    page = opened(window)
+    drawn = frames(window, page)
+    until(lambda: drawn)
+    assert page._states.get_visible_child_name() == "loading"
+    agenda._arrived(window.client, schedule, None, True)
+    drawn.clear()
+    until(lambda: drawn)
+    rest()
+    assert set(drawn) == {(NOW, 0)}
+    assert window.get_focus().event.title == NOW
+
+
 def test_newer_data_before_the_first_frame(window):
     page = opened(window)
     drawn = frames(window, page)
@@ -159,6 +182,22 @@ def test_in_the_morning_at_the_top_and_at_night_at_the_end(window, monkeypatch):
     until(lambda: place.get_value() == place.get_upper() - place.get_page_size() > 0)
 
 
+def test_after_the_event_at_the_top(window, server, monkeypatch):
+    """Not at the end of its last day, which is the long one here."""
+    data = build()
+    data["schedule"]["conference"]["days"].pop()
+    server.answers["GET /schedule.json"] = (200, data, {})
+    window.agenda.load()
+    until(lambda: len(window.agenda.schedule.days) == 1)
+    now = development.now
+    monkeypatch.setattr(development, "now", lambda zone: now(zone) + timedelta(days=5))
+    page = opened(window)
+    place = page._scrolled.get_vadjustment()
+    until(lambda: place.get_upper() > place.get_page_size() > 1)
+    rest()
+    assert place.get_value() == 0
+
+
 def test_another_day_starts_at_its_top_and_today_at_the_current_time(window):
     page = opened(window)
     until(lambda: edge(page) == (NOW, 0))
@@ -182,6 +221,21 @@ def test_newer_data_leaves_what_the_user_sees(window, server, change, there):
     assert set(drawn) <= {(SEEN, -20), (there, -20)}
     assert edge(page) == (there, -20)
     assert page._scrolled.get_vadjustment().get_value().is_integer()
+    assert window.get_focus().event.title == NOW
+
+
+def test_newer_data_behind_another_window(window, server):
+    """The focus stays with its event then, too."""
+    page = opened(window)
+    until(lambda: edge(page) == (NOW, 0))
+    other = Gtk.Window()
+    other.present()
+    until(lambda: not window.is_active())
+    renew(window, server)
+    rest()
+    other.destroy()
+    assert edge(page) == (NOW, 0)
+    assert window.get_focus() in page.rows  # not on the back button
     assert window.get_focus().event.title == NOW
 
 

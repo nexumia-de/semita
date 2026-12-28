@@ -4,7 +4,7 @@ title: Schedule of the event
 description: Where the schedule comes from, its format, how its rooms are found on the map (checked with 40C3), the package semita/schedule, the timeline pages, where a timeline opens and the ways between timeline and map.
 tags: [schedule, timeline, data, ui]
 resource: ../semita/schedule/
-generated: { by: claude-code/2.1.358, at: 2026-12-28T13:30:00Z }
+generated: { by: claude-code/2.1.358, at: 2026-12-28T21:40:00Z }
 verified: { by: claude-code/2.1.358, at: 2026-12-28T13:00:00Z }
 sources:
   - id: schedule
@@ -160,6 +160,9 @@ Ubuntu 26.10:
 - When the focused row is removed, the window moves the focus on after
   the next picture, to the first row: a refilled list would go back to
   the top. The new row of the event therefore takes the focus at once.
+- While another window is active, GTK takes `FOCUS_WITHIN` and the focus
+  child away from the list. Only `Gtk.Root.get_focus()` still names the
+  row, and without it newer data would leave the focus on the back button.
 - `Gtk.Adjustment.set_value()` ends a scroll animation that is running.
 
 # Licence
@@ -169,3 +172,7 @@ cache like any reader; nothing of it is in the app. The extract in
 `tests/fixtures/40c3/schedule.json` has titles, rooms and times of nine
 events and neither abstracts nor people
 (`LICENSES/LicenseRef-event-schedule.txt`).
+
+[^schedule]: Schedule of 40C3, read on 2026-12-28
+[^gtk]: GTK 4.24.0 and 4.14.5: gdkframeclock.c, gdksurface.c, gtkwindow.c, gtklistbox.c, gtkviewport.c, gtkadjustment.c
+[^adw]: libadwaita 1.10.0 and 1.5.0, adw-navigation-view.c
