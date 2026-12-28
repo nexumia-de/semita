@@ -20,12 +20,9 @@ Chaos Computer Club or any event.
 
 ## Install
 
-On the phone, open <https://flatpak.nexumia.de/> and tap Venue Map;
-GNOME Software installs it and keeps it updated. *Venue Map (Nightly)*,
-which installs next to it, follows every change on `main`. Before the
-first release only the nightly app exists.
-
-Or in a terminal:
+Once version 0.1.0 is out: on the phone, open
+<https://flatpak.nexumia.de/> and tap Venue Map; GNOME Software installs
+it and keeps it updated. Or in a terminal:
 
 ```sh
 flatpak remote-add --user --if-not-exists nexumia https://flatpak.nexumia.de/nexumia.flatpakrepo
@@ -33,6 +30,15 @@ flatpak remote-add --user --if-not-exists nexumia https://flatpak.nexumia.de/nex
 
 ```sh
 flatpak install --user nexumia de.nexumia.Semita
+```
+
+Until then, and to try what is new on `main`: *Venue Map (Nightly)*. Get
+`de.nexumia.Semita.Devel-aarch64.flatpak` (phone) or `-x86_64.flatpak`
+from the [nightly release](https://github.com/nexumia-de/semita/releases/tag/nightly)
+and install it with [Flathub](https://flathub.org/setup) set up:
+
+```sh
+flatpak install --user de.nexumia.Semita.Devel-aarch64.flatpak
 ```
 
 ## Privacy
