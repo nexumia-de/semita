@@ -10,6 +10,9 @@ finish-args:
   - --device=dri
   # Map data, tiles and routes from the chosen c3nav server.
   - --share=network
+  # The access points around the phone, for the position; read only after
+  # the user turned locating on (docs/positioning.md, "Permission").
+  - --system-talk-name=org.freedesktop.NetworkManager
 # Every module pins an exact version. x-checker-data lets the weekly update
 # check propose new ones; every module installs its licence texts into
 # /app/share/licenses/<app id>/<module>/. Inventory: docs/dependencies.md.
