@@ -37,7 +37,9 @@ In the Flatpak below `~/.var/app/de.nexumia.Semita/`:
 | Where | What |
 |---|---|
 | `cache/semita/<server>/` | answers and tiles; "Delete Offline Data" empties it |
+| `cache/semita/<server>/offline.json` | when the last offline download ran and how far it came; "Delete Offline Data" resets it |
 | `data/semita/<server>/state.json` | last view, the last 8 places, route options, consent ([kept per server](ui-structure.md#kept-per-server)) |
+| `data/de.nexumia.Semita/whats-new.json` | the version last used, for "What's New" |
 | `config/semita/settings.json` | style and server |
 | the keyring | a GitHub token, only if the user enters one to report problems |
 

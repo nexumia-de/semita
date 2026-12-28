@@ -297,3 +297,22 @@ def test_a_toast_leaves_the_buttons_over_the_map_free(user):
     toast.dismiss()
     until(lambda: page.corner.get_margin_bottom() == low)
     assert page._floors.get_margin_bottom() == 0
+
+
+def test_the_question_is_asked_once(user):
+    """`app.locate` may come again while it is open."""
+    user.ready()
+    user.do("locate")
+    first = user.window.get_visible_dialog()
+    user.do("locate")
+    assert user.window.get_visible_dialog() is first
+    first.emit("response", "cancel")
+    first.force_close()
+    user.do("locate")
+    second = user.window.positioning._question
+    assert second is not first
+    # Another server is another question.
+    user.window.open(Client("http://127.0.0.1:1", "en"))
+    assert user.window.positioning._question is None
+    second.emit("response", "allow")
+    assert not user.window.positioning.allowed

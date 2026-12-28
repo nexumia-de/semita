@@ -248,13 +248,10 @@ def test_pinch_keeps_the_place_and_stops_at_the_limit(shown):
 
 
 def test_the_first_view_fits_also_after_a_resize(shown):
-    narrow = shown.map.view.zoom
     shown.window.set_default_size(700, 500)
     until(lambda: shown.map.view.width > 500)
-    left, bottom, right, top = shown.map.view.area
-    assert left < 98 < 765 < right
-    assert bottom < 126 < 420 < top
-    assert shown.map.view.zoom > narrow
+    view = shown.map.view
+    assert view.zoom == pytest.approx(view.fitting((98, 126, 765, 420)).zoom)
 
 
 def test_a_resize_keeps_the_middle(shown):

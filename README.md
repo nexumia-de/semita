@@ -67,9 +67,14 @@ need a connection.
 
 ## Known limits
 
+- **Never tried so far:** the app with real map pictures and on a real
+  phone ([#16](https://github.com/nexumia-de/semita/issues/16)), and the
+  position from real Wi-Fi at an event
+  ([#18](https://github.com/nexumia-de/semita/issues/18)). It was built
+  with drawn test pictures and an invented position; the map may look
+  wrong or not appear.
 - The position works only at an event whose server knows its access
-  points, and only with NetworkManager. It has not been tried at an event
-  yet.
+  points, and only with NetworkManager.
 - Rooms, routes and their texts are the event's. If something is wrong
   there, tell the event.
 - The app is in English; names and instructions come in your language if

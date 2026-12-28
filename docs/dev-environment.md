@@ -63,7 +63,7 @@ This asks the live server. Switches (`semita/development.py`):
 | Variable | Effect |
 |---|---|
 | `SEMITA_SYNTHETIC_TILES=1` | draws synthetic tiles instead of loading real ones; everything else is live. For hosts without access to the tile server |
-| `SEMITA_DEMO=$PWD/tests` | plays an [invented venue](decisions/demo-venue.md) on localhost, no network. Used for the release screenshots. One route is known: Info Desk to Lecture Room 4. With `SEMITA_POSITION` too, nobody is asked for consent, since nothing is real |
+| `SEMITA_DEMO=$PWD/tests` | plays an [invented venue](decisions/demo-venue.md) on localhost, no network. Used for the release screenshots. One route is known: Info Desk to Lecture Room 4. With `SEMITA_POSITION` too, this venue asks for no consent and stores none; a server chosen in the preferences asks as usual |
 | `SEMITA_SERVER=https://39c3.c3nav.de` | another server than the one in the preferences |
 | `SEMITA_POSITION=walk` | an invented position that moves on every 4 s, described by the real server (one request each time: not for long); also `still`, `searching`, `not-at-venue` or a `Reason` such as `wifi-off`. No Wi-Fi is read; consent is asked for as usual |
 

@@ -12,9 +12,11 @@ gi.require_version("Gdk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Gdk, Gio, GLib  # noqa: E402
 
+from semita import development  # noqa: E402
 from semita.api import Client  # noqa: E402
 from semita.ui.search_page import SearchPage  # noqa: E402
 from semita.ui.steps_page import StepsPage  # noqa: E402
+from semita.venue.state import StateFile  # noqa: E402
 from semita.window import Window  # noqa: E402
 from tests import demo_server  # noqa: E402
 from tests import demo_venue as demo  # noqa: E402
@@ -100,3 +102,24 @@ def test_release_screenshots_use_actions_of_the_app(app):
             assert (value is None) == (kind is None), text
             if value:
                 GLib.Variant.parse(kind, value, None, None)
+
+
+def test_the_demo_stores_no_consent(app, window, monkeypatch):
+    """Not for the invented venue and not for a server chosen after it."""
+    monkeypatch.setenv("SEMITA_DEMO", str(ROOT / "tests"))
+    monkeypatch.setenv("SEMITA_POSITION", "still")
+    demo_url = development.server_address("")
+    other = window.client
+    window.open(Client(demo_url, "en"))
+    positioning = window.positioning
+    assert positioning.allowed
+    until(lambda: positioning.locator.fix)
+    positioning.allowed = False
+    positioning.allowed = True
+    window.state.save()
+    window.open(other)
+    assert not positioning.allowed
+    assert positioning.locator.fix is None
+    window.state.save()
+    for server in (demo_url, other.server):
+        assert StateFile(server).locating is False

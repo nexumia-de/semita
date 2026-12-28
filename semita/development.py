@@ -8,6 +8,7 @@ from semita.api import address
 from semita.position import Locator
 
 DEMO_NAME = "map.example.org"
+_demo_servers = set()  # addresses of the invented venue in this run
 
 
 def server_address(kept):
@@ -19,19 +20,22 @@ def server_address(kept):
         sys.path.append(str(Path(folder).resolve().parent))
         from tests.demo_server import serve
 
-        return serve().url
+        url = serve().url
+        _demo_servers.add(url)
+        return url
     return os.environ.get("SEMITA_SERVER") or kept
 
 
 def server_name(server):
     """What to call `server` on screen. The demo's port changes with each
     start."""
-    return DEMO_NAME if os.environ.get("SEMITA_DEMO") else address.host(server)
+    return DEMO_NAME if server in _demo_servers else address.host(server)
 
 
-def agreed():
-    """An invented position of an invented venue needs no consent."""
-    return bool(os.environ.get("SEMITA_DEMO") and os.environ.get("SEMITA_POSITION"))
+def is_played(server):
+    """Whether the position and the server are both invented, so that there
+    is nothing to agree to. Never true for a server chosen by the user."""
+    return server in _demo_servers and bool(os.environ.get("SEMITA_POSITION"))
 
 
 def tile_fetch(client):
