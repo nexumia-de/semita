@@ -60,54 +60,69 @@
   <screenshots>
     <screenshot type="default">
       <caption>Every level of the building on one map, with your position</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/map-phone-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/map-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Every level of the building on one map, with your position</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/map-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/map-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>The way to a room, step by step over all levels</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/route-phone-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/route-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>The way to a room, step by step over all levels</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/route-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/route-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>All steps of a route at a glance</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/steps-phone-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/steps-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>All steps of a route at a glance</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/steps-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/steps-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Places are found while you type, also without network</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/search-phone-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/search-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Places are found while you type, also without network</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/search-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/search-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A place on the map, one tap away from its route</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/place-phone-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/place-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A place on the map, one tap away from its route</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/place-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/place-desktop-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>All toilets or lecture rooms at once, on every level</caption>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/categories-phone-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>All toilets or lecture rooms at once, on every level</caption>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/categories-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Position only if you agree, and the map for use without network</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/preferences-phone-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/preferences-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Position only if you agree, and the map for use without network</caption>
-      <image>https://github.com/nexumia-de/semita/releases/download/v0.1.0/preferences-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/semita/releases/download/v0.2.0/preferences-desktop-light.png</image>
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.2.0" date="2026-12-28">
+      <description>
+        <ul>
+          <li>Filter the map by categories such as toilets or food: all their places appear at once, on every level</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-12-28">
       <description>
         <ul>
