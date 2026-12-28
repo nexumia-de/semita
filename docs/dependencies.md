@@ -14,7 +14,7 @@ no licence files.
 
 | Module | Version | Licence | Bundled inside | Update check |
 |---|---|---|---|---|
-| `phosh-toolkit` | v0.27.0 (20aa356) | GPL-3.0-or-later | – (`lib/phosh_toolkit/*.py`; Semita uses `feedback`, `http`, `release_notes` and `whats_new`) | git tags |
+| `phosh-toolkit` | v0.27.0 (20aa356) | GPL-3.0-or-later | – (`lib/phosh_toolkit/*.py`; Semita uses `feedback`, `http`, `redirects`, `release_notes`, `route`, `settings`, `tasks` and `whats_new`) | git tags |
 
 GTK, libadwaita, libsoup, libsecret and Python come from the GNOME
 runtime 51 and are not bundled. No map library

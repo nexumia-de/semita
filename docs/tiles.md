@@ -69,7 +69,9 @@ domain and its subdomains, valid **60 seconds**). The tile server uses it
 to draw areas with restricted access, including those that are public to
 everyone. Without the cookie tiles still load, but such areas look
 blank. So keep a cookie jar shared by API and tiles and call
-`updates/fetch/` before loading tiles when the cookie has run out.
+`updates/fetch/` before loading tiles when the cookie has run out. For
+someone without any access rights the server deletes it instead (empty
+value, `Max-Age=0`).
 
 # Cache
 
