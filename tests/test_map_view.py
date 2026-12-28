@@ -84,7 +84,7 @@ def test_draws_everything_on_every_level(shown):
         shown.settle()
         until(shown.loaded)
     assert len(shown.map._spots.boxes(2)) == 2
-    assert shown.map._spots._icons["no-such-icon"] is None
+    assert set(shown.map._spots._discs) == {"semita-toilets-symbolic", "no-such-icon", None}
     shown.map.set_route([])
     shown.map.set_spots([])
     shown.map.set_markers([])

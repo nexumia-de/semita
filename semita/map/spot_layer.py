@@ -14,7 +14,8 @@ RADIUS, BORDER, ICON = 12, 2, 14
 class SpotLayer:
     def __init__(self):
         self._spots = {}  # level → spots
-        self._icons = {}  # name → paintable
+        self._discs = {}  # icon name → render node
+        self._colours = None
 
     def set_spots(self, spots):
         self._spots = {}
@@ -27,31 +28,37 @@ class SpotLayer:
         return [(spot.x, spot.y, -size, -size, size, size) for spot in self._spots.get(level, ())]
 
     def draw(self, snapshot, view, level, palette):
-        fill = Gsk.FillRule.WINDING
+        colours = palette.accent.to_string(), palette.on_accent.to_string()
+        if colours != self._colours:
+            self._colours = colours
+            self._discs.clear()
         for spot in self._spots.get(level, ()):
             x, y = view.to_widget(spot.x, spot.y)
-            if not (-RADIUS < x < view.width + RADIUS and -RADIUS < y < view.height + RADIUS):
-                continue
-            snapshot.append_fill(circle(x, y, RADIUS), fill, palette.on_accent)
-            snapshot.append_fill(circle(x, y, RADIUS - BORDER), fill, palette.accent)
-            icon = self._icon(spot.icon)
+            if -RADIUS < x < view.width + RADIUS and -RADIUS < y < view.height + RADIUS:
+                snapshot.save()
+                snapshot.translate(Graphene.Point().init(round(x), round(y)))
+                snapshot.append_node(self._disc(spot.icon, palette))
+                snapshot.restore()
+
+    def _disc(self, name, palette):
+        """A category can have hundreds of places: each disc is drawn once."""
+        if name not in self._discs:
+            snapshot, fill = Gtk.Snapshot(), Gsk.FillRule.WINDING
+            snapshot.append_fill(circle(0, 0, RADIUS), fill, palette.on_accent)
+            snapshot.append_fill(circle(0, 0, RADIUS - BORDER), fill, palette.accent)
+            icon = self._icon(name)
             if icon is None:
-                snapshot.append_fill(circle(x, y, 4), fill, palette.on_accent)
-                continue
-            snapshot.save()
-            snapshot.translate(Graphene.Point().init(round(x - ICON / 2), round(y - ICON / 2)))
-            icon.snapshot_symbolic(snapshot, ICON, ICON, [palette.on_accent])
-            snapshot.restore()
+                snapshot.append_fill(circle(0, 0, 4), fill, palette.on_accent)
+            else:
+                snapshot.translate(Graphene.Point().init(-ICON / 2, -ICON / 2))
+                icon.snapshot_symbolic(snapshot, ICON, ICON, [palette.on_accent])
+            self._discs[name] = snapshot.to_node()
+        return self._discs[name]
 
     def _icon(self, name):
-        if name is None:
+        """The paintable, or None for a plain dot."""
+        theme = Gtk.IconTheme.get_for_display(Gdk.Display.get_default())
+        if name is None or not theme.has_icon(name):
             return None
-        if name not in self._icons:
-            theme = Gtk.IconTheme.get_for_display(Gdk.Display.get_default())
-            # Twice the size: sharp on a phone's screen as well.
-            self._icons[name] = (
-                theme.lookup_icon(name, None, ICON, 2, Gtk.TextDirection.NONE, 0)
-                if theme.has_icon(name)
-                else None
-            )
-        return self._icons[name]
+        # Twice the size: sharp on a phone's screen as well.
+        return theme.lookup_icon(name, None, ICON, 2, Gtk.TextDirection.NONE, 0)

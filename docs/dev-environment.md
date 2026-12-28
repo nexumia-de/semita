@@ -104,6 +104,10 @@ source tree, one of them (actions: [commands](commands.md)):
 | `tiles.40c3.c3nav.de` | map tiles | **blocked** (proxy `403`) |
 | `tiles.39c3.c3nav.de` | map tiles of last year | not tried |
 
+In cloud sessions the API hosts are allowed in the environment "nexumia
+Phosh apps" only; a session in the Default one gets a proxy `403` and has
+to be moved there.
+
 Plus the toolkit's needs (Ubuntu mirrors, PyPI, GitHub, Flathub for
 builds). Until the tile host is allowed, the map can only be developed
 with synthetic tiles and must be checked on a machine with access.

@@ -91,6 +91,10 @@ null), `add_search` (more search words).
 - `point` and `bounds` on spaces, areas and POIs (no `bounds` on POIs).
 - `locationgroup` has `locations`, a list of ids, and no point: as a
   destination the server picks the best one of them.
+  40C3 had 28 of them on 2026-12-28, all with members, from 1 to 548
+  ("Assembly"); 13 have no icon. The subtitle starts with the kind of
+  group ("WC Group", "Color group", "Franchise", "Tracker"). A member can
+  be a `dynamiclocation`, which has no point in the list.
 - `label_override` or `title` is the text on the map, with
   `effective_label_settings` (`min_zoom`, `max_zoom`, `font_size`); null
   means no label. The tiles contain no text.

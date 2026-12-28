@@ -81,7 +81,8 @@ The filter is not kept between two starts and ends with the server. A
 row of chips to scroll sideways, as phone map apps have it, was not
 built: at 360 px nothing scrolls horizontally
 ([adaptive UI](../../phosh-toolkit/docs/adaptive-libadwaita.md)), and a
-server can have dozens of groups.
+server can have dozens of groups (40C3: 28). Spots of a large
+category lie on top of each other until the map is zoomed in.
 
 # Routes
 
