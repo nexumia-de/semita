@@ -162,13 +162,24 @@ class PlaceLink:
 
 
 @dataclass(frozen=True, slots=True)
+class WebLink:
+    title: str
+    url: str
+
+    @classmethod
+    def parse(cls, data):
+        return cls(data["title"], data["url"])
+
+
+@dataclass(frozen=True, slots=True)
 class Details:
-    """`rows` are (label, value) with a text, or a tuple of PlaceLink."""
+    """`rows` are (label, value) with a text, a tuple of PlaceLink or a
+    WebLink."""
 
     id: int | str
     level: int | None
-    external_url: str | None
-    rows: tuple[tuple[str, str | tuple[PlaceLink, ...]], ...]
+    external_url: WebLink | None
+    rows: tuple[tuple[str, str | tuple[PlaceLink, ...] | WebLink], ...]
     geometry: Geometry | None
 
     @classmethod
@@ -176,7 +187,7 @@ class Details:
         return cls(
             data["id"],
             data.get("level"),
-            data.get("external_url"),
+            _maybe(WebLink.parse, data.get("external_url")),
             tuple((label, _row_value(value)) for label, value in data["display"]),
             Geometry.parse(data) if data.get("geometry") else None,
         )
@@ -223,6 +234,8 @@ def _maybe(parse, data):
 
 def _row_value(value):
     if isinstance(value, dict):
+        if "url" in value:
+            return WebLink.parse(value)
         value = [value]
     if not isinstance(value, list):
         return "" if value is None else str(value)

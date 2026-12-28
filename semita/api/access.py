@@ -13,7 +13,7 @@ log = logging.getLogger(__name__)
 TILE_COOKIE = "c3nav_tile_access"
 # Ask for a new cookie this many seconds before the old one ends.
 _MARGIN = 5
-# After a cookie could not be had: tiles load without it meanwhile.
+# After no cookie could be had: tiles load without it meanwhile.
 _RETRY = 30
 
 
@@ -91,5 +91,10 @@ class TileAccess:
         except ValueError:
             seconds = 60
         with self._lock:
+            if seconds <= 0 or not value.strip('"'):
+                # The server deletes the cookie of whoever has no access.
+                self._cookie = None
+                self._until = self._clock() + _RETRY
+                return
             self._cookie = (value, domain or self._host, bool(domain))
             self._until = self._clock() + max(seconds - _MARGIN, 1)

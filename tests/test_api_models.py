@@ -11,6 +11,7 @@ from semita.api.models import (
     PlaceLink,
     Point,
     Settings,
+    WebLink,
     custom_id,
     parse_levels,
     parse_locations,
@@ -68,6 +69,17 @@ def test_details_and_geometry(recorded):
     assert shape.level == 2
     ((outer,),) = shape.polygons()
     assert outer[0] == outer[-1] == [236.26, 340.9]
+
+
+def test_details_with_web_links(recorded):
+    data = recorded("location_display_274")
+    assert Details.parse(data).external_url is None
+    # No place of 40C3 has one; the shape is DisplayURL of the server source.
+    link = {"title": "Open external URL", "url": "https://hub.example/a"}
+    details = Details.parse({**data, "external_url": link, "display": [["Link", link]]})
+    expected = WebLink("Open external URL", "https://hub.example/a")
+    assert details.external_url == expected
+    assert details.rows == (("Link", expected),)
 
 
 def test_a_route_over_levels(recorded):

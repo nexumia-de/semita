@@ -89,10 +89,11 @@ All are `ApiError` with a `kind`: `Offline` (also TLS errors and the
 login page of a Wi-Fi), `ServerError` (5xx, 429, unreadable), `NotFound`,
 `Refused`, `Cancelled`. `Offline` and `ServerError` are raised by the
 stored calls only without a copy; `client.online` then tells the banner.
-No route is a result, an unknown start or destination is `NotFound`.
+No route is a result, an unknown start or destination is `NotFound`,
+refused options are `Refused` (a second request without them tells).
 
 From the second failure in a row on, reads and tiles leave the origin
-alone for 2 s, doubling up to 60 s. Routes, positions and single points
+alone for 2 s, doubling up to 60 s; after a `429` from the first on. Routes, positions and single points
 are asked for by the user and go out anyway.
 
 # Keys
@@ -100,6 +101,6 @@ are asked for by the user and go out anyway.
 `anonymous` for everything but `locate()`, which gets a session key on
 demand and a new one once after a `401`. The tile cookie is renewed
 before a tile request when it has run out, and sent only to its domain
-over https; if that fails tiles load without it and it is tried again
-after 30 s. The mechanism was tried with the live server; the tile host
+over https; if that fails or the server deletes it (no access rights)
+tiles load without it and it is tried again after 30 s. The mechanism was tried with the live server; the tile host
 itself was blocked ([tiles](tiles.md)).

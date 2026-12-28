@@ -48,7 +48,7 @@ class Client:
     def online(self):
         """False when the server could not be reached the last time, None
         before the first request."""
-        return self._data.online
+        return self._data.online(self.server)
 
     @property
     def tile_cache(self):
@@ -124,7 +124,8 @@ class Client:
 
     def route(self, origin, destination, options=None):
         """A Route or NoRoute. Both ends are a Location, its id or a
-        custom_id(). NotFound when the server no longer knows one."""
+        custom_id(). NotFound when the server no longer knows one,
+        Refused when it does not take the options."""
         body = {"origin": _route_end(origin), "destination": _route_end(destination)}
         if options is not None:
             body["options_override"] = options.to_json()
@@ -133,6 +134,10 @@ class Client:
         except errors.Refused as error:
             if error.status != 422:
                 raise
+            if options is not None:
+                # The status does not tell what is wrong: try without.
+                self.route(origin, destination)
+                raise errors.Refused("The server does not take the route options", 422) from None
             raise errors.NotFound("Start or destination is unknown", 422) from None
         return _parsed(route.parse_answer, answer)
 

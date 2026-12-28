@@ -22,7 +22,7 @@ def url(server):
 
 
 def test_unchanged_data_is_not_sent_again(fetcher, server, url):
-    assert fetcher.online is None
+    assert fetcher.online(url) is None
     assert fetcher.fetch(url) == b"one"
     assert fetcher.fetch(url) == b"one"
     first, second = (headers for _line, headers, _body in server.requests)
@@ -32,7 +32,7 @@ def test_unchanged_data_is_not_sent_again(fetcher, server, url):
     server.answers["GET /a"] = (200, b"two", {"ETag": '"2"'})
     assert fetcher.fetch(url) == b"two"
     assert fetcher.stored(url) == b"two"
-    assert fetcher.online
+    assert fetcher.online(url)
 
 
 def test_a_fresh_copy_is_used_without_asking(fetcher, server, url):
@@ -53,7 +53,7 @@ def test_offline_gives_the_copy(fetcher, server, url):
     server.stop()
     reply = fetcher.get(url)
     assert (reply.value, reply.live) == (b"one", False)
-    assert fetcher.online is False
+    assert fetcher.online(url) is False
     with pytest.raises(Offline):
         fetcher.fetch(f"{server.url}/b")
 
@@ -132,3 +132,18 @@ def test_pauses_double_up_to_a_minute():
     backoff.succeeded("a")
     backoff.failed("a", backoff.started(), error)
     assert backoff.error("a") is None
+
+
+def test_too_many_requests_pause_at_once():
+    backoff = Backoff(lambda: 0.0)
+    backoff.failed("a", 0.0, ServerError("slow down", 429))
+    assert backoff.error("a")
+
+
+def test_contact_is_shared_by_fetchers_of_a_server(fetcher, tmp_path, server, url):
+    other = Fetcher(http.Client(USER_AGENT), DiskCache(tmp_path / "tiles", 1000), fetcher.backoff)
+    other.fetch(url)
+    assert fetcher.online(url)
+    server.stop()
+    other.fetch(url)
+    assert fetcher.online(url) is False

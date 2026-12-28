@@ -99,6 +99,20 @@ def test_route(client, server, recorded):
         client.route("p:951", 2)
 
 
+def test_refused_route_options_are_no_unknown_place(client, server, recorded):
+    def answer(request):
+        if "options_override" in json.loads(request[2]):
+            return 422, {"detail": "unknown way type"}, {}
+        return 200, recorded("route_3_274"), {}
+
+    server.answers["POST /api/v2/routing/route/"] = answer
+    with pytest.raises(Refused):
+        client.route(3, 274, RouteOptions(way_types={"99": "avoid"}))
+    server.api("routing/route/", recorded("error_route_422"), 422, method="POST")
+    with pytest.raises(NotFound):
+        client.route(1, 274, RouteOptions())
+
+
 def test_an_unexpected_answer_is_a_server_error(client, server):
     server.api("routing/route/", {"nothing": "known"}, method="POST")
     with pytest.raises(ServerError):
@@ -208,6 +222,22 @@ def test_the_cookie_ends_and_stays_with_its_domain():
     access.store("c3nav_tile_access=evil; Domain=other.example")
     access.store("c3nav_session=other")
     assert access.headers(tiles) == {"Cookie": "c3nav_tile_access=1:abc=:x"}
+
+
+@pytest.mark.parametrize("deleted", ['""; Max-Age=0', "; Max-Age=60", "1:abc; Max-Age=0"])
+def test_a_deleted_cookie_is_none_and_not_asked_for_again_at_once(deleted):
+    now = [0.0]
+    renewed = []
+
+    def renew():
+        renewed.append(now[0])
+        access.store(f"c3nav_tile_access={deleted}; Path=/")
+
+    access = TileAccess("https://40c3.example", renew, lambda: now[0])
+    for second in range(60):
+        now[0] = second
+        assert access.headers("https://40c3.example/map/a.png") == {}
+    assert renewed == [0, 30]
 
 
 def test_tiles_load_without_a_cookie(client, server):

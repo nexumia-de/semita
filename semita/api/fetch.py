@@ -32,8 +32,11 @@ class Fetcher:
         self._client = client
         self.cache = cache
         self.backoff = backoff or Backoff()
-        # Did the server answer the last request? None before the first.
-        self.online = None
+
+    def online(self, url):
+        """Did the server of `url` answer the last request, whoever made
+        it? None before the first."""
+        return self.backoff.online.get(origin(url))
 
     def fetch(self, url, headers=None, *, max_age=0, cancellable=None):
         """The body of `url`, from the server or the last good copy."""
@@ -111,7 +114,7 @@ class Fetcher:
     def _note(self, server, started, failure):
         if isinstance(failure, errors.Cancelled):
             return
-        self.online = not isinstance(failure, errors.Offline)
+        self.backoff.online[server] = not isinstance(failure, errors.Offline)
         if isinstance(failure, errors.Offline | errors.ServerError):
             self.backoff.failed(server, started, failure)
         else:
