@@ -10,7 +10,7 @@ from semita.api import Client, NotFound, Refused, ServerError, follow
 from semita.api.access import TileAccess
 from semita.api.client import system_language
 from semita.api.fetch import Reply
-from semita.api.models import Bounds
+from semita.api.models import Bounds, Point
 from semita.api.position import WifiPeer
 from semita.api.route import NoRoute, RouteOptions
 
@@ -123,7 +123,7 @@ def test_an_unexpected_answer_is_a_server_error(client, server):
 def test_position_with_a_session_key(client, server, recorded):
     keys = iter(("session:one", "session:two"))
     server.answers["GET /api/v2/auth/session/"] = lambda _request: (200, {"key": next(keys)}, {})
-    found = {**recorded("locate_no_position"), "location": recorded("location_custom")}
+    found = recorded("locate_position")
     accepted = ["session:one"]
 
     def locate(request):
@@ -134,6 +134,9 @@ def test_position_with_a_session_key(client, server, recorded):
     server.answers["POST /api/v2/positioning/locate/"] = locate
     position = client.locate([PEER])
     assert (position.location.level, position.precision) == (2, 4.5)
+    # The answer has no "point" and no type: both are worked out.
+    assert position.location.point == Point(2, 262.84, 230.82)
+    assert position.location.type == "customlocation"
     assert "x-api-key" not in server.requests[0][1]
     assert json.loads(server.requests[-1][2]) == {
         "wifi_peers": [
@@ -161,8 +164,7 @@ def test_position_with_a_session_key(client, server, recorded):
 def test_nothing_personal_is_shown_or_stored(client, server, recorded, tmp_path, caplog):
     caplog.set_level("DEBUG")
     server.api("auth/session/", {"key": "session:secret"})
-    answer = {**recorded("locate_no_position"), "location": recorded("location_custom")}
-    server.api("positioning/locate/", answer, method="POST")
+    server.api("positioning/locate/", recorded("locate_position"), method="POST")
     position = client.locate([PEER])
     assert repr(PEER) == "WifiPeer()"
     assert repr(position) == "Position()"

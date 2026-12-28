@@ -25,9 +25,8 @@ sources:
     title: NetworkManager, nl80211_xbm_to_percent() and periodic_update() in nm-device-wifi.c, read on 2026-12-28
 ---
 
-Not verified: a real position. That needs the event's access points; the
-answer's `location` below is from the schema, everything else was tried
-on 2026-12-28.
+Everything was tried on 2026-12-28, a real position at 40C3 on a
+Fairphone 6.
 
 # Request
 
@@ -56,11 +55,17 @@ non-readonly API access key for this endpoint.`
 
 # Answer
 
-`location` (null or like a [custom location](c3nav-api.md#locations) with
-`level`, `space`, `point`, `title`), `precision` in metres (radius, null
+`location` (null or a place, fixture `locate_position`), `precision` in metres (radius, null
 if unknown), `precision_y`, `precision_rot`, `precision_z`,
 `suggested_peers` (for ranging only). No position is a normal `200` with
 `location: null` (fixture `locate_no_position`).
+
+The `location` is like a [custom location](c3nav-api.md#locations) with
+`id` (`c:…`), `level`, `space`, `title` and `geometry` (a GeoJSON point),
+but **without `locationtype`, `point` and `bounds`**, other than the
+schema says; `precision` was null. `semita/api/position.py` takes the
+point from `level` and `geometry`. The fixture has the keys of the real
+answer and the invented values of `location_custom`.
 
 The web client sends a scan about every 30 seconds, or as often as the
 phone's app wants, never faster than every 4, waits 20 seconds after an error and keeps the last position for
