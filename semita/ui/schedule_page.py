@@ -8,7 +8,9 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk  # noqa: E402
 from phosh_toolkit import widgets as toolkit  # noqa: E402
 
+from semita.schedule import current_day, current_event  # noqa: E402
 from semita.ui import texts, times  # noqa: E402
+from semita.ui.event_list import EventList  # noqa: E402
 from semita.ui.event_row import EventRow  # noqa: E402
 from semita.ui.widgets import CONTENT_WIDTH, bar  # noqa: E402
 
@@ -27,11 +29,7 @@ class SchedulePage(Adw.NavigationPage):
         self._day = None  # the chosen Day
         self._shown = None  # what the list was filled from
         self._buttons = self._drop = None
-        self._list = Gtk.ListBox(
-            selection_mode=Gtk.SelectionMode.NONE,
-            valign=Gtk.Align.START,
-            css_classes=["boxed-list"],
-        )
+        self._list = EventList()
         self._list.connect("row-activated", lambda _list, row: agenda.show_event(row.event))
         self._problem = Adw.StatusPage(icon_name="network-error-symbolic", title="No Schedule")
         again = Gtk.Button(label="Try Again", halign=Gtk.Align.CENTER)
@@ -51,16 +49,17 @@ class SchedulePage(Adw.NavigationPage):
             ),
             "nothing",
         )
-        self._content = Adw.Clamp(
-            child=self._states,
-            maximum_size=CONTENT_WIDTH,
-            margin_top=12,
-            margin_bottom=12,
-            margin_start=12,
-            margin_end=12,
-        )
         self._scrolled = Gtk.ScrolledWindow(
-            hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True, child=self._content
+            hscrollbar_policy=Gtk.PolicyType.NEVER,
+            vexpand=True,
+            child=Adw.Clamp(
+                child=self._states,
+                maximum_size=CONTENT_WIDTH,
+                margin_top=12,
+                margin_bottom=12,
+                margin_start=12,
+                margin_end=12,
+            ),
         )
         self._chooser = Adw.Bin()
         self._bottom = bar(self._chooser)
@@ -90,11 +89,7 @@ class SchedulePage(Adw.NavigationPage):
     @property
     def rows(self):
         """The EventRows shown."""
-        rows, row = [], self._list.get_first_child()
-        while row is not None:
-            rows.append(row)
-            row = row.get_next_sibling()
-        return rows
+        return self._list.rows
 
     # Days
 
@@ -106,13 +101,8 @@ class SchedulePage(Adw.NavigationPage):
         return [event for event in events if event.room in here]
 
     def _first_day(self, now):
-        """Today if something is still to come, else the next day with
-        events, else the last one with some."""
-        with_events = [day for day in self._days if self._events(day)]
-        for day in with_events:
-            if any(event.end > now for event in self._events(day)):
-                return day
-        return with_events[-1] if with_events else self._agenda.schedule.day_at(now)
+        listed = [(day, self._events(day)) for day in self._days]
+        return current_day(listed, now) or self._agenda.schedule.day_at(now)
 
     def _make_chooser(self):
         names = [times.day_name(day.start) for day in self._days]
@@ -141,7 +131,7 @@ class SchedulePage(Adw.NavigationPage):
             self._show(day, self._agenda.now())
 
     def _show(self, day, now):
-        """Fill the list for `day`; a day that is on starts at what runs."""
+        """Fill the list for `day`; one that is on starts at the current time."""
         self._day = day
         if day is None:
             self._states.set_visible_child_name("nothing")
@@ -156,36 +146,14 @@ class SchedulePage(Adw.NavigationPage):
         shown = (self._agenda.schedule, day, running, self._agenda.places_version)
         if shown == self._shown:
             return
-        moved = self._shown is None or self._shown[1] != day
+        again = self._shown is not None and self._shown[1] == day
         self._shown = shown
-        self._list.remove_all()
-        first = None
-        for event in events:
-            place = self._agenda.place_of(event)
-            if place is not None and self.place is not None and place.id == self.place.id:
-                place = None  # the user comes from there
-            row = EventRow(event, now, place, self._agenda.show_place)
-            if first is None and event.end > now:
-                first = row
-            self._list.append(row)
+        current = current_event(events, now) if events and day.holds(now) else None
+        self._list.fill([self._row(event, now) for event in events], current, again)
         self._states.set_visible_child_name("events" if events else "nothing")
-        if moved:
-            self._scroll_to(first if events and day.holds(now) else None)
 
-    def _scroll_to(self, row):
-        """`row` at the upper edge, the top for None. Once the list has
-        its size."""
-        frames = [0]
-
-        def tick(*_):
-            frames[0] += 1
-            if frames[0] < 2:
-                return True
-            top = 0
-            if row is not None and row.get_parent() is not None:
-                found, bounds = row.compute_bounds(self._content)
-                top = bounds.get_y() if found else 0
-            self._scrolled.get_vadjustment().set_value(top)
-            return False
-
-        self.add_tick_callback(tick)
+    def _row(self, event, now):
+        place = self._agenda.place_of(event)
+        if place is not None and self.place is not None and place.id == self.place.id:
+            place = None  # the user comes from there
+        return EventRow(event, now, place, self._agenda.show_place)

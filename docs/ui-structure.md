@@ -28,7 +28,7 @@ sources:
 | `ui/routes.py` | `Routes`: the ends, the request, the current step |
 | `ui/filters.py`, `ui/categories_page.py`, `ui/filter_chip.py` | `Filters`: the chosen categories and their spots; the page to choose them; what the map says about it |
 | `ui/search_page.py`, `details_page.py`, `plan_page.py`, `options_page.py`, `steps_page.py` | pushed pages |
-| `ui/agenda.py`, `schedule_page.py`, `event_row.py`, `event_page.py`, `times.py` | `Agenda`: the event's [schedule](schedule.md), its timeline and what the place card says of it |
+| `ui/agenda.py`, `schedule_page.py`, `event_list.py`, `event_row.py`, `event_page.py`, `times.py` | `Agenda`: the event's [schedule](schedule.md), its timeline and what the place card says of it |
 | `ui/positioning.py`, `ui/locate_button.py` | `Positioning`: consent, dot, following; the button |
 | `ui/route_choices.py` | the route options, for the route page and the preferences |
 | `ui/preferences.py`, `ui/server_page.py`, `ui/offline_group.py` | the preferences |
