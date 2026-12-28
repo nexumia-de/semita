@@ -167,12 +167,19 @@ class Client:
             answer = ask(key=self._session.get(refused=key))
         return _parsed(position.Position.parse, answer)
 
-    def wifi_names(self):
+    def wifi_names(self, stored=False):
         """The names of the networks the server finds positions with,
         empty if it does not say. From the web page: ask once.
         ServerError if that is not the map's page."""
-        answer = self._data.request("GET", f"{self.server}/", page=True)
-        return parsed(page.wifi_names, answer.body)
+        url = f"{self.server}/"
+        key = f"wifi-names {url}"
+        if stored:
+            entry = self._data.cache.get(key)
+            return None if entry is None else tuple(json.loads(entry.body))
+        answer = self._data.request("GET", url, page=True)
+        names = parsed(page.wifi_names, answer.body)
+        self._data.cache.put(key, json.dumps(names).encode(), "")
+        return names
 
     # Requests
 

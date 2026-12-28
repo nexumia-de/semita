@@ -181,6 +181,7 @@ def test_network_names_from_the_web_page(client, server):
         body = f"<!doctype html><html><body>{main}</body></html>".encode()
         server.answers["GET /"] = (200, body, {"Content-Type": "text/html; charset=utf-8"})
 
+    assert client.wifi_names(stored=True) is None
     page('<main class="map" data-ssids="[&quot;40C3&quot;,&quot;40C3-open&quot;]" data-state="{}">')
     assert client.wifi_names() == ("40C3", "40C3-open")
     page('<main class="map" data-state="{}">')
@@ -189,6 +190,8 @@ def test_network_names_from_the_web_page(client, server):
         page(main)
         with pytest.raises(ServerError):
             client.wifi_names()
+    # Another page does not replace the last answer.
+    assert client.wifi_names(stored=True) == ()
 
 
 def test_tiles_come_with_the_cookie(client, server, recorded):

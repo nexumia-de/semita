@@ -7,12 +7,17 @@ from types import SimpleNamespace
 import pytest
 from phosh_toolkit.testing import run_until
 
-from semita.api import Offline, Refused, ServerError
+from semita.api import NotFound, Offline, Refused, ServerError
 from semita.api.models import Location
 from semita.api.position import Position, WifiPeer
 from semita.position import Locator, Pace, Reason, State
 from semita.position.access_points import Scan
-from semita.position.networks import RETRY, EventNetworks
+from semita.position.networks import (
+    MAX_RETRY,
+    NONE_NAMED_RETRY,
+    RETRY,
+    EventNetworks,
+)
 from semita.position.scanner import ScanError
 
 EVENT = WifiPeer("02:00:00:00:00:01", "40C3", -60)
@@ -21,7 +26,7 @@ HOME = WifiPeer("02:00:00:00:00:02", "Home", -50)
 
 class Scanner:
     def __init__(self):
-        self.result = (Scan((EVENT, HOME), "Home"), None)
+        self.result = (Scan((EVENT, HOME)), None)
         self.count = self.cancelled = 0
         self.held = None  # a list keeps the callbacks
 
@@ -41,11 +46,16 @@ class Client:
     def __init__(self, answer):
         self.answer = answer
         self.names = ("40C3",)
+        self.disk = None
+        self.asked = 0
         self.sent = []
         self.gate = threading.Event()
         self.gate.set()
 
-    def wifi_names(self):
+    def wifi_names(self, stored=False):
+        if stored:
+            return self.disk
+        self.asked += 1
         return _give(self.names)
 
     def locate(self, peers):
@@ -109,7 +119,7 @@ def test_located(world):
 
 
 def test_nothing_is_sent_away_from_the_event(world):
-    world.scanner.result = (Scan((HOME,), "Home"), None)
+    world.scanner.result = (Scan((HOME,)), None)
     world.locator.start()
     run_until(lambda: world.locator.state is State.NOT_AT_VENUE)
     assert world.client.sent == []
@@ -228,22 +238,69 @@ def test_pace():
     assert pace.interval == 20
 
 
-def test_event_networks():
-    now = SimpleNamespace(time=0)
+@pytest.fixture
+def names():
+    now = SimpleNamespace(time=1000)
     client = Client(None)
     networks = EventNetworks(client, lambda: now.time)
-    scan = Scan((EVENT, HOME), "Home")
-    client.names = Offline("x")
-    with pytest.raises(Offline):
-        networks.peers(scan)
-    # The server does not say: only the network the phone is connected to.
-    client.names = ServerError("x")
-    assert networks.peers(scan) == [HOME]
-    assert networks.peers(Scan((EVENT, HOME))) == []
-    client.names = ("40C3",)
-    assert networks.peers(scan) == [HOME]
-    now.time += RETRY
-    assert networks.peers(scan) == [EVENT]
-    client.names = ()
-    now.time += 10 * RETRY
-    assert networks.peers(scan) == [EVENT]
+    scan = Scan((EVENT, HOME))
+    return SimpleNamespace(now=now, client=client, peers=lambda: networks.peers(scan))
+
+
+def test_only_named_networks_and_asked_once(names):
+    assert names.peers() == [EVENT]
+    names.now.time += 10**6
+    assert names.peers() == [EVENT]
+    assert names.client.asked == 1
+
+
+@pytest.mark.parametrize("error", [ServerError("x", 502), Refused("x", 403), NotFound("x", 404)])
+def test_failed_page_is_retried_with_backoff(names, error):
+    names.client.names = error
+    delays = [RETRY, 2 * RETRY, 4 * RETRY, 8 * RETRY, MAX_RETRY, MAX_RETRY]
+    for count, delay in enumerate(delays, 1):
+        with pytest.raises(type(error)):
+            names.peers()
+        names.now.time += delay - 1
+        with pytest.raises(type(error)):
+            names.peers()
+        assert names.client.asked == count
+        names.now.time += 1
+    names.client.names = ("40C3",)
+    assert names.peers() == [EVENT]
+
+
+def test_offline_is_asked_again_at_once(names):
+    names.client.names = Offline("x")
+    for _ in range(2):
+        with pytest.raises(Offline):
+            names.peers()
+    assert names.client.asked == 2
+
+
+@pytest.mark.parametrize("error", [Offline("x"), ServerError("x", 502)])
+def test_failed_page_uses_the_names_from_disk(names, error):
+    names.client.names = error
+    names.client.disk = ("40C3",)
+    assert names.peers() == [EVENT]
+
+
+def test_no_network_named(names):
+    names.client.names = ()
+    names.client.disk = ("40C3",)
+    with pytest.raises(ServerError):
+        names.peers()
+    names.client.names = ("40C3",)
+    with pytest.raises(ServerError):
+        names.peers()
+    names.now.time += NONE_NAMED_RETRY
+    assert names.peers() == [EVENT]
+
+
+@pytest.mark.parametrize("answer", [ServerError("x", 502), ()])
+def test_unknown_names_send_nothing(world, answer):
+    world.client.names = answer
+    world.locator.start()
+    run_until(lambda: world.locator.state is State.UNAVAILABLE)
+    assert world.locator.reason is Reason.SERVER
+    assert world.client.sent == []

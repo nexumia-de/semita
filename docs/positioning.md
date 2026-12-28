@@ -20,6 +20,9 @@ sources:
   - id: nm-wifi
     resource: https://github.com/NetworkManager/NetworkManager/blob/main/src/core/devices/wifi/nm-device-wifi.c
     title: NetworkManager, _scan_kickoff(), read on 2026-12-28
+  - id: nm-station
+    resource: https://github.com/NetworkManager/NetworkManager/blob/main/src/libnm-platform/wifi/nm-wifi-utils-nl80211.c
+    title: NetworkManager, nl80211_xbm_to_percent() and periodic_update() in nm-device-wifi.c, read on 2026-12-28
 ---
 
 Not verified: a real position. That needs the event's access points; the
@@ -68,7 +71,7 @@ phone's app wants, never faster than every 4, waits 20 seconds after an error an
 System bus, `org.freedesktop.NetworkManager`; read by
 `semita/position/scanner.py` ([locator](locator.md)).
 
-1. `GetDevices`, keep those with `DeviceType` 2 (Wi-Fi).
+1. Property `Devices`, keep those with `DeviceType` 2 (Wi-Fi).
    `State` below 30 or `WirelessEnabled` false: Wi-Fi is off.
 2. `Device.Wireless.RequestScan({})`. Polkit may refuse it, older
    versions refuse it when a scan just ran: then use the list as it is.
@@ -96,6 +99,27 @@ rssi = round(0.6 * strength - 100)
 
 Everything stronger than -40 dBm becomes -40.
 
+## The connected access point
+
+While connected (device state 100), NetworkManager overwrites the
+`Strength` of the active access point every 6 seconds, except during a
+scan, with the station's signal on another scale:[^nm-station] `100 -
+70 * (-20 - dBm) / 70` with dBm limited to -90…-20, so
+
+```
+rssi = strength - 120
+```
+
+A scan writes its own scale over it, and nothing says which of the two a
+value is on. So the scanner reads it **before** it asks for a scan, when
+the periodic update has normally run since the last one, and converts it
+as the station's; below 30, which only a scan gives, as a scan's.
+
+Assumption, to confirm on a real phone (only read in the source): the
+value before the scan is the station's. If a scan ended less than 6
+seconds before, it can still be the scan's and is then up to 20 dB too
+strong.
+
 # Permission
 
 `--system-talk-name=org.freedesktop.NetworkManager` in the manifest is
@@ -112,9 +136,17 @@ locating is on and the map is visible:
 - to the chosen server: BSSID, name, signal strength, frequency and
   `moved_since` of the access points of the **event's networks**, with a
   session key that belongs to no account;
-- if the server does not name its networks, those of the network the
-  phone is connected to instead;
-- if none of them is heard, nothing.
+- if none of them is heard, nothing;
+- if the names are not known, nothing. There is no substitute, also not
+  the network the phone is connected to (it may be the one at home).
+
+The names come from the web page once per run and are kept on disk. If
+reading it fails, the last ones are used. Without any, the
+[locator](locator.md) is `UNAVAILABLE` (`OFFLINE`, `REFUSED` or
+`SERVER`) and reads again: offline with the next round, otherwise after
+10 seconds, doubling to 120. A page that names no network is also
+`UNAVAILABLE` (`SERVER`): the app cannot find positions on such a
+server; it reads again after 10 minutes.
 
 Other networks stay in memory until the scan is sorted out. Scans,
 positions and the session key are never logged or stored; the classes
@@ -125,3 +157,4 @@ holding them show no values in their `repr`
 [^nm]: NetworkManager D-Bus interface AccessPoint
 [^nm-quality]: NetworkManager, nm_wifi_utils_level_to_quality()
 [^nm-wifi]: NetworkManager, _scan_kickoff()
+[^nm-station]: NetworkManager, nl80211_xbm_to_percent() and periodic_update()

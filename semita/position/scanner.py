@@ -5,7 +5,7 @@ from enum import StrEnum
 
 from gi.repository import Gio, GLib
 
-from semita.position.access_points import Scan, boottime, network_name, peer
+from semita.position.access_points import Scan, boottime, peer
 from semita.position.steps import PROPERTIES, PropertyChange, Run, call, system_bus, together
 
 log = logging.getLogger(__name__)
@@ -18,6 +18,7 @@ ACCESS_POINT = f"{NM}.AccessPoint"
 
 _WIFI = 2  # NMDeviceType
 _DISCONNECTED = 30  # NMDeviceState; below it the device cannot scan
+_ACTIVATED = 100  # connected
 # Seconds a finished scan, whoever wanted it, is used without a new one.
 FRESH = 4
 # NetworkManager takes a request while connected at most every 8 seconds
@@ -65,8 +66,16 @@ class WifiScanner:
             if isinstance(bus, GLib.Error):
                 raise ScanError(Reason.NO_NETWORK_MANAGER)
             self._bus = bus
-        path = yield from self._device()
+        path, state = yield from self._device()
         wireless = _checked((yield self._all(path, WIRELESS)))
+        # Before the scan overwrites it, the strength of the connected
+        # access point is the station's (docs/positioning.md).
+        before = wireless.get("ActiveAccessPoint", "/")
+        station = None
+        if state == _ACTIVATED and before != "/":
+            answer = yield self._all(before, ACCESS_POINT)
+            if not isinstance(answer, GLib.Error):
+                station = answer[0].get("Strength")
         refused = yield from self._request(path, wireless.get("LastScan", -1))
         # Read again: the phone may have changed the access point.
         wireless = _checked((yield self._all(path, WIRELESS)))
@@ -78,16 +87,19 @@ class WifiScanner:
             for each, answer in zip(paths, answers, strict=True)
             if not isinstance(answer, GLib.Error)
         }
+        active = wireless.get("ActiveAccessPoint") if state == _ACTIVATED else None
+        if active == before and active in found and station is not None:
+            found[active] = {**found[active], "Strength": station}
         now = boottime()
-        peers = tuple(p for p in (peer(each, now) for each in found.values()) if p)
+        heard = (peer(each, now, key == active) for key, each in found.items())
+        peers = tuple(filter(None, heard))
         if refused is Reason.DENIED and not peers:
             raise ScanError(refused)
-        active = found.get(wireless.get("ActiveAccessPoint"))
-        return Scan(peers, network_name(active) if active else None)
+        return Scan(peers)
 
     def _device(self):
-        """The path of the Wi-Fi device to use: the connected one if
-        there are several."""
+        """The path and state of the Wi-Fi device to use: the connected
+        one if there are several."""
         manager = _checked((yield self._all(NM_PATH, NM)))
         paths = manager.get("Devices", ())
         answers = yield together(self._all(each, DEVICE) for each in paths)
@@ -99,10 +111,10 @@ class WifiScanner:
         if not states:
             raise ScanError(Reason.NO_WIFI)
         # Failed (120) and disconnecting (110) are the highest states.
-        state, path = max(states, key=lambda each: (each[0] == 100, each[0]))
+        state, path = max(states, key=lambda each: (each[0] == _ACTIVATED, each[0]))
         if not manager.get("WirelessEnabled", True) or state < _DISCONNECTED:
             raise ScanError(Reason.WIFI_OFF)
-        return path
+        return path, state
 
     def _request(self, path, last_scan):
         """Ask for a scan and wait for its end. The Reason if it was

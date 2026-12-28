@@ -35,7 +35,7 @@ locator.stop()  # turned off, or the window closes
 | `OFF` | before `start()`, after `stop()` |
 | `SEARCHING` | no answer yet, or the server does not know the access points |
 | `LOCATED` | `fix` is set |
-| `NOT_AT_VENUE` | no network of the event is heard; nothing was sent |
+| `NOT_AT_VENUE` | none of the event's networks, as the server names them, is heard; nothing was sent |
 | `UNAVAILABLE` | `reason`: `NO_NETWORK_MANAGER`, `NO_WIFI`, `WIFI_OFF`, `DENIED`, `OFFLINE`, `SERVER`, `REFUSED` |
 
 A fix stays for 75 seconds without a newer one, as in the web client;
@@ -61,4 +61,4 @@ seconds ago.
 | `networks` | which access points may be sent |
 | `scanner` | one scan over NetworkManager |
 | `steps` | asynchronous D-Bus calls as one sequence |
-| `access_points` | percent to dBm, age to metres |
+| `access_points` | both percent scales to dBm, age to metres |
