@@ -12,10 +12,11 @@ log = logging.getLogger(__name__)
 WORKERS = 4
 # Textures kept; one is 257 x 257 x 4 bytes, together about 65 MB.
 MEMORY = 250
-# Seconds before a failed tile is asked for again, doubled each time.
-FIRST_RETRY, LAST_RETRY = 2, 300
-# So many failures in a row mean the server is away: all tiles wait.
-AWAY = 4
+# Seconds before a tile without a good answer is asked for again, doubled
+# each time. Whether the server is left alone meanwhile is up to `fetch`,
+# which knows about all requests: the last pause is short, so that tiles
+# come back soon after the network.
+FIRST_RETRY, LAST_RETRY = 2, 30
 # The server will not have such a tile later either.
 NEVER = (400, 404, 410)
 # Seconds after which a thread without work ends.
@@ -29,32 +30,28 @@ class _Entry:
 
 
 class TileLoader:
-    """`fetch(url)` returns the picture's bytes or raises; an exception
-    with `status` 404 means there is no such tile. `decode(bytes)` makes
-    the texture. Both, and `on_ready()` after each new texture, are called
-    in a worker thread."""
+    """`fetch(url, renew)` returns a reply with the picture as `value`; with
+    `live` False it is an old copy, shown and asked for again later. With
+    `renew` a copy must not be used without asking the server. It may raise;
+    an exception with `status` 404 means there is no such tile.
+    `decode(bytes)` makes the texture. Both, and `on_ready()` after each new
+    texture, are called in a worker thread."""
 
-    def __init__(
-        self, fetch, url_for, decode, on_ready, *, theme=0, disk=None, clock=time.monotonic
-    ):
+    def __init__(self, fetch, url_for, decode, on_ready, *, clock=time.monotonic):
         self._fetch = fetch
         self._url_for = url_for
         self._decode = decode
         self._on_ready = on_ready
-        self._theme = theme
-        self._disk = disk
         self._clock = clock
         self._work = threading.Condition()
         self._wanted = ()
         self._entries = OrderedDict()
         self._active = set()
-        self._looked_on_disk = set()
         self._missing = set()
         self._retries = {}  # tile → (failures, not before)
-        self._failures = 0  # in a row, of any tile
-        self._paused_until = 0
         self._threads = 0
         self._generation = 0  # the map's, raised by reload()
+        self._renewed = set()  # tiles asked for since the last reload()
 
     def get(self, tile):
         """The texture, or None while it is not there."""
@@ -73,28 +70,34 @@ class TileLoader:
             if tiles == self._wanted:
                 return
             self._wanted = tiles
-            tile, delay = self._next()
-            if tile is None and delay is None:
-                return
-            while self._threads < WORKERS:
-                self._threads += 1
-                threading.Thread(target=self._run, name="tiles", daemon=True).start()
-            self._work.notify_all()
+            self._start()
 
     def reload(self):
         """The map changed: ask for every tile again, showing the old ones
         until the new ones are there."""
-        if self._disk:
-            self._disk.expire()
         with self._work:
             self._generation += 1
+            self._renewed.clear()
             for entry in self._entries.values():
                 entry.fresh = False
             self._missing.clear()
             self._retries.clear()
-            self._failures = self._paused_until = 0
-            wanted, self._wanted = self._wanted, ()
-        self.request(wanted)
+            self._start()
+
+    def retry_now(self):
+        """The network is back: do not wait with the tiles that failed."""
+        with self._work:
+            self._retries.clear()
+            self._start()
+
+    def _start(self):
+        """Threads for what is wanted, if anything. With the lock held."""
+        if self._next() == (None, None):
+            return
+        while self._threads < WORKERS:
+            self._threads += 1
+            threading.Thread(target=self._run, name="tiles", daemon=True).start()
+        self._work.notify_all()
 
     def _next(self):
         """(tile to work on, None), or (None, seconds until there is one);
@@ -107,9 +110,7 @@ class TileLoader:
             entry = self._entries.get(tile)
             if entry and entry.fresh:
                 continue
-            if self._disk and not entry and tile not in self._looked_on_disk:
-                return tile, None
-            start = max(self._paused_until, self._retries.get(tile, (0, 0))[1])
+            start = self._retries.get(tile, (0, 0))[1]
             if start <= now:
                 return tile, None
             delays.append(start - now)
@@ -125,61 +126,42 @@ class TileLoader:
                         return
                     continue
                 self._active.add(tile)
-                look_on_disk = self._disk and tile not in self._entries
-                look_on_disk = look_on_disk and tile not in self._looked_on_disk
                 generation = self._generation
+                renew = generation > 0 and tile not in self._renewed
             try:
-                if look_on_disk:
-                    self._from_disk(tile)
-                else:
-                    self._from_server(tile, generation)
+                self._load(tile, generation, renew)
             finally:
                 with self._work:
                     self._active.discard(tile)
 
-    def _from_disk(self, tile):
-        found = self._disk.get(tile, self._theme)
-        with self._work:
-            self._looked_on_disk.add(tile)
-        if not found:
-            return
-        data, fresh = found
+    def _load(self, tile, generation, renew):
         try:
-            texture = self._decode(data)
-        except Exception as error:  # GLib.Error, or whatever the decoder raises
-            log.debug("damaged tile on disk %s: %s", tile, error)
-            self._disk.remove(tile, self._theme)
-            return
-        self._keep(tile, texture, fresh)
-
-    def _from_server(self, tile, generation):
-        try:
-            data = self._fetch(self._url_for(tile))
-            texture = self._decode(data)
+            reply = self._fetch(self._url_for(tile), renew)
+            texture = self._decode(reply.value)
         except Exception as error:  # of the caller's client: any kind
-            self._failed(tile, error)
+            log.debug("no tile %s: %s", tile, error)
+            with self._work:
+                if generation != self._generation:
+                    return  # about the map before reload(): ask again
+                if getattr(error, "status", None) in NEVER:
+                    self._missing.add(tile)
+                else:
+                    self._wait(tile)
             return
         with self._work:
-            self._failures = 0
-            self._retries.pop(tile, None)
-            fresh = generation == self._generation
-        self._keep(tile, texture, fresh)
-        if self._disk and fresh:
-            self._disk.put(tile, self._theme, data)
+            current = generation == self._generation
+            if reply.live:
+                self._retries.pop(tile, None)
+                if current:
+                    self._renewed.add(tile)
+            elif current:
+                self._wait(tile)
+        self._keep(tile, texture, reply.live and current)
 
-    def _failed(self, tile, error):
-        log.debug("no tile %s: %s", tile, error)
-        with self._work:
-            if getattr(error, "status", None) in NEVER:
-                self._missing.add(tile)
-                return
-            now = self._clock()
-            count = self._retries.get(tile, (0, 0))[0] + 1
-            self._retries[tile] = (count, now + min(LAST_RETRY, FIRST_RETRY * 2 ** (count - 1)))
-            self._failures += 1
-            if self._failures >= AWAY:
-                pause = min(LAST_RETRY, FIRST_RETRY * 2 ** (self._failures // AWAY))
-                self._paused_until = now + pause
+    def _wait(self, tile):
+        count = self._retries.get(tile, (0, 0))[0] + 1
+        pause = min(LAST_RETRY, FIRST_RETRY * 2 ** (count - 1))
+        self._retries[tile] = (count, self._clock() + pause)
 
     def _keep(self, tile, texture, fresh):
         with self._work:
@@ -187,6 +169,5 @@ class TileLoader:
             self._entries.move_to_end(tile)
             # Never throw away what one large window shows at once.
             while len(self._entries) > max(MEMORY, 2 * len(self._wanted)):
-                old, _ = self._entries.popitem(last=False)
-                self._looked_on_disk.discard(old)
+                self._entries.popitem(last=False)
         self._on_ready()

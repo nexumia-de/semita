@@ -37,10 +37,11 @@ ZOOM_KEYS = {
 
 class Gestures:
     """Turns input into calls of the map view: `view`, `set_view(view)`,
-    `limited(zoom)`, `motion`, `tapped_at(px, py)` and `pressed_long_at(px, py)`."""
+    `limited(zoom)`, `motion`, `tapped_at(px, py)` and `pressed_long_at(px, py)`.
+    Holds the map weakly: the map's controllers hold this object."""
 
     def __init__(self, map_view):
-        self._map = map_view
+        self._map_ref = map_view.weak_ref()
         self._moved = None  # offset of the drag already applied
         self._is_tap = False  # until the finger moves or a second one comes
         self._track = deque()  # (ms, x, y) of the running drag
@@ -64,7 +65,7 @@ class Gestures:
         press.connect("pressed", self._pressed_long)
         # The same for a mouse, which nobody holds down for long.
         secondary = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
-        secondary.connect("pressed", lambda _g, _n, x, y: map_view.pressed_long_at(x, y))
+        secondary.connect("pressed", lambda _g, _n, x, y: self._map.pressed_long_at(x, y))
         scroll = Gtk.EventControllerScroll(
             flags=Gtk.EventControllerScrollFlags.BOTH_AXES | Gtk.EventControllerScrollFlags.KINETIC
         )
@@ -78,6 +79,10 @@ class Gestures:
         keys.connect("key-pressed", self._key)
         for controller in (self._drag, self._pinch, click, press, secondary, scroll, pointer, keys):
             map_view.add_controller(controller)
+
+    @property
+    def _map(self):
+        return self._map_ref()
 
     # Drag. It never claims the finger: GTK would then keep it from the
     # pinch when the second finger comes a moment later (docs/map-widget.md).
@@ -149,7 +154,8 @@ class Gestures:
 
     def _single_tap(self, x, y):
         self._tap = 0
-        self._map.tapped_at(x, y)
+        if self._map is not None:  # freed since
+            self._map.tapped_at(x, y)
         return GLib.SOURCE_REMOVE
 
     def _forget_tap(self):

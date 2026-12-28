@@ -58,8 +58,19 @@ PYTHONPATH=.phosh-toolkit/lib /usr/bin/python3.12 -m semita
 ../phosh-toolkit/scripts/screenshot.sh -W 1000 -H 700 -o wide.png -e PYTHONPATH=$PWD:$PWD/.phosh-toolkit/lib -- /usr/bin/python3.12 -m semita
 ```
 
-The map with synthetic tiles and the recorded places and route (level id
-as an optional argument); the app itself shows its placeholder:
+This asks the live server. Switches (`semita/development.py`):
+
+| Variable | Effect |
+|---|---|
+| `SEMITA_SYNTHETIC_TILES=1` | draws synthetic tiles instead of loading real ones; everything else is live. For hosts without access to the tile server |
+| `SEMITA_DEMO=$PWD/tests` | plays the recorded answers with synthetic tiles on localhost, no network. Used for the release screenshots; two routes are known: Hall A1 to "Marseille WC left" and to "Welcome Center Central Downstairs" |
+| `SEMITA_SERVER=https://39c3.c3nav.de` | another server |
+
+Clicks and keys: `xvfb-run` with `mutter --x11`, `GDK_BACKEND=x11`,
+`GSK_RENDERER=cairo`, then `xdotool` and `import -window root shot.png`.
+
+Everything the map widget can draw at once, with synthetic tiles (level id
+as an optional argument):
 
 ```sh
 ../phosh-toolkit/scripts/screenshot.sh -o shot.png -d 6 -e PYTHONPATH=$PWD:$PWD/.phosh-toolkit/lib -- /usr/bin/python3.12 -m tests.demo_map 215

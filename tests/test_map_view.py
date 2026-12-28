@@ -1,7 +1,9 @@
 """The widget in a real window with synthetic tiles."""
 
+import gc
 import threading
 import time
+from types import SimpleNamespace
 
 import gi
 import pytest
@@ -13,6 +15,7 @@ from semita.map import FloorSwitcher, Position  # noqa: E402
 from semita.map.gestures import speed  # noqa: E402
 from semita.window import Window  # noqa: E402
 from tests import demo_map  # noqa: E402
+from tests.synthetic_tiles import tile_reply  # noqa: E402
 
 
 def until(condition):
@@ -33,9 +36,9 @@ class Shown:
         self.window.present()
         until(lambda: self.map.view.width)
 
-    def fetch(self, url):
+    def fetch(self, url, renew):
         self.threads.add(threading.current_thread())
-        return demo_map.fetch(url)
+        return tile_reply(url)
 
     def loaded(self):
         load = self.map._loader
@@ -118,6 +121,19 @@ def test_centre_on_and_fit(shown):
     assert bottom < 200 < 300 < top
 
 
+def test_reveal_moves_only_as_far_as_needed(shown):
+    shown.map.centre_on(400, 250, zoom=3)
+    shown.settle()
+    before = shown.map.view
+    shown.map.reveal(405, 255)
+    assert shown.map.motion._animation is None
+    shown.map.set_insets(bottom=100)
+    x, y = before.to_map(200, before.height - 10)
+    shown.map.reveal(x, y)
+    shown.settle()
+    assert shown.map.view.to_widget(x, y) == pytest.approx((200, before.height - 124))
+
+
 def test_centre_on_before_the_map_is_shown(app):
     window = Window(app)
     view = demo_map.map_view()
@@ -159,12 +175,64 @@ def test_a_double_tap_zooms_instead_of_tapping(shown):
     assert not seen
 
 
-def test_a_drag_or_pinch_is_no_tap(shown):
+class Finger:
+    """Stands in for a gesture that started at 200, 330."""
+
+    def get_start_point(self):
+        return SimpleNamespace(x=200, y=330)
+
+    def get_current_event_time(self):
+        return 0
+
+    def get_bounding_box_center(self):
+        return True, 200, 330
+
+
+@pytest.mark.parametrize("move", [(3, 0), (0, -60)])
+def test_a_drag_is_no_tap(shown, move):
     gestures = shown.map._gestures
     gestures._pressed(None, 1, 200, 330)
-    gestures._is_tap = False  # what the drag's threshold and the pinch do
+    gestures._drag_update(Finger(), *move)
+    gestures._released(None, 1, 200, 330)
+    # A finger trembles by a few pixels.
+    assert bool(gestures._tap) == (move == (3, 0))
+
+
+def test_a_pinch_is_no_tap(shown):
+    gestures = shown.map._gestures
+    gestures._pressed(None, 1, 200, 330)
+    gestures._pinch_begin(Finger(), None)
     gestures._released(None, 1, 200, 330)
     assert not gestures._tap
+
+
+@pytest.mark.parametrize("present", [True, False])
+def test_a_removed_map_is_freed(app, present):
+    """The widget is watched, not its Python object (phosh-toolkit
+    docs/closed-pages.md)."""
+    window = Window(app)
+
+    def used():
+        view = demo_map.map_view()
+        demo_map.fill(view)
+        window.show_map(view)
+        if present:
+            window.present()
+            until(lambda: view.view.width)
+            view.centre_on(400, 250, 215, zoom=3)
+            view._gestures._pressed(None, 1, 200, 330)
+            view._gestures._released(None, 1, 200, 330)
+        return view.weak_ref()
+
+    freed = used()
+    window.show_map(demo_map.map_view())
+
+    def gone():
+        gc.collect()
+        return freed() is None
+
+    until(gone)
+    window.destroy()
 
 
 def test_pinch_keeps_the_place_and_stops_at_the_limit(shown):
@@ -185,13 +253,6 @@ def test_a_resize_keeps_the_middle(shown):
     shown.window.set_default_size(700, 500)
     until(lambda: shown.map.view.width != 360)
     assert (shown.map.view.x, shown.map.view.y) == (430, 250)
-
-
-def test_tiles_are_kept_on_disk(app, tmp_path):
-    shown = Shown(app, cache_dir=tmp_path)
-    until(shown.loaded)
-    until(lambda: list(tmp_path.glob("2/*/*/*/0.png")))
-    shown.window.destroy()
 
 
 def test_position_colours_come_from_the_style(shown):

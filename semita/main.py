@@ -13,6 +13,8 @@ from phosh_toolkit import feedback, http, whats_new  # noqa: E402
 
 from semita import APP_ID, NAME, REPO, USER_AGENT, VERSION_LABEL  # noqa: E402
 from semita.about import about_dialog  # noqa: E402
+from semita.api import Client  # noqa: E402
+from semita.development import server_address  # noqa: E402
 from semita.window import Window  # noqa: E402
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -27,6 +29,7 @@ class Application(Adw.Application):
         self._add_action("about", self._on_about)
         self._add_action("quit", lambda *_: self.quit())
         self.set_accels_for_action("app.quit", ["<Control>q"])
+        self.set_accels_for_action("win.search", ["<Control>f"])
         feedback.install(
             self,
             repo=REPO,
@@ -54,9 +57,9 @@ class Application(Adw.Application):
             Gtk.IconTheme.get_for_display(display).add_search_path(str(DATA / "icons"))
 
     def do_activate(self):
-        window = self.props.active_window or Window(self)
+        window = self.props.active_window or Window(self, Client(server_address()))
         window.present()
-        self.whats_new.announce(window.toasts.add_toast)
+        self.whats_new.announce(window.add_toast)
 
     def _on_about(self, *_):
         about_dialog(SOURCE_METAINFO).present(self.props.active_window)

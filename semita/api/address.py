@@ -36,3 +36,8 @@ def folder(address):
     if address == f"https://{host}" and host.strip("."):
         return host
     return f"{host}-{hashlib.sha256(address.encode()).hexdigest()[:8]}"
+
+
+def host(address):
+    """What to call the server on screen."""
+    return urlsplit(address).netloc

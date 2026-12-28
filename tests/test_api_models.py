@@ -171,3 +171,25 @@ def test_every_address_has_its_own_folder():
     }
     assert len(others) == 3
     assert not any("/" in name or ":" in name for name in others)
+
+
+@pytest.mark.parametrize(
+    ("url", "kept"),
+    [
+        ("https://events.ccc.de/hub/", True),
+        ("http://example.org", True),
+        ("file:///etc/passwd", False),
+        ("https:///etc/passwd", False),
+        ("tel:+49123", False),
+        ("javascript:alert(1)", False),
+        ("https://[broken", False),
+        ("https://a.example/\nx", False),
+        ("//example.org/", False),
+        (None, False),
+    ],
+)
+def test_only_links_to_web_pages_are_kept(url, kept):
+    link = {"title": "Hub", "url": url}
+    details = Details.parse({"id": 1, "external_url": link, "display": [["Web", link]]})
+    assert (details.external_url is not None) == kept
+    assert (details.rows[0][1] is not None) == kept

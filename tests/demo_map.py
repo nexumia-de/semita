@@ -5,7 +5,6 @@ look at the map widget without a tile server (docs/dev-environment.md):
 """
 
 import json
-import re
 import sys
 
 from semita import main
@@ -21,16 +20,11 @@ from semita.map import (
     RouteLine,
 )
 from tests.conftest import FIXTURES
-from tests.synthetic_tiles import tile_png
+from tests.synthetic_tiles import tile_reply
 
 
 def recorded(name):
     return json.loads((FIXTURES / f"{name}.json").read_text(encoding="utf-8"))
-
-
-def fetch(url):
-    level, zoom, x, y = map(int, re.search(r"/(\d+)/(-?\d+)/(-?\d+)/(-?\d+)/0\.png$", url).groups())
-    return tile_png(level, zoom, x, y)
 
 
 def flat(bounds):
@@ -41,7 +35,7 @@ def map_view(**options):
     settings = recorded("settings")
     return MapView(
         tile_base="https://tiles.invalid/",
-        fetch=options.pop("fetch", fetch),
+        fetch=options.pop("fetch", tile_reply),
         bounds=flat(recorded("bounds")["bounds"]),
         initial_bounds=flat(settings["initial_bounds"]),
         initial_level=settings["initial_level"],

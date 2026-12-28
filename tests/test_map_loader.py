@@ -5,8 +5,8 @@ import time
 
 import pytest
 
+from semita.api.fetch import Reply
 from semita.map import loader
-from semita.map.disk_cache import DiskCache
 from semita.map.tiles import Tile
 
 TILES = [Tile(2, 0, x, -1) for x in range(12)]
@@ -24,16 +24,20 @@ class Server:
 
     def __init__(self):
         self.asked = []
+        self.renewed = []
         self.errors = {}
+        self.live = True
         self.open = threading.Event()
         self.open.set()
 
-    def fetch(self, url):
+    def fetch(self, url, renew):
         self.asked.append(url)
+        if renew:
+            self.renewed.append(url)
         self.open.wait(5)
         if url in self.errors:
             raise self.errors[url]
-        return url.encode()
+        return Reply(url.encode(), self.live)
 
 
 class NotFound(Exception):
@@ -47,8 +51,6 @@ def server():
 
 def make(server, **options):
     def decode(data):
-        if data == b"damaged":
-            raise ValueError
         return data.decode()
 
     return loader.TileLoader(server.fetch, url, decode, lambda: None, **options)
@@ -130,14 +132,31 @@ def test_retries_by_itself(server, monkeypatch):
     until(lambda: load.get(TILES[0]))
 
 
-def test_an_absent_server_is_left_alone(server):
-    clock = Clock()
-    server.errors = {url(tile): OSError() for tile in TILES}
-    load = make(server, clock=clock)
-    load.request(TILES)
+def test_retry_now_ends_the_pause(server):
+    server.errors["t0"] = OSError()
+    load = make(server, clock=Clock())
+    load.request(TILES[:1])
     settle(load)
-    # What was on its way when the fourth failure came may still arrive.
-    assert len(server.asked) < loader.AWAY + loader.WORKERS
+    server.errors.clear()
+    load.retry_now()
+    until(lambda: load.get(TILES[0]))
+
+
+def test_an_old_copy_is_shown_and_asked_for_again(server):
+    clock = Clock()
+    server.live = False
+    load = make(server, clock=clock)
+    load.request(TILES[:1])
+    settle(load)
+    assert load.get(TILES[0]) == "t0"
+    assert len(server.asked) == 1
+    server.live = True
+    clock.now += loader.FIRST_RETRY
+    for _ in range(3):
+        load.request(())
+        load.request(TILES[:1])
+        settle(load)
+    assert len(server.asked) == 2
 
 
 def test_a_missing_tile_is_not_asked_for_again(server):
@@ -172,59 +191,33 @@ def test_a_reload_shows_the_old_tile_until_the_new_one_is_there(server):
     server.open.set()
 
 
-def test_fresh_tiles_come_from_disk(server, tmp_path):
-    disk = DiskCache(tmp_path)
-    disk.put(TILES[0], 0, b"kept")
-    load = make(server, disk=disk)
-    load.request(TILES[:2])
-    until(lambda: load.get(TILES[0]) and load.get(TILES[1]))
-    settle(load)
-    assert load.get(TILES[0]) == "kept"
-    assert server.asked == ["t1"]
-    until(lambda: disk.get(TILES[1], 0))
-
-
-def test_old_tiles_from_disk_serve_while_offline(server, tmp_path):
-    disk = DiskCache(tmp_path, max_age=-1)
-    for tile in TILES:
-        disk.put(tile, 0, b"kept")
-    server.errors = {url(tile): OSError() for tile in TILES}
-    load = make(server, disk=disk, clock=Clock())
-    load.request(TILES)
-    settle(load)
-    assert all(load.get(tile) == "kept" for tile in TILES)
-
-
-def test_a_damaged_file_is_replaced(server, tmp_path):
-    disk = DiskCache(tmp_path)
-    disk.put(TILES[0], 0, b"damaged")
-    load = make(server, disk=disk)
+def test_an_outdated_404_does_not_mark_a_tile_as_missing(server):
+    server.errors["t0"] = NotFound()
+    server.open.clear()
+    load = make(server)
     load.request(TILES[:1])
-    until(lambda: load.get(TILES[0]) == "t0")
-    until(lambda: disk.get(TILES[0], 0) == (b"t0", True))
+    until(lambda: server.asked)
+    load.reload()
+    answer = server.fetch
+
+    def fetch(url, renew):
+        server.errors.clear()
+        return answer(url, renew)
+
+    load._fetch = fetch
+    server.open.set()
+    until(lambda: load.get(TILES[0]))
 
 
-def test_disk_limit_removes_the_oldest(tmp_path):
-    clock = Clock()
-    disk = DiskCache(tmp_path, limit=1000, clock=clock)
-    for tile in TILES[:11]:
-        clock.now += 1
-        disk.put(tile, 0, b"x" * 100)
-    kept = [bool(disk.get(tile, 0)) for tile in TILES[:11]]
-    assert kept == [False] * 2 + [True] * 9
-
-
-def test_disk_age(tmp_path):
-    clock = Clock()
-    disk = DiskCache(tmp_path, max_age=60, clock=clock)
-    disk.put(TILES[0], 0, b"a")
-    assert disk.get(TILES[0], 0) == (b"a", True)
-    assert disk.get(TILES[0], 1) is None
-    clock.now += 30
-    disk.expire()
-    assert disk.get(TILES[0], 0) == (b"a", False)
-
-
-def test_a_folder_that_cannot_be_written(tmp_path):
-    (tmp_path / "file").write_text("")
-    DiskCache(tmp_path / "file").put(TILES[0], 0, b"a")
+def test_after_a_reload_every_tile_is_asked_for_past_the_cache_once(server):
+    load = make(server)
+    load.request(TILES[:1])
+    settle(load)
+    load.reload()
+    settle(load)
+    load.request(TILES[:2])
+    settle(load)
+    load.request(TILES[:1])
+    settle(load)
+    assert server.asked == ["t0", "t0", "t1"]
+    assert server.renewed == ["t0", "t1"]
