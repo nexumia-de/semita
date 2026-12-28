@@ -148,15 +148,13 @@ def test_a_problem_is_told_once_per_tap(user, toasts):
     locator(user).tell(State.UNAVAILABLE, Reason.WIFI_OFF)
     assert not toasts
     user.do("locate")
-    assert toasts == ["Turn on Wi-Fi to find your position"]
+    assert toasts == ["Turn on Wi-Fi to be found"]
     locator(user).tell(State.SEARCHING)
     user.do("locate")
     locator(user).tell(State.NOT_AT_VENUE)
     locator(user).tell(State.UNAVAILABLE, Reason.OFFLINE)
     assert len(toasts) == 2
-    assert user.window.positioning.button.get_tooltip_text() == (
-        "Your position needs a connection to the map server"
-    )
+    assert user.window.positioning.button.get_tooltip_text() == "No connection to the map server"
 
 
 def test_every_problem_has_a_text(user):
@@ -164,7 +162,7 @@ def test_every_problem_has_a_text(user):
     allow(user)
     for reason in Reason:
         locator(user).tell(State.UNAVAILABLE, reason)
-        assert user.window.positioning.button.get_tooltip_text()
+        assert 0 < len(user.window.positioning.button.get_tooltip_text()) <= 32
 
 
 def test_only_while_the_map_is_seen(user):
@@ -230,3 +228,14 @@ def test_the_position_is_offered_as_the_start_only(user):
     assert user.window.routes.origin.id == "c:0:290.00:210.00"
     assert isinstance(user.window.routes.origin, Location)
     assert not user.window.state.recent  # never kept
+
+
+def test_a_toast_leaves_the_buttons_over_the_map_free(user):
+    user.ready()
+    page = user.window.map_page
+    low = page.corner.get_margin_bottom()
+    toast = user.window.toast("One")
+    assert page.corner.get_margin_bottom() > low and page._floors.get_margin_bottom() > 0
+    toast.dismiss()
+    until(lambda: page.corner.get_margin_bottom() == low)
+    assert page._floors.get_margin_bottom() == 0

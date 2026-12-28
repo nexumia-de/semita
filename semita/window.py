@@ -260,7 +260,7 @@ class Window(Adw.ApplicationWindow):
     def add_toast(self, toast):
         """On the map page above the bar, which stays usable."""
         on_map = self.navigation.get_visible_page() is self.map_page
-        (self.map_page.toasts if on_map else self.toasts).add_toast(toast)
+        (self.map_page if on_map else self.toasts).add_toast(toast)
 
     def copy(self, link):
         self.get_clipboard().set_content(Gdk.ContentProvider.new_for_value(link))

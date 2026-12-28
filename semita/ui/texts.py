@@ -11,15 +11,16 @@ _TEXTS = {
 }
 
 
+# A toast has room for about 32 characters at 360 px.
 _NO_POSITION = {
-    State.NOT_AT_VENUE: "None of the event’s Wi-Fi networks is in reach",
-    Reason.NO_NETWORK_MANAGER: "Finding your position is not possible on this system",
-    Reason.NO_WIFI: "Without Wi-Fi your position cannot be found",
-    Reason.WIFI_OFF: "Turn on Wi-Fi to find your position",
-    Reason.DENIED: "The system does not let the app look for Wi-Fi networks",
-    Reason.OFFLINE: "Your position needs a connection to the map server",
-    Reason.SERVER: "The map server cannot find positions right now",
-    Reason.REFUSED: "The map server refused to find your position",
+    State.NOT_AT_VENUE: "No Wi-Fi of the event in reach",
+    Reason.NO_NETWORK_MANAGER: "Not possible on this system",
+    Reason.NO_WIFI: "This device has no Wi-Fi",
+    Reason.WIFI_OFF: "Turn on Wi-Fi to be found",
+    Reason.DENIED: "The system blocks Wi-Fi scans",
+    Reason.OFFLINE: "No connection to the map server",
+    Reason.SERVER: "The server finds no positions",
+    Reason.REFUSED: "The map server refused",
 }
 
 

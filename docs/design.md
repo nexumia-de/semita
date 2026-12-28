@@ -39,6 +39,7 @@ can be read on light and dark tiles in both styles.
 - Over the map: level buttons at the lower right, the locate button
   ([states](ui-structure.md#own-position)) at the lower left.
 - The search field is at the bottom, right above the on-screen keyboard.
+- While a toast is shown on the map, the buttons over the map move up.
 - "Delete Offline Data" is no red button: it can be undone.
 - Offline: a banner; no map at all: a status page. "No route" is a banner
   on the route page, in the server's words.
@@ -50,7 +51,8 @@ can be read on light and dark tiles in both styles.
 # Icons
 
 Adwaita has no toilets, elevator, stairs, first aid, route, swap,
-"straight on" and the states of the locate button; `semita-…-symbolic` in `data/icons` are drawn for this app.
+"straight on" and the states of the locate button; `semita-…-symbolic` in
+`data/icons` are drawn for this app.
 The server's names are mapped in `semita/ui/icons.py`.
 
 # Style
