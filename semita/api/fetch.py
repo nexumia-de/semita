@@ -87,9 +87,20 @@ class Fetcher:
             return None
         return value
 
-    def request(self, method, url, headers=None, body=None, *, timeout=TIMEOUT, cancellable=None):
+    def request(
+        self,
+        method,
+        url,
+        headers=None,
+        body=None,
+        *,
+        page=False,
+        timeout=TIMEOUT,
+        cancellable=None,
+    ):
         """The server's answer, without cache and even during a pause:
-        for what the user just asked for. Raises an ApiError."""
+        for what the user just asked for. `page`: it may be a web page.
+        Raises an ApiError."""
         server = origin(url)
         started = self.backoff.started()
         try:
@@ -98,8 +109,8 @@ class Fetcher:
             )
             if response.status != 304 and response.status >= 300:
                 raise errors.ServerError(f"Unexpected answer {response.status}", response.status)
-            if header(response, "Content-Type").startswith("text/html"):
-                # Nothing the app asks for is a web page.
+            if not page and header(response, "Content-Type").startswith("text/html"):
+                # Nothing else the app asks for is a web page.
                 raise errors.Offline("The network asks for a login")
         except http.HttpError as error:
             failure = errors.from_http(error)

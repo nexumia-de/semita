@@ -175,6 +175,21 @@ def test_position_unknown(client, server, recorded):
     assert client.locate([]) is None
 
 
+def test_network_names_from_the_web_page(client, server):
+    def page(main):
+        body = f"<!doctype html><html><body>{main}</body></html>".encode()
+        server.answers["GET /"] = (200, body, {"Content-Type": "text/html; charset=utf-8"})
+
+    page('<main class="map" data-ssids="[&quot;40C3&quot;,&quot;40C3-open&quot;]" data-state="{}">')
+    assert client.wifi_names() == ("40C3", "40C3-open")
+    page('<main class="map" data-state="{}">')
+    assert client.wifi_names() == ()
+    for main in ("<main>Log in</main>", '<main data-state="{}" data-ssids="x">'):
+        page(main)
+        with pytest.raises(ServerError):
+            client.wifi_names()
+
+
 def test_tiles_come_with_the_cookie(client, server, recorded):
     server.api("updates/fetch/", recorded("updates_fetch"), etag="")
     server.answers["GET /api/v2/updates/fetch/"][2]["Set-Cookie"] = COOKIE.format("127.0.0.1")

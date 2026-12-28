@@ -13,7 +13,7 @@ from phosh_toolkit import http
 from phosh_toolkit.settings import app_dir
 
 from semita import USER_AGENT
-from semita.api import address, errors, models, position, route
+from semita.api import address, errors, models, page, position, route
 from semita.api.access import SessionKey, TileAccess
 from semita.api.backoff import Backoff
 from semita.api.cache import DiskCache
@@ -156,6 +156,13 @@ class Client:
                 raise
             answer = ask(key=self._session.get(refused=key))
         return _parsed(position.Position.parse, answer)
+
+    def wifi_names(self):
+        """The names of the networks the server finds positions with,
+        empty if it does not say. From the web page: ask once.
+        ServerError if that is not the map's page."""
+        answer = self._data.request("GET", f"{self.server}/", page=True)
+        return parsed(page.wifi_names, answer.body)
 
     # Requests
 

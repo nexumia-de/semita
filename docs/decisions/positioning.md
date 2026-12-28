@@ -21,18 +21,18 @@ strengths.
 
 - Scan through NetworkManager's D-Bus interface
   ([values and conversion](../positioning.md)); the Flatpak gets
-  `--system-talk-name=org.freedesktop.NetworkManager` with the slice
-  that uses it, not before.
+  `--system-talk-name=org.freedesktop.NetworkManager`.
 - Off by default. The first tap on the locate button explains what is
   sent to which server and asks once; the preferences can turn it off.
 - Only networks of the event are sent, only while the map is visible and
-  locating is on, at most every 30 seconds.
+  locating is on: every 8 seconds while the user moves, every 30 while
+  the position stays the same, up to 60 without one. At first every 30
+  was planned; for somebody walking that is 45 m, too far to follow a
+  route. 8 is what NetworkManager allows while connected, and twice the
+  4 seconds the web client keeps between two questions.
+- The names of the event's networks come from the web page
+  (`data-ssids`), once per run of the app. Without them only the network
+  the device is connected to is sent.
 - Scans, positions and the session key are never logged or stored.
 - Without NetworkManager, permission or position the app says so and
   offers to choose the start on the map.
-
-# Open
-
-The names of the event's networks are only in the web page
-(`data-ssids`). Read them from there once per map version; without them
-send only the network the device is connected to.
