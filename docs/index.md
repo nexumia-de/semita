@@ -22,6 +22,7 @@ Change history: one file per entry in [log.d/](log.d/).
 
 # App
 
+* [Map widget](map-widget.md) - Public API of `semita/map/`, its files, gestures, caches and what was tested how.
 * [API client](api-client.md) - The package `semita/api`: calls, threading rule, cache, errors, keys, search index.
 * [Locator](locator.md) - The package `semita/position`: scan, states, pace; how the window uses it.
 * [Visual design](design.md) - Raspberry accent and the layout of the map page.

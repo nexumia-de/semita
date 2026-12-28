@@ -1,0 +1,207 @@
+"""The widget in a real window with synthetic tiles."""
+
+import threading
+import time
+
+import gi
+import pytest
+
+gi.require_version("Gtk", "4.0")
+from gi.repository import GLib  # noqa: E402
+
+from semita.map import FloorSwitcher, Position  # noqa: E402
+from semita.map.gestures import speed  # noqa: E402
+from semita.window import Window  # noqa: E402
+from tests import demo_map  # noqa: E402
+
+
+def until(condition):
+    end = time.monotonic() + 10
+    while not condition():
+        assert time.monotonic() < end, "nothing happened"
+        GLib.MainContext.default().iteration(False)
+        time.sleep(0.002)
+
+
+class Shown:
+    def __init__(self, app, **options):
+        self.errors = []
+        self.threads = set()
+        self.map = demo_map.map_view(fetch=self.fetch, **options)
+        self.window = Window(app)
+        self.window.show_map(self.map)
+        self.window.present()
+        until(lambda: self.map.view.width)
+
+    def fetch(self, url):
+        self.threads.add(threading.current_thread())
+        return demo_map.fetch(url)
+
+    def loaded(self):
+        load = self.map._loader
+        return load._wanted and all(load.get(tile) for tile in load._wanted)
+
+    def settle(self):
+        until(lambda: self.map.motion._animation is None)
+
+
+@pytest.fixture
+def shown(app):
+    shown = Shown(app)
+    yield shown
+    shown.window.destroy()
+
+
+def switcher(widget):
+    if isinstance(widget, FloorSwitcher):
+        return widget
+    child = widget.get_first_child()
+    while child:
+        if found := switcher(child):
+            return found
+        child = child.get_next_sibling()
+    return None
+
+
+def test_starts_at_the_initial_bounds_and_loads_tiles_in_threads(shown):
+    left, bottom, right, top = shown.map.view.area
+    assert left < 98 < 765 < right
+    assert bottom < 126 < 420 < top
+    assert shown.map.level == 2
+    until(shown.loaded)
+    assert threading.main_thread() not in shown.threads
+
+
+def test_draws_everything_on_every_level(shown):
+    demo_map.fill(shown.map)
+    until(shown.loaded)
+    for level in (215, 2):
+        shown.map.set_level(level)
+        shown.map.centre_on(400, 300, zoom=2)
+        shown.settle()
+        until(shown.loaded)
+    shown.map.set_route([])
+    shown.map.set_markers([])
+    shown.map.set_highlight()
+    shown.map.set_position(None)
+    shown.map.set_labels([])
+
+
+def test_floor_switcher_follows_and_sets_the_level(shown):
+    buttons = switcher(shown.window).buttons
+    # Lowest level last, by altitude.
+    assert list(buttons) == [216, 215, 214, 213, 2]
+    before = shown.map.view
+    buttons[214].set_active(True)
+    assert shown.map.level == 214
+    shown.map.set_level(216)
+    assert buttons[216].get_active()
+    assert not buttons[214].get_active()
+    assert shown.map.view == before
+    shown.map.set_level(419)  # a landing, not a main level
+    assert shown.map.level == 216
+    until(lambda: buttons[2].get_width())
+    assert all(b.get_width() >= 44 and b.get_height() >= 44 for b in buttons.values())
+
+
+def test_centre_on_and_fit(shown):
+    shown.map.set_insets(bottom=200)
+    shown.map.centre_on(400, 250, 215, zoom=3)
+    shown.settle()
+    view = shown.map.view
+    assert (shown.map.level, view.zoom) == (215, 3)
+    assert view.to_widget(400, 250) == pytest.approx((view.width / 2, view.height / 2 - 100))
+    shown.map.fit((300, 200, 400, 300), 2)
+    shown.settle()
+    left, bottom, right, top = shown.map.view.area
+    assert left < 300 < 400 < right
+    assert bottom < 200 < 300 < top
+
+
+def test_centre_on_before_the_map_is_shown(app):
+    window = Window(app)
+    view = demo_map.map_view()
+    view.centre_on(400, 250, zoom=4)
+    window.show_map(view)
+    window.present()
+    until(lambda: view.view.width)
+    assert (view.view.x, view.view.y, view.view.zoom) == (400, 250, 4)
+    window.destroy()
+
+
+def test_tap_and_long_press_report_the_place(shown):
+    seen = []
+    shown.map.connect("tapped", lambda _m, *place: seen.append(place))
+    shown.map.connect("long-pressed", lambda _m, *place: seen.append(place))
+    x, y = shown.map.view.to_widget(400, 250)
+    shown.map.tapped_at(x, y)
+    shown.map.pressed_long_at(x, y)
+    assert seen == [pytest.approx((400, 250, 2))] * 2
+
+
+def test_a_tap_on_a_link_opens_its_level(shown):
+    demo_map.fill(shown.map)
+    shown.map.tapped_at(*shown.map.view.to_widget(564.79, 285.01))
+    assert shown.map.level == 215
+
+
+def test_a_double_tap_zooms_instead_of_tapping(shown):
+    seen = []
+    shown.map.connect("tapped", lambda *_: seen.append(1))
+    zoom = shown.map.view.zoom
+    place = shown.map.view.to_map(200, 330)
+    for presses in (1, 2):
+        shown.map._gestures._pressed(None, presses, 200, 330)
+        shown.map._gestures._released(None, presses, 200, 330)
+    shown.settle()
+    assert shown.map.view.zoom == pytest.approx(zoom + 1)
+    assert shown.map.view.to_map(200, 330) == pytest.approx(place)
+    assert not seen
+
+
+def test_a_drag_or_pinch_is_no_tap(shown):
+    gestures = shown.map._gestures
+    gestures._pressed(None, 1, 200, 330)
+    gestures._is_tap = False  # what the drag's threshold and the pinch do
+    gestures._released(None, 1, 200, 330)
+    assert not gestures._tap
+
+
+def test_pinch_keeps_the_place_and_stops_at_the_limit(shown):
+    shown.map.centre_on(430, 250, zoom=2)
+    shown.settle()
+    x, y = shown.map.view.to_map(90, 200)
+    shown.map.pinched(x, y, 2, 2, 100, 210)
+    assert shown.map.view.zoom == 3
+    assert shown.map.view.to_map(100, 210) == pytest.approx((x, y))
+    shown.map.pinched(x, y, 2, 1000, 100, 210)
+    assert shown.map.view.zoom == 6
+    assert shown.map.view.to_map(100, 210) == pytest.approx((x, y))
+
+
+def test_a_resize_keeps_the_middle(shown):
+    shown.map.centre_on(430, 250, zoom=3)
+    shown.settle()
+    shown.window.set_default_size(700, 500)
+    until(lambda: shown.map.view.width != 360)
+    assert (shown.map.view.x, shown.map.view.y) == (430, 250)
+
+
+def test_tiles_are_kept_on_disk(app, tmp_path):
+    shown = Shown(app, cache_dir=tmp_path)
+    until(shown.loaded)
+    until(lambda: list(tmp_path.glob("2/*/*/*/0.png")))
+    shown.window.destroy()
+
+
+def test_position_colours_come_from_the_style(shown):
+    shown.map.set_position(Position(2, 400, 250, 30))
+    until(shown.loaded)
+    accent = shown.map._swatches[0].get_color()
+    assert (round(accent.red * 255), round(accent.green * 255)) == (0xA8, 0x24)
+
+
+def test_speed_of_a_drag():
+    assert speed([(0, 0, 0), (50, 10, -20)], 60) == (200, -400)
+    assert speed([(0, 0, 0), (50, 10, -20)], 500) == (0, 0)
+    assert speed([], 5) == (0, 0)

@@ -1,4 +1,4 @@
-"""The main window. A placeholder page until the map widget exists."""
+"""The main window. A placeholder page until the app has a server to show."""
 
 import gi
 
@@ -7,6 +7,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, Gtk  # noqa: E402
 
 from semita import NAME, NIGHTLY  # noqa: E402
+from semita.map import FloorSwitcher  # noqa: E402
 
 
 class Window(Adw.ApplicationWindow):
@@ -18,9 +19,9 @@ class Window(Adw.ApplicationWindow):
             self.add_css_class("devel")
         header = Adw.HeaderBar()
         header.pack_end(self._menu_button())
-        view = Adw.ToolbarView()
-        view.add_top_bar(header)
-        view.set_content(
+        self._page = Adw.ToolbarView()
+        self._page.add_top_bar(header)
+        self._page.set_content(
             Adw.StatusPage(
                 icon_name="mark-location-symbolic",
                 title="No Map Yet",
@@ -29,9 +30,15 @@ class Window(Adw.ApplicationWindow):
         )
         # One navigation view per window; every further page is pushed onto it.
         self.navigation = Adw.NavigationView()
-        self.navigation.add(Adw.NavigationPage(title=NAME, tag="map", child=view))
+        self.navigation.add(Adw.NavigationPage(title=NAME, tag="map", child=self._page))
         self.toasts = Adw.ToastOverlay(child=self.navigation)
         self.set_content(self.toasts)
+
+    def show_map(self, map_view):
+        """The map with its level buttons instead of the placeholder."""
+        overlay = Gtk.Overlay(child=map_view)
+        overlay.add_overlay(FloorSwitcher(map_view))
+        self._page.set_content(overlay)
 
     def _menu_button(self):
         menu = Gio.Menu()

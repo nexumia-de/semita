@@ -19,6 +19,8 @@ host only answers `400 use https://tiles.40c3.c3nav.de/ instead of
 /map/`. Everything here comes from the server source and the web
 client;[^server] scale and axis direction were also checked with a
 preview image (below). Verify with real tiles before the first release.
+The app keeps all of it (numbering, sizes, zoom range, URL) in one
+module, `semita/map/tiles.py`; correct it there.
 
 # URL
 
