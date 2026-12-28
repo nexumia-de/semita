@@ -16,13 +16,11 @@ FASTEST = 5000
 
 
 class Motion:
-    """At most one movement at a time; `show(view)` sets a
-    view, `limit(zoom)` gives the nearest allowed zoom."""
+    """At most one movement at a time. Holds the map view weakly and uses
+    its `set_view(view)` and `limited(zoom)`, the nearest allowed zoom."""
 
-    def __init__(self, widget, show, limit):
-        self._widget = widget
-        self._show = show
-        self._limit = limit
+    def __init__(self, map_view):
+        self._map = map_view.weak_ref()
         self._animation = None
         self._goal = None  # the zoom a smooth step leads to
 
@@ -36,7 +34,7 @@ class Motion:
 
     def zoom_by(self, view, steps, px, py):
         """Around a pixel; quick steps after each other add up."""
-        goal = self._limit((view.zoom if self._goal is None else self._goal) + steps)
+        goal = self._map().limited((view.zoom if self._goal is None else self._goal) + steps)
         self._run(
             lambda t: view.zoomed(view.zoom + (goal - view.zoom) * t, px, py),
             STEP_MS,
@@ -48,7 +46,7 @@ class Motion:
         """Goes on after a drag with this speed in pixels per second."""
         speed = math.hypot(vx, vy)
         # Without animations the map would jump instead of coasting.
-        if speed < SLOWEST or not Adw.get_enable_animations(self._widget):
+        if speed < SLOWEST or not Adw.get_enable_animations(self._map()):
             return
         slower = min(1, FASTEST / speed) * FRICTION
         seconds = FRICTION * math.log(speed / 10)
@@ -61,8 +59,14 @@ class Motion:
 
     def _run(self, view_at, duration, easing):
         self.stop()
-        target = Adw.CallbackAnimationTarget.new(lambda t: self._show(view_at(t)))
-        animation = Adw.TimedAnimation.new(self._widget, 0, 1, duration, target)
+        ref = self._map
+
+        def show(t):
+            if (map_view := ref()) is not None:
+                map_view.set_view(view_at(t))
+
+        target = Adw.CallbackAnimationTarget.new(show)
+        animation = Adw.TimedAnimation.new(ref(), 0, 1, duration, target)
         animation.set_easing(easing)
         animation.connect("done", self._done)
         self._animation = animation

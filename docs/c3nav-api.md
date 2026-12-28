@@ -62,8 +62,8 @@ same content.
 
 `external_url` of `display/` is null or `{"title": …, "url": …}`; a value
 in `display` is a text, null, a place (`id`, `slug`, `title`,
-`can_search`), a list of places or such a link. No place of 40C3 had a
-link on 2026-12-28, the shape is from the source.[^server]
+`can_search`), a list of places or such a link. Assemblies have a link to
+the Hub (id 1212 on 2026-12-28: "open in Hub").
 
 # Coordinates and levels
 

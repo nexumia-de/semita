@@ -20,9 +20,9 @@ top)`. Import from `semita.map`.
 
 ```python
 view = MapView(
-    tile_base=settings["tile_server"], fetch=client_get,      # url → bytes, or raises
+    tile_base=client.tile_base(settings), fetch=client.tile_reply,
     bounds=…, initial_bounds=…, levels=[Level(id, short_label, title, altitude)],
-    initial_level=2, theme=0, cache_dir=folder_of_this_server,
+    initial_level=2, theme=0,
 )
 overlay.set_child(view); overlay.add_overlay(FloorSwitcher(view))
 ```
@@ -39,16 +39,22 @@ overlay.set_child(view); overlay.add_overlay(FloorSwitcher(view))
 | `set_route([RouteLine(level, points, dashed, link)])` | A tap on a line with `link` opens that level |
 | `set_position(Position(level, x, y, accuracy))`, `None` | Own position |
 | `set_labels([Label(level, x, y, text, font_size, min_zoom, max_zoom)])` | Names, `effective_label_settings` fit as they are |
-| `reload()` | `last_map_update` changed: ask for the tiles again |
+| `reload()` | `last_map_update` changed: ask for the tiles again, past the client's cache |
+| `retry_now()` | The network is back: ask for failed tiles at once |
 
 Signals: `tapped(x, y, level)`, `long-pressed(x, y, level)` (also the
 secondary mouse button), `level-changed(level)`.
 
-`fetch` is called in up to four worker threads and may block; give it a
-timeout. It owns headers, cookies and `ETag`. An exception with `status`
-404 means that there is no such tile; any other one is retried.
-`cache_dir` must be a folder of its own per server and set of access
-rights.
+`fetch(url, renew)` is called in up to four worker threads and may block.
+It owns headers, cookies, `ETag`, the copies on disk and the pause for a
+server that does not answer ([client](api-client.md#cache)). It returns a
+`Reply`: with `live` False the picture is an old copy, shown but asked for
+again. `renew` asks past copies confirmed lately. An exception with
+`status` 404 means that there is no such tile; any other one is retried.
+
+A map taken out of the window is freed with its textures: nothing inside
+it holds it, all handlers go through `weak_ref()`
+([closed pages](../../phosh-toolkit/docs/closed-pages.md)).
 
 # Files
 
@@ -56,7 +62,7 @@ rights.
 |---|---|
 | `tiles.py` | How the server cuts tiles; **everything not verified with real tiles** ([tiles](tiles.md)) |
 | `viewport.py` | Metres to pixels, zoom around a point, limits, flights |
-| `loader.py`, `disk_cache.py` | Threads, retries, textures in memory, files |
+| `loader.py` | Threads, retries, textures in memory |
 | `overlays.py`, `label_choice.py` | Overlay data, line clipping, which names fit |
 | `tile_layer.py`, `overlay_layer.py`, `label_layer.py`, `drawing.py` | Drawing |
 | `gestures.py`, `motion.py` | Input; flights and coasting |
@@ -73,11 +79,10 @@ The files of the first four rows do not use GTK.
   A missing tile shows the coarser or finer ones that are there. Tiles
   that left the view are not asked for; a request on its way finishes and
   is kept.
-- **Failures:** a tile waits 2, 4, 8 … 300 s. Four failures in a row
-  stop all requests for a while. Files on disk still serve.
-- **Caches:** 250 textures (about 65 MB); on disk 200 MB, oldest first
-  out. A file younger than an hour needs no request, an older one is
-  shown and asked for again.
+- **Failures:** a tile waits 2, 4, 8 … 30 s, also one shown from an old
+  copy. Sparing the server is the client's job: its pause of up to 60 s
+  answers these tries without a request.
+- **Cache:** 250 textures (about 65 MB). The disk is the client's.
 - **Names** follow the web client's order.[^web] The choice does not
   depend on the visible part, so names do not flicker during a drag.
 - **Route lines** are clipped to the view before drawing: a whole route

@@ -1,6 +1,7 @@
 """Draws route, outline, markers and position in the app's accent."""
 
 import math
+from dataclasses import replace
 
 import gi
 
@@ -30,7 +31,7 @@ class OverlayLayer:
         self._smooth = {}
 
     def set_route(self, lines):
-        self.route = tuple(lines)
+        self.route = tuple(replace(line, points=tuple(map(tuple, line.points))) for line in lines)
         self._smooth = {line: overlays.smooth(line.points) for line in self.route}
 
     def link_at(self, view, level, x, y, reach):

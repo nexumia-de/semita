@@ -30,6 +30,12 @@ class RouteOptions:
             return replace(self, way_types={**self.way_types, key: choice})
         return replace(self, **{name: choice})
 
+    def choice(self, name):
+        """The choice for an OptionField of that name, or None."""
+        if name.startswith(_WAYTYPE):
+            return self.way_types.get(name.removeprefix(_WAYTYPE))
+        return getattr(self, name, None)
+
     def to_json(self):
         return {
             "mode": self.mode,

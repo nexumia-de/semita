@@ -19,6 +19,16 @@
 .semita-map-text { color: @window_fg_color; }
 .semita-map-halo { color: @window_bg_color; }
 
+/* The bar below the map and those of the pages: buttons for a thumb. */
+.semita-bar button { min-height: 34px; } /* and 2 x 5 px of padding */
+.semita-bar entry { min-height: 44px; }
+.semita-bar button.image-button { min-width: 44px; min-height: 44px; padding: 0; }
+.semita-bar button.flat { min-height: 44px; padding: 0 6px; }
+.semita-bar entry button { min-height: 0; }
+/* Room for two lines of text: the buttons next to it stay where they are
+   from step to step. */
+.semita-bar button.semita-step { min-height: 4em; }
+
 .semita-floors {
   margin: 12px;
   border-radius: 12px;

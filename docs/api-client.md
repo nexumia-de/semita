@@ -43,7 +43,8 @@ tasks.run(client.route, self._on_route, start, end)  # (value, error)
 | `locate([WifiPeer])` | `Position` or None |
 | `wifi_names()` | names of the networks for positions, from the web page; `()` if it has none, `ServerError` if it is another page |
 | `updates()` | `Updates`; renews the tile cookie |
-| `tile(url, stored=False, cancellable=None)` | `bytes`: the `fetch` of the map widget |
+| `tile(url, stored=False, cancellable=None)` | `bytes` |
+| `tile_reply(url, renew=False)` | `Reply(value, live)`: the `fetch` of the map widget; `renew` asks although the copy was confirmed lately |
 | `tile_base(settings)`, `tile_cache` | base URL; `size()` and `clear()` of the tiles |
 | `online`, `retry_now()` | last contact; end a pause after errors |
 

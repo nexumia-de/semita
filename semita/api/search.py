@@ -8,8 +8,9 @@ class SearchIndex:
     longer than a search: make it on a worker."""
 
     def __init__(self, locations):
+        self.places = tuple(locations)
         self._entries = []
-        for place in locations:
+        for place in self.places:
             title = place.title.lower().split()
             subtitle = " ".join(place.subtitle.lower().split())
             text = f" {' '.join(title)} {subtitle}  {place.slug} {place.add_search.lower()}"

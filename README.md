@@ -8,7 +8,8 @@ the desktop that shows floor plans, finds rooms and leads you there. It
 works with [c3nav](https://github.com/c3nav/c3nav) servers, such as the
 one of the Chaos Communication Congress.
 
-Status: project scaffold, no map yet. Next steps are the
+Status: map, search, place details and routes work; own position and
+preferences are next. See the
 [open issues](https://github.com/nexumia-de/semita/issues); the goals are
 in [docs/roadmap.md](docs/roadmap.md).
 

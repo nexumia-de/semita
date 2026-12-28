@@ -17,7 +17,7 @@ from semita.api import address, errors, models, page, position, route
 from semita.api.access import SessionKey, TileAccess
 from semita.api.backoff import Backoff
 from semita.api.cache import DiskCache
-from semita.api.fetch import Fetcher, header, parsed
+from semita.api.fetch import Fetcher, Reply, header, parsed
 
 # The server takes seconds for a long route.
 ROUTE_TIMEOUT = 40
@@ -109,8 +109,18 @@ class Client:
         known = self._tiles.stored(url, max_age=None if stored else TILE_MAX_AGE)
         if known is not None or stored:
             return known
+        return self.tile_reply(url, renew=True, cancellable=cancellable).value
+
+    def tile_reply(self, url, renew=False, *, cancellable=None):
+        """The `fetch` of the map widget: like tile(), as a Reply that tells
+        whether the server confirmed the picture (`live`). `renew`: the map
+        changed, ask even if the copy was confirmed lately."""
+        if not renew:
+            known = self._tiles.stored(url, max_age=TILE_MAX_AGE)
+            if known is not None:
+                return Reply(known, True)
         headers = self._tile_access.headers(url)
-        return self._tiles.fetch(url, headers, cancellable=cancellable)
+        return self._tiles.get(url, headers, cancellable=cancellable)
 
     def tile_base(self, settings):
         base = settings.tile_server or f"{self.server}/map/"

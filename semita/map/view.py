@@ -4,7 +4,6 @@ How to use it: docs/map-widget.md.
 """
 
 import math
-import weakref
 from dataclasses import dataclass, replace
 
 import gi
@@ -14,7 +13,6 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, GObject, Gtk  # noqa: E402
 
 from semita.map import tiles  # noqa: E402
-from semita.map.disk_cache import DiskCache  # noqa: E402
 from semita.map.drawing import Palette  # noqa: E402
 from semita.map.gestures import Gestures  # noqa: E402
 from semita.map.label_layer import LabelLayer  # noqa: E402
@@ -40,10 +38,9 @@ class Level:
 
 
 class MapView(Adw.Bin):
-    """`fetch(url)` returns a tile's bytes or raises; it is called in worker
-    threads. `bounds` and `initial_bounds` are (left, bottom, right, top)
-    in metres, `levels` the main levels, `cache_dir` a folder for this
-    server's tiles or None."""
+    """`fetch(url, renew)` is Client.tile_reply or the like (loader.py); it
+    is called in worker threads. `bounds` and `initial_bounds` are (left,
+    bottom, right, top) in metres, `levels` the main levels."""
 
     __gtype_name__ = "SemitaMapView"
     __gsignals__ = {
@@ -63,7 +60,6 @@ class MapView(Adw.Bin):
         initial_bounds=None,
         initial_level=None,
         theme=tiles.DEFAULT_THEME,
-        cache_dir=None,
     ):
         super().__init__(
             hexpand=True,
@@ -83,7 +79,9 @@ class MapView(Adw.Bin):
         self.view = Viewport(0, 0, 0, 0, 0)
         # What to show once the size is known: a function of a viewport.
         self._at_start = lambda view: view.fitting(initial_bounds or bounds, self._insets)
-        this = weakref.ref(self)
+        # Nothing in the map may hold it, or it is never freed
+        # (phosh-toolkit docs/closed-pages.md).
+        this = self.weak_ref()
 
         def redraw():
             if (view := this()) is not None:
@@ -94,16 +92,14 @@ class MapView(Adw.Bin):
             lambda tile: tiles.tile_url(tile_base, tile, theme),
             decode,
             lambda: GLib.idle_add(redraw),
-            theme=theme,
-            disk=DiskCache(cache_dir) if cache_dir else None,
         )
         self._tiles = TileLayer(self._loader, self._bounds)
         self._labels = LabelLayer(self)
         self._overlays = OverlayLayer()
         self._swatches = self._add_swatches()
-        self.motion = Motion(self, self.set_view, self.limited)
+        self.motion = Motion(self)
         self._gestures = Gestures(self)
-        self.connect("unmap", lambda *_: self._loader.request(()))
+        self.connect("unmap", _stop_loading)
         self._describe()
 
     def _add_swatches(self):
@@ -187,6 +183,10 @@ class MapView(Adw.Bin):
         """The map changed on the server: ask for the tiles again."""
         self._loader.reload()
 
+    def retry_now(self):
+        """The network is back: ask for the tiles that failed at once."""
+        self._loader.retry_now()
+
     # Overlays
 
     def set_markers(self, markers):
@@ -244,3 +244,7 @@ class MapView(Adw.Bin):
         taken = self._overlays.marker_boxes(level)
         self._labels.draw(snapshot, view, level, palette, taken)
         self._overlays.draw_above_labels(snapshot, view, level, palette)
+
+
+def _stop_loading(view):
+    view._loader.request(())

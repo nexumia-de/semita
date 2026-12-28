@@ -106,6 +106,7 @@ class Location:
     # Only of a point on the map.
     level: int | None
     space: int | None
+    areas: tuple[int, ...]
     nearby: tuple[int, ...]
 
     @classmethod
@@ -127,6 +128,7 @@ class Location:
             tuple(data.get("locations") or ()),
             data.get("level"),
             data.get("space"),
+            tuple(data.get("areas") or ()),
             tuple(data.get("nearby") or ()),
         )
 

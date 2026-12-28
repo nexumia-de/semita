@@ -1,7 +1,7 @@
 ---
 type: Concept
 title: Visual design
-description: Stock libadwaita with a raspberry accent, why that colour, and the planned layout of the map page.
+description: Stock libadwaita with a raspberry accent, why that colour, the layout of the map page and the app's own icons.
 tags: [design, accent, layout]
 generated: { by: claude-code/2.1.358, at: 2026-12-28T02:30:00Z }
 ---
@@ -31,10 +31,26 @@ can be read on light and dark tiles in both styles.
 # Layout
 
 - One `AdwNavigationView` per window; the map is its first page. Search,
-  place details and route steps are pushed onto it.
-- Most used controls at the bottom: search, locate, level buttons.
+  place details, route, options and steps are pushed onto it
+  ([structure](ui-structure.md)).
+- Below the map one bar: search, or the chosen place with both route
+  buttons, or the route with the current step between Previous and Next.
+  The step keeps room for two lines, so the buttons do not move.
+- Over the map: level buttons at the lower right, room for the locate
+  button at the lower left.
+- The search field is at the bottom, right above the on-screen keyboard.
+- Offline: a banner; no map at all: a status page. "No route" is a banner
+  on the route page, in the server's words.
+- The header bar names the server below the title: it is the source of
+  the map ([licence](c3nav-api.md#licence-and-attribution)).
 - Data colours: tiles and the legend come from the server and keep their
   colours in the dark style, unless the event has a dark theme.
+
+# Icons
+
+Adwaita has no toilets, elevator, stairs, first aid, route, swap and
+"straight on"; `semita-…-symbolic` in `data/icons` are drawn for this app.
+The server's names are mapped in `semita/ui/icons.py`.
 
 # Style
 

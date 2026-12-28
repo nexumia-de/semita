@@ -9,6 +9,7 @@ from phosh_toolkit.testing import run_until
 from semita.api import Client, NotFound, Refused, ServerError, follow
 from semita.api.access import TileAccess
 from semita.api.client import system_language
+from semita.api.fetch import Reply
 from semita.api.models import Bounds
 from semita.api.position import WifiPeer
 from semita.api.route import NoRoute, RouteOptions
@@ -307,3 +308,15 @@ def test_language(monkeypatch):
 
 def test_default_server():
     assert Client(language="de").server == "https://40c3.c3nav.de"
+
+
+def test_a_tile_for_the_map_tells_whether_it_is_confirmed(client, server):
+    url = f"{server.url}/map/a.png"
+    server.answers["GET /map/a.png"] = (200, b"old", {})
+    assert client.tile_reply(url) == Reply(b"old", True)
+    server.answers["GET /map/a.png"] = (200, b"new", {})
+    assert client.tile_reply(url) == Reply(b"old", True)
+    # After a change of the map the copy of the last minutes is too old.
+    assert client.tile_reply(url, renew=True) == Reply(b"new", True)
+    server.stop()
+    assert client.tile_reply(url, renew=True) == Reply(b"new", False)

@@ -18,7 +18,7 @@ HALO = [(x * 1.5, y * 1.5) for x in (-1, 0, 1) for y in (-1, 0, 1) if x or y]
 
 class LabelLayer:
     def __init__(self, widget):
-        self._widget = widget
+        self._widget = widget.weak_ref()  # which holds this object
         self._labels = {}  # level → sorted labels
         self._drawn = {}  # label → (render node, width, height)
         self._colours = None
@@ -60,7 +60,7 @@ class LabelLayer:
 
     def _node(self, label, palette):
         if label not in self._drawn:
-            layout = self._widget.create_pango_layout(label.text)
+            layout = self._widget().create_pango_layout(label.text)
             font = Pango.FontDescription()
             # CSS pixels as points, so that the system's text size applies.
             font.set_size(round(label.font_size * 0.75 * Pango.SCALE))
