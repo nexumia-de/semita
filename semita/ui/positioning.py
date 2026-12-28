@@ -14,6 +14,7 @@ from semita.map import Position  # noqa: E402
 from semita.position import State  # noqa: E402
 from semita.ui import texts  # noqa: E402
 from semita.ui.locate_button import LocateButton  # noqa: E402
+from semita.ui.view_privacy import OwnPlace  # noqa: E402
 
 # The locate button does not leave the map further out than this.
 NEAR = 2
@@ -37,6 +38,7 @@ class Positioning:
         self._window = window
         self.locator = None
         self.following = False
+        self.own_place = OwnPlace()
         self._explain = False  # the user waits for an answer to a tap
         self._come_near = False  # the next way there may zoom in
         self.button = LocateButton()
@@ -55,6 +57,7 @@ class Positioning:
 
     def open(self, client):
         self.close()
+        self.own_place = OwnPlace()
         self.locator = make_locator(client)
         self.locator.connect("state-changed", self._state_changed)
         self.locator.connect("fix-changed", self._fix_changed)
@@ -144,6 +147,7 @@ class Positioning:
         position = self._position()
         zoom = max(NEAR, self._window.map.view.zoom) if self._come_near else None
         self._come_near = False
+        self.own_place.follow(position.x, position.y)
         self._window.map.follow(position.x, position.y, position.level, zoom)
 
     # What the locator tells
@@ -158,6 +162,9 @@ class Positioning:
             self._window.toast(reason)
 
     def _fix_changed(self, locator):
+        if (fix := locator.fix) is not None:
+            shown = self._window.map
+            self.own_place.found(fix.x, fix.y, shown.view if shown else None)
         self._show_fix()
         if self.following and locator.fix is not None and self._window.map:
             self._go()

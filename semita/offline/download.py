@@ -28,6 +28,12 @@ LOOK = 50
 NOTE = 20
 
 
+class NoRoom(Exception):
+    """The disk does not take the tiles."""
+
+    kind = "storage"
+
+
 class Phase(StrEnum):
     IDLE = "idle"
     RUNNING = "running"
@@ -105,7 +111,8 @@ class Download(GObject.Object):
         old = self.record
         goes_on = old.partial and old.version == version and old.total == len(self._urls)
         started = old.started if goes_on else time.time()
-        self.record = Record(version, started, 0, 0, len(self._urls))
+        updates = old.complete or old.updates
+        self.record = Record(version, started, 0, 0, len(self._urls), updates)
         self._storage.save(self.record)
         self._step(run)
 
@@ -132,6 +139,9 @@ class Download(GObject.Object):
             else:
                 if not reply.live:
                     raise Offline("Only the old copy")
+                # The cache never fails; a second for the file's clock.
+                if not self._client.has_tile(url, time.time() - started + 1):
+                    raise NoRoom("Not stored")
             return number, True
         return len(urls), False
 

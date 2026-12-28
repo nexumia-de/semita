@@ -107,8 +107,11 @@ suspended.
   never by itself.
 - A tap goes to the position and **follows** it: each new fix moves the
   map and its level until the map view emits `moved` (dragged, another
-  level, another place). The view is not remembered meanwhile: it would say
-  where the user is.
+  level, another place).
+- A view that shows where the user is, is not remembered, the one before
+  stays (`ui/view_privacy.py`): less than a screen from where the map
+  followed them or 50 m from their position. Another level or turning the
+  position off changes nothing about that.
 - "Route To Here" starts at the position if there is one and no start was
   chosen; the search for the start offers "My Position" first. When the
   route is asked for again, the position of that moment is sent.

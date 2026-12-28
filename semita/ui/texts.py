@@ -8,6 +8,7 @@ _TEXTS = {
     "server": "The map server has a problem",
     "not-found": "The map server does not know this place any more",
     "refused": "The map server refused the request",
+    "storage": "No room to store the offline map",
 }
 
 

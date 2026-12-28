@@ -27,6 +27,9 @@ hidden, as long as the phone is awake. Closing the window or changing the
 server stops it; the `Record` (`offline.json` next to the cache) knows how
 far it was, and "Continue" passes over what is there.
 
+Each tile is looked up after loading: with a full disk the download stops
+and says so. Problems are told in a toast, the row says how far it is.
+
 The size is a guess: 20 kB per tile, from a preview image of the server,
 until 20 tiles are stored; then their mean. **Not checked with real tiles**
 ([tiles](tiles.md)).

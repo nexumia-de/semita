@@ -51,6 +51,8 @@ def test_other_servers_are_told_apart(server):
         return str(raised.value)
 
     assert problem("http://example.org") == "Use an address with https"
+    for broken in ("http://[", "https://[::1", "https://℀.com"):
+        assert problem(broken) == "This is not an address"
     assert "no c3nav map" in problem()  # 404
     server.api("map/settings/", {"anything": 1})
     assert "no c3nav map" in problem()  # no bounds

@@ -1,6 +1,7 @@
 """The preferences used like a person would."""
 # ruff: noqa: F811
 
+import threading
 import time
 
 import gi
@@ -9,8 +10,10 @@ import pytest
 gi.require_version("Adw", "1")
 from gi.repository import Adw  # noqa: E402
 
+from semita.api import Client  # noqa: E402
 from semita.offline import Phase  # noqa: E402
 from semita.settings import SettingsFile  # noqa: E402
+from semita.ui import server_page  # noqa: E402
 from semita.ui.options_page import OptionsPage  # noqa: E402
 from semita.ui.server_page import ServerPage  # noqa: E402
 from tests import recorded_server  # noqa: E402
@@ -129,3 +132,50 @@ def test_the_end_is_told_when_the_dialog_is_closed(user, dialog, monkeypatch):
 def test_a_closed_dialog_lets_go_of_its_content(user, dialog):
     dialog.close()
     until(lambda: not inside(dialog, Adw.SwitchRow))
+
+
+def test_going_back_during_the_check_keeps_the_server(user, dialog, monkeypatch):
+    go, checked = threading.Event(), []
+
+    def slow(_text):
+        go.wait(5)
+        checked.append(True)
+        return Client(user.window.client.server)
+
+    monkeypatch.setattr(server_page, "checked_client", slow)
+    dialog.server_row.emit("activated")
+    page = subpage(dialog, ServerPage)
+    old = user.window.client
+    page._check("https://example.org")
+    dialog.pop_subpage()
+    until(lambda: page._asked is None)
+    go.set()
+    until(lambda: checked)
+    end = time.monotonic() + 0.3
+    until(lambda: time.monotonic() > end)
+    assert user.window.client is old
+
+
+def test_a_problem_of_the_download_is_a_toast(user, dialog, monkeypatch):
+    group, toasts = dialog.offline, []
+    group._add_toast = toasts.append
+    monkeypatch.setattr(user.window.client.caches[1], "put", lambda *_: None)
+    monkeypatch.setattr(user.window.client, "has_tile", lambda *_: False)
+    group.button.emit("clicked")
+    until(lambda: toasts)
+    assert toasts[0].get_title() == "No room to store the offline map"
+    assert group.row.get_subtitle().startswith("Not complete")
+
+
+def test_a_new_download_ends_the_offer_to_undo(user, dialog):
+    group, toasts, gone = dialog.offline, [], []
+    until(lambda: group._stored)
+    group._add_toast = toasts.append
+    group.delete_button.emit("clicked")
+    until(lambda: toasts)
+    toasts[0].connect("dismissed", gone.append)
+    dialog.add_toast(toasts[0])
+    group.button.emit("clicked")
+    until(lambda: gone)
+    assert group._undo is None
+    group.button.emit("clicked")

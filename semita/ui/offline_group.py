@@ -31,8 +31,9 @@ class OfflineGroup(Adw.PreferencesGroup):
         self._plan = Plan.for_venue(window.venue) if window.venue else None
         self._stored = None  # (bytes of all, (tiles, their bytes)), None: not known yet
         self._undo = None  # the Record of what can still come back
+        self._toast = None  # offers it
         self._closed = False
-        self.button = Gtk.Button(valign=Gtk.Align.CENTER)
+        self.button = Gtk.Button(valign=Gtk.Align.CENTER, height_request=44)
         self.button.connect("clicked", self._pressed)
         self.row = Adw.ActionRow(
             title="Download Map for Offline Use", use_markup=False, subtitle_lines=3
@@ -45,7 +46,7 @@ class OfflineGroup(Adw.PreferencesGroup):
         self._bar_row = Adw.PreferencesRow(child=self.bar, activatable=False, title="Download")
         self.add(self._bar_row)
         # Not red: Undo brings everything back.
-        self.delete_button = Gtk.Button(label="Delete", valign=Gtk.Align.CENTER)
+        self.delete_button = Gtk.Button(label="Delete", valign=Gtk.Align.CENTER, height_request=44)
         self.delete_button.connect("clicked", self._delete)
         self.stored_row = Adw.ActionRow(title="Delete Offline Data", use_markup=False)
         self.stored_row.add_suffix(self.delete_button)
@@ -82,6 +83,9 @@ class OfflineGroup(Adw.PreferencesGroup):
     def _changed(self, download):
         if download.phase is not self._was:
             self._was = download.phase
+            if download.phase is Phase.FAILED:
+                problem = texts.problem(download.error)
+                self._add_toast(Adw.Toast(title=problem, use_markup=False))
             self._measure()
         self._show()
 
@@ -96,10 +100,9 @@ class OfflineGroup(Adw.PreferencesGroup):
             label, text = "Download", "Available once the map is loaded"
         elif not possible:
             label, text = "Download", "This map is too large"
-        elif self._download.phase is Phase.FAILED:
-            label, text = "Continue", f"{texts.problem(self._download.error)}, {_progress(record)}"
         elif record.partial:
-            label, text = "Continue", f"Not complete, {_progress(record)}"
+            what = "Update not complete" if record.updates else "Not complete"
+            label, text = "Continue", f"{what}, {_progress(record)}"
         elif record.complete:
             label, text = "Update", self._age(record)
         else:
@@ -145,13 +148,14 @@ class OfflineGroup(Adw.PreferencesGroup):
         tasks.run(self._storage.set_aside, partial(self._deleted, record))
 
     def _deleted(self, record, _result, _error):
-        if self._closed:
+        if self._closed or self._undo is not record:
             tasks.run(self._storage.drop)
             return
         self._measure()
         toast = Adw.Toast(title="Offline data deleted", button_label="Undo")
         toast.connect("button-clicked", self._bring_back, record)
         toast.connect("dismissed", self._dismissed, record)
+        self._toast = toast
         self._add_toast(toast)
 
     def _bring_back(self, _toast, record):
@@ -174,6 +178,9 @@ class OfflineGroup(Adw.PreferencesGroup):
     def _end_undo(self):
         if self._undo is not None:
             self._undo = None
+            toast, self._toast = self._toast, None
+            if toast is not None:
+                toast.dismiss()
             tasks.run(self._storage.drop)
 
 

@@ -36,6 +36,7 @@ strengths.
   (`data-ssids`), once per run of the app, and are kept on disk. Without
   them nothing is sent; the connected network is no substitute, as it may
   be the one at home ([behaviour](../positioning.md#privacy)).
-- Scans, positions and the session key are never logged or stored.
+- Scans, positions and the session key are never logged or stored, nor a
+  map view that shows a position ([rule](../ui-structure.md#own-position)).
 - Without NetworkManager, permission or position the app says so and
   offers to choose the start on the map.

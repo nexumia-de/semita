@@ -15,6 +15,7 @@ from semita.ui import positioning  # noqa: E402
 from semita.ui.plan_page import PlanPage  # noqa: E402
 from semita.ui.search_page import SearchPage  # noqa: E402
 from semita.ui.widgets import PlaceRow  # noqa: E402
+from semita.venue.state import StateFile  # noqa: E402
 from tests import recorded_server  # noqa: E402
 from tests.test_ui import inside, server, until, user  # noqa: E402, F401
 
@@ -174,15 +175,72 @@ def test_only_while_the_map_is_seen(user):
     until(lambda: seen[-1] is True)
 
 
-def test_the_view_is_not_kept_while_it_follows_the_user(user):
+def nothing(user):
+    pass
+
+
+def revoke(user):
+    user.window.positioning.allowed = False
+
+
+def other_level(user):
+    user.window.map.set_level(214)
+
+
+def small_drag(user):
+    view = user.window.map
+    view.emit("moved")
+    view.set_view(view.view.panned(40, 0))
+
+
+def walk_on(user):
+    small_drag(user)
+    locator(user).tell(State.LOCATED, fix=fix(user, x=700.0))
+
+
+@pytest.mark.parametrize("then", [nothing, revoke, other_level, small_drag, walk_on])
+@pytest.mark.parametrize("other_server", [False, True], ids=["close", "server"])
+def test_a_view_of_the_position_is_never_stored(user, then, other_server):
+    user.ready()
+    user.window.state.view = before = (2, 600.0, 300.0, 1.0)
+    allow(user)
+    locator(user).tell(State.LOCATED, fix=fix(user))
+    user.do("locate")
+    view = user.window.map
+    until(lambda: round(view.view.x) == 290 and view.motion._animation is None)
+    then(user)
+    address, state = user.window.client.server, user.window.state
+    if other_server:
+        user.window.open(Client(address, "en"))
+    else:
+        user.window.close()
+    assert state.view == StateFile(address).view == before
+
+
+def test_a_view_elsewhere_is_stored_again(user):
     user.ready()
     allow(user)
     locator(user).tell(State.LOCATED, fix=fix(user))
     user.do("locate")
-    until(lambda: round(user.window.map.view.x) == 290)
+    view = user.window.map
+    until(lambda: round(view.view.x) == 290 and view.motion._animation is None)
+    view.centre_on(600, 300)
+    until(lambda: round(view.view.x) == 600 and view.motion._animation is None)
     user.window.close()
-    kept = user.window.state.view
-    assert kept is None or round(kept[1]) != 290
+    assert round(user.window.state.view[1]) == 600
+
+
+def test_a_route_from_the_position_does_not_give_it_away(user):
+    """The map shows its first step without following."""
+    user.ready()
+    user.window.state.view = before = (2, 600.0, 300.0, 1.0)
+    allow(user)
+    locator(user).tell(State.LOCATED, fix=fix(user))
+    user.window.map.fit((290, 210, 310, 220), 2)
+    until(lambda: user.window.map.motion._animation is None)
+    locator(user).tell(State.LOCATED, fix=fix(user, x=700.0))
+    user.window.close()
+    assert user.window.state.view == before
 
 
 def test_closing_the_window_stops_it(user):
