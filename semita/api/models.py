@@ -3,6 +3,7 @@ the app does not use are left out; unknown ones never matter. All lengths
 and coordinates are metres, y up."""
 
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
 # What map/locations/ may list; others are for a newer app.
 LISTED = frozenset(("level", "space", "area", "poi", "locationgroup", "dynamiclocation"))
@@ -170,7 +171,8 @@ class WebLink:
 
     @classmethod
     def parse(cls, data):
-        return cls(data["title"], data["url"])
+        """None for an address that is no web page: it is left out."""
+        return cls(data["title"], data["url"]) if is_web_address(data["url"]) else None
 
 
 @dataclass(frozen=True, slots=True)
@@ -205,6 +207,18 @@ class Updates:
     @classmethod
     def parse(cls, data):
         return cls(data["last_site_update"], data["last_map_update"])
+
+
+def is_web_address(url):
+    """Whether `url` may go to the browser: http or https with a host. Any
+    other scheme would start whatever app takes it."""
+    if not isinstance(url, str) or not url.isprintable() or " " in url:
+        return False
+    try:
+        parts = urlsplit(url)
+        return parts.scheme in ("http", "https") and bool(parts.hostname)
+    except ValueError:
+        return False
 
 
 def parse_levels(data):

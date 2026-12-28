@@ -121,6 +121,19 @@ def test_centre_on_and_fit(shown):
     assert bottom < 200 < 300 < top
 
 
+def test_reveal_moves_only_as_far_as_needed(shown):
+    shown.map.centre_on(400, 250, zoom=3)
+    shown.settle()
+    before = shown.map.view
+    shown.map.reveal(405, 255)
+    assert shown.map.motion._animation is None
+    shown.map.set_insets(bottom=100)
+    x, y = before.to_map(200, before.height - 10)
+    shown.map.reveal(x, y)
+    shown.settle()
+    assert shown.map.view.to_widget(x, y) == pytest.approx((200, before.height - 124))
+
+
 def test_centre_on_before_the_map_is_shown(app):
     window = Window(app)
     view = demo_map.map_view()

@@ -146,6 +146,8 @@ class TileLoader:
         except Exception as error:  # of the caller's client: any kind
             log.debug("no tile %s: %s", tile, error)
             with self._work:
+                if generation != self._generation:
+                    return  # about the map before reload(): ask again
                 if getattr(error, "status", None) in NEVER:
                     self._missing.add(tile)
                     return

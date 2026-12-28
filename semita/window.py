@@ -2,6 +2,7 @@
 
 import logging
 import time
+from functools import partial
 
 import gi
 
@@ -12,6 +13,7 @@ from phosh_toolkit import closing, tasks  # noqa: E402
 
 from semita import NAME, NIGHTLY  # noqa: E402
 from semita.api import address  # noqa: E402
+from semita.api.models import is_web_address  # noqa: E402
 from semita.ui import texts  # noqa: E402
 from semita.ui.map_page import MapPage  # noqa: E402
 from semita.ui.map_setup import current_view, make_map, same_map  # noqa: E402
@@ -109,10 +111,8 @@ class Window(Adw.ApplicationWindow):
         if self._loading is not None:
             self._loading.cancelled = True
         self.navigation.pop_to_tag("map")
-        if self.venue is not None:
-            self.places.close()
-            self.routes.clear()
-            self.routes.choices.clear()
+        self.places.close()
+        self.routes.reset()
         self.client = client
         self.venue = self.map_version = None
         self.state = StateFile(client.server)
@@ -150,11 +150,11 @@ class Window(Adw.ApplicationWindow):
             self.map_page.show_error(title, text)
             return
         self._tell_connection(error)
-        tasks.run(self.client.updates, self._updated)
+        tasks.run(self.client.updates, partial(self._updated, self.client))
 
-    def _updated(self, updates, error):
+    def _updated(self, client, updates, error):
         """New tiles when the map changed since the last look."""
-        if error is not None or self.map is None:
+        if client is not self.client or error is not None or self.map is None:
             return
         if self.map_version not in (None, updates.map):
             self.map.reload()
@@ -249,17 +249,29 @@ class Window(Adw.ApplicationWindow):
             PreferencesDialog(self).present(self)
 
     def toast(self, title, button=None, pressed=None):
+        """Returns the toast, to dismiss it when it no longer applies."""
         toast = Adw.Toast(title=title, use_markup=False)
         if button:
             toast.set_button_label(button)
             toast.connect("button-clicked", lambda *_: pressed())
-        self.toasts.add_toast(toast)
+        self.add_toast(toast)
+        return toast
+
+    def add_toast(self, toast):
+        """On the map page above the bar, which stays usable."""
+        on_map = self.navigation.get_visible_page() is self.map_page
+        (self.map_page.toasts if on_map else self.toasts).add_toast(toast)
 
     def copy(self, link):
         self.get_clipboard().set_content(Gdk.ContentProvider.new_for_value(link))
         self.toast("Link copied")
 
     def open_link(self, url):
+        """In the browser. Checked again here, where it leaves the app."""
+        if not is_web_address(url):
+            self.toast("The link cannot be opened")
+            return
+
         def opened(launcher, result):
             try:
                 launcher.launch_finish(result)

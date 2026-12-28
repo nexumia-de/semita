@@ -34,6 +34,7 @@ overlay.set_child(view); overlay.add_overlay(FloorSwitcher(view))
 | `centre_on(x, y, level=None, zoom=None)` | Flies there, also before the map is shown |
 | `follow(x, y, level, zoom=None)` | The same for a place that moves; does not emit `moved` |
 | `fit(bounds, level=None)` | Flies to an area |
+| `reveal(x, y)` | Moves just as far as needed to show a pin there |
 | `set_insets(top, right, bottom, left)` | Pixels a sheet covers; the next `centre_on` and `fit` avoid them |
 | `set_markers([Marker(level, x, y, kind)])` | `PLACE`, `ORIGIN`, `DESTINATION` |
 | `set_highlight(level, geojson)`, `set_highlight()` | Outline of a place, or none |

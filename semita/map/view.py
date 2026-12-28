@@ -27,6 +27,8 @@ from semita.map.viewport import Insets, Viewport  # noqa: E402
 PLACE_ZOOM = 3
 # Pixels a tap may miss a route line by.
 REACH = 22
+# Pixels reveal() keeps between a place and the edge.
+REVEAL = 24
 
 
 @dataclass(frozen=True)
@@ -173,6 +175,23 @@ class MapView(Adw.Bin):
             return view.fitting(bounds, self._insets, PLACE_ZOOM)
 
         self._go(target, target)
+
+    def reveal(self, x, y):
+        """Move just as far as needed to show the pin at a place whole and
+        clear of the insets."""
+        if self._at_start:
+            return
+        view = self.view
+        px, py = view.to_widget(x, y)
+        inset = self._insets
+        left, right = inset.left + REVEAL, view.width - inset.right - REVEAL
+        # The pin stands on its place.
+        top, bottom = inset.top + 2 * REVEAL, view.height - inset.bottom - REVEAL
+        dx = max(left - px, 0) + min(right - px, 0)
+        dy = max(top - py, 0) + min(bottom - py, 0)
+        if dx or dy:
+            self.emit("moved")
+            self.motion.fly(view, view.panned(dx, dy).clamped(self._bounds))
 
     def _go(self, at_start, target):
         if self._at_start:
