@@ -191,6 +191,24 @@ def test_a_reload_shows_the_old_tile_until_the_new_one_is_there(server):
     server.open.set()
 
 
+def test_an_outdated_404_does_not_mark_a_tile_as_missing(server):
+    server.errors["t0"] = NotFound()
+    server.open.clear()
+    load = make(server)
+    load.request(TILES[:1])
+    until(lambda: server.asked)
+    load.reload()
+    answer = server.fetch
+
+    def fetch(url, renew):
+        server.errors.clear()
+        return answer(url, renew)
+
+    load._fetch = fetch
+    server.open.set()
+    until(lambda: load.get(TILES[0]))
+
+
 def test_after_a_reload_every_tile_is_asked_for_past_the_cache_once(server):
     load = make(server)
     load.request(TILES[:1])

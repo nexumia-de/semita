@@ -52,7 +52,8 @@ unwrapped text and cuts off the second line.
    the spot matters, not the hall.
 3. Without network the smallest box that holds the point.
 
-A long press (secondary button) always takes the point.
+A long press (secondary button) always takes the point. The map only moves
+if the card would hide the pin (`MapView.reveal()`).
 
 # Routes
 
@@ -67,6 +68,12 @@ A long press (secondary button) always takes the point.
 - The options page is built from `options_form`, which only comes with a
   route: it is kept, and the row is insensitive until the first route.
   Chosen options are sent whole. Options the server refuses are dropped.
+
+# Links
+
+Only `http` and `https` addresses with a host are kept when the answer is
+parsed, and `Window.open_link()` checks again: any other scheme would start
+whatever app takes it, and the user sees only the server's title.
 
 # Kept per server
 

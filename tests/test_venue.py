@@ -151,6 +151,8 @@ def test_recent_places_without_points_and_people(file, venue, recorded):
     "account",
     [
         {"level": "x", "view": [1], "recent": 5, "options": [1], "form": [[1]]},
+        {"level": float("inf"), "view": [1, 2, 3], "form": [["mode", 5, [["a", 1]], "a"]]},
+        {"level": 2, "view": [1, float("nan"), 3], "options": {"mode": ["x"]}},
         {"level": None, "view": "abc", "recent": ["c:0:1:2"], "options": "x", "form": 3},
     ],
 )
@@ -159,3 +161,9 @@ def test_damaged_state_counts_as_none(file, account):
     file.write_text(json.dumps({"version": 1, "account": account}))
     state = StateFile(SERVER)
     assert (state.view, state.recent, state.options, state.form) == (None, [], None, ())
+
+
+def test_an_absurd_zoom_is_limited(file):
+    state = StateFile(SERVER)
+    state.view = (2, 1.0, 2.0, 1e9)
+    assert state.view == (2, 1, 2, 6)

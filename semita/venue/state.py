@@ -1,12 +1,15 @@
 """What the app remembers per server between two starts."""
 
 import logging
+import math
 from dataclasses import dataclass, field
 
 from phosh_toolkit.settings import JsonStore, app_dir
 
 from semita.api import address
 from semita.api.route import OptionField, RouteOptions
+from semita.map.tiles import MIN_ZOOM
+from semita.map.viewport import MAX_ZOOM
 
 log = logging.getLogger(__name__)
 
@@ -48,9 +51,12 @@ class StateFile:
         """(level, x, y, zoom) or None."""
         try:
             x, y, zoom = map(float, self.state.view)
-            return int(self.state.level), x, y, zoom
-        except (TypeError, ValueError):
+            level = int(self.state.level)
+        except (TypeError, ValueError, OverflowError):
             return None
+        if not all(map(math.isfinite, (x, y, zoom))):
+            return None
+        return level, x, y, min(MAX_ZOOM, max(MIN_ZOOM, zoom))
 
     @view.setter
     def view(self, value):
@@ -72,9 +78,13 @@ class StateFile:
     def options(self):
         """RouteOptions the user chose, or None for the server's."""
         try:
-            return RouteOptions.parse(self.state.options) if self.state.options else None
-        except (AttributeError, TypeError):
+            options = RouteOptions.parse(self.state.options) if self.state.options else None
+        except (AttributeError, TypeError, ValueError):
             return None
+        if options is None:
+            return None
+        chosen = (options.mode, options.walk_speed, options.restrictions)
+        return options if _texts(*chosen, *options.way_types.values()) else None
 
     @options.setter
     def options(self, value):
@@ -85,14 +95,23 @@ class StateFile:
     def form(self):
         """The OptionFields of the last route, for the options page."""
         try:
-            return tuple(
+            form = tuple(
                 OptionField(name, label, tuple((key, title) for key, title in choices), value)
                 for name, label, choices, value in self.state.form
             )
         except (TypeError, ValueError):
             return ()
+        good = all(
+            field.choices and _texts(field.name, field.label, field.value, *sum(field.choices, ()))
+            for field in form
+        )
+        return form if good else ()
 
     @form.setter
     def form(self, fields):
         self.state.form = [[f.name, f.label, [list(c) for c in f.choices], f.value] for f in fields]
         self.save()
+
+
+def _texts(*values):
+    return all(isinstance(value, str) for value in values)

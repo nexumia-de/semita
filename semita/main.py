@@ -59,7 +59,7 @@ class Application(Adw.Application):
     def do_activate(self):
         window = self.props.active_window or Window(self, Client(server_address()))
         window.present()
-        self.whats_new.announce(window.toasts.add_toast)
+        self.whats_new.announce(window.add_toast)
 
     def _on_about(self, *_):
         about_dialog(SOURCE_METAINFO).present(self.props.active_window)

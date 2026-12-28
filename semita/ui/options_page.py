@@ -30,7 +30,7 @@ class OptionsPage(Adw.NavigationPage):
         ):
             if fields:
                 page.add(self._group(title, fields))
-        reset = Gtk.Button(label="Use Default Options", hexpand=True)
+        reset = Gtk.Button(label="Use Default Options", hexpand=True, height_request=44)
         reset.connect("clicked", self._reset)
         # Rarely used: at the end of the page, not in a bar.
         last = Adw.PreferencesGroup()

@@ -1,6 +1,7 @@
 """The app used like a person would, with the recorded server."""
 
 import time
+from types import SimpleNamespace
 
 import gi
 import pytest
@@ -206,7 +207,7 @@ def test_a_place_during_a_route_and_ending_it(user):
     user.do("close-place")
     assert user.bar == "route"
     undone = []
-    user.window.toast = lambda _title, _button, undo: undone.append(undo)
+    user.window.toast = lambda _title, _button, undo: undone.append(undo) or Adw.Toast()
     user.do("next-step")
     user.do("end-route")
     assert (user.bar, routes.origin, user.window.map._overlays.route) == ("search", None, ())
@@ -322,6 +323,54 @@ def test_another_server_starts_anew(user):
     assert (user.bar, user.window.places.place) == ("search", None)
     assert not user.window.map._overlays.route
     other.stop()
+
+
+def test_nothing_of_the_old_server_comes_back(user):
+    user.ready()
+    user.route()
+    until(lambda: user.bar == "route")
+    window, routes, undone = user.window, user.window.routes, []
+    user.do("route")
+    user.on(PlanPage)
+    routes.edit_options()
+    user.on(OptionsPage)
+    assert routes._defaults
+    window.navigation.pop_to_tag("map")
+    window.toast = lambda _title, _button, undo: undone.append(undo) or Adw.Toast()
+    user.do("end-route")
+    old, other = window.client, recorded_server.serve()
+    window.open(Client(other.url, "en"))
+    assert (routes._defaults, routes.origin, routes._undo) == (None, None, None)
+    undone[0]()
+    window._updated(old, SimpleNamespace(map="old"), None)
+    user.ready()
+    undone[0]()
+    assert (routes.itinerary, window.map._overlays.route) == (None, ())
+    assert window._map_version != "old"
+    other.stop()
+
+
+def test_other_links_do_not_leave_the_app(user, monkeypatch):
+    opened, toasts = [], []
+    launcher = SimpleNamespace(launch=lambda *_: None)
+    monkeypatch.setattr(Gtk.UriLauncher, "new", lambda url: opened.append(url) or launcher)
+    user.window.toast = toasts.append
+    for url in ("file:///etc/passwd", "tel:110", "https://example.org/"):
+        user.window.open_link(url)
+    assert opened == ["https://example.org/"]
+    assert len(toasts) == 2
+
+
+def test_a_place_tapped_at_the_lower_edge_is_not_hidden(user):
+    user.ready()
+    view = user.window.map
+    view.centre_on(658.6, 300.13, 2, 3)
+    until(lambda: view.motion._animation is None)
+    view.set_view(view.view.panned(0, view.view.height / 2 - 4))
+    height = view.view.height
+    view.emit("tapped", 658.6, 300.13, 2)
+    until(lambda: view.view.height < height)
+    until(lambda: view.view.to_widget(658.6, 300.13)[1] <= view.view.height - 23)
 
 
 def test_a_changed_map_loads_new_tiles(user):

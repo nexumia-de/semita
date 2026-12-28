@@ -54,8 +54,7 @@ class Places:
             follow(partial(window.client.geometry, place.id), partial(self._outlined, asked))
         elif place.type == MOVING:
             tasks.run(window.client.moving_place, partial(self._found, asked), place.id)
-        if fly:
-            window.map_page.when_laid_out(partial(self._fly, asked))
+        window.map_page.when_laid_out(partial(self._fly if fly else self._reveal, asked))
 
     def close(self):
         self.place = self._asked = None
@@ -73,6 +72,14 @@ class Places:
         elif area := window.venue.area(place, window.map.level):
             level, bounds = area
             window.map.fit(bounds, level)
+
+    def _reveal(self, asked):
+        """A tapped place stays where it is, unless the card took the room
+        its pin needs."""
+        if asked is self._asked and len(markers := self.markers) == 1:
+            pin = markers[0]
+            if pin.level == self._window.map.level:
+                self._window.map.reveal(pin.x, pin.y)
 
     def _outlined(self, asked, geometry, _error, _final):
         """Without an outline the marker has to do."""

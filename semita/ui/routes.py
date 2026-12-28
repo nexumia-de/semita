@@ -32,6 +32,7 @@ class Routes:
         self._asked = None
         self._plan = None  # the open PlanPage
         self._defaults = None  # the server's RouteOptions
+        self._undo = None  # the toast that brings an ended route back
 
     # What the plan page shows
 
@@ -129,13 +130,15 @@ class Routes:
             self.find()
 
     def edit_options(self):
-        state = self._window.state
+        state, client = self._window.state, self._window.client
 
         def changed(options):
             state.options = options
             self._update()
 
         def show(defaults, error):
+            if client is not self._window.client:
+                return
             if error is not None:
                 log.debug("no default options: %s", error)
             self._defaults = defaults or self._defaults or RouteOptions()
@@ -146,7 +149,7 @@ class Routes:
         if self._defaults is not None:
             show(self._defaults, None)
         else:
-            tasks.run(self._window.client.route_options, show)
+            tasks.run(client.route_options, show)
 
     def show_steps(self, *_):
         if self.itinerary is None:
@@ -238,7 +241,11 @@ class Routes:
             return
         self.clear()
 
+        client = self._window.client
+
         def undo():
+            if client is not self._window.client:  # pressed while it left
+                return
             itinerary, step, self.origin, self.destination = old
             self._show(itinerary)
             if step:
@@ -246,7 +253,16 @@ class Routes:
                 self._update_step()
                 self._window.map_page.when_laid_out(partial(self.go_to, step))
 
-        self._window.toast("Route ended", "Undo", undo)
+        self._undo = self._window.toast("Route ended", "Undo", undo)
+
+    def reset(self):
+        """Another server: its options, places and map are others."""
+        if self._undo is not None:
+            self._undo.dismiss()
+        self._undo = self._plan = self._defaults = None
+        self.problem = ""
+        self.can_retry = False
+        self.clear()
 
     def clear(self):
         self.itinerary = self.origin = self.destination = self._asked = None
