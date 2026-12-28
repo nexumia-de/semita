@@ -21,17 +21,24 @@ def boottime():
 
 
 def dbm(strength):
-    """NetworkManager's percent as dBm, -100 to -40."""
+    """A scan's percent as dBm, -100 to -40."""
     return round(0.6 * min(max(strength, 0), 100) - 100)
+
+
+def connected_dbm(strength):
+    """The percent of the access point the phone is connected to as dBm.
+    NetworkManager overwrites it with the station's signal on another
+    scale, 30 to 100 for -90 to -20 dBm; below 30 it can only be a scan's."""
+    if strength < 30:
+        return dbm(strength)
+    return min(strength, 100) - 120
 
 
 @dataclass(frozen=True, slots=True)
 class Scan:
-    """What the phone hears: WifiPeers and the name of the network it is
-    connected to, or None."""
+    """What the phone hears, as WifiPeers."""
 
     peers: tuple = field(repr=False)
-    connected: str | None = field(default=None, repr=False)
 
     def of(self, names):
         """The peers of the networks with these `names`."""
@@ -46,10 +53,10 @@ def network_name(properties):
         return None
 
 
-def peer(properties, now):
+def peer(properties, now, connected=False):
     """The WifiPeer for the properties of an access point, or None if it
     is hidden, incomplete or was not heard for MAX_AGE. `now` is
-    boottime()."""
+    boottime(), `connected` whether the phone is connected to it."""
     name = network_name(properties)
     bssid = str(properties.get("HwAddress", "")).lower()
     strength = properties.get("Strength")
@@ -60,4 +67,5 @@ def peer(properties, now):
     if age > MAX_AGE:
         return None
     frequency = properties.get("Frequency") or None
-    return WifiPeer(bssid, name, dbm(strength), frequency, round(age * WALKING, 1))
+    rssi = connected_dbm(strength) if connected else dbm(strength)
+    return WifiPeer(bssid, name, rssi, frequency, round(age * WALKING, 1))
