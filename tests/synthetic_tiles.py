@@ -3,16 +3,11 @@ about the real map. Real tiles are 257x257 px (docs/tiles.md)."""
 
 import functools
 import re
-import struct
-import zlib
 
 from semita.api.fetch import Reply
+from tests.png import rgb_png
 
 SIZE = 257
-
-
-def _chunk(kind, data):
-    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
 
 
 @functools.lru_cache(64)
@@ -22,7 +17,7 @@ def tile_png(level, zoom, x, y, size=SIZE):
     fill = bytes((60 + level * 53 % 180, 60 + (x * 37 + zoom * 11) % 180, 60 + y * 41 % 180))
     rows = []
     for row in range(size):
-        line = bytearray(b"\0")  # filter type none
+        line = bytearray()
         for column in range(size):
             if row < 16 and column < 16:
                 line += b"\0\0\0"
@@ -31,13 +26,7 @@ def tile_png(level, zoom, x, y, size=SIZE):
             else:
                 line += fill
         rows.append(bytes(line))
-    header = struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)
-    return (
-        b"\x89PNG\r\n\x1a\n"
-        + _chunk(b"IHDR", header)
-        + _chunk(b"IDAT", zlib.compress(b"".join(rows)))
-        + _chunk(b"IEND", b"")
-    )
+    return rgb_png(rows, size)
 
 
 def tile_reply(url, _renew=False):

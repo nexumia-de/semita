@@ -7,6 +7,6 @@ Exec=semita
 Icon=de.nexumia.Semita
 Terminal=false
 Categories=GTK;Utility;Maps;
-Keywords=semita;map;indoor;navigation;route;room;event;congress;c3nav;
+Keywords=semita;map;indoor;navigation;route;room;floor;plan;event;congress;c3nav;
 StartupNotify=true
 X-Purism-FormFactor=Workstation;Mobile;

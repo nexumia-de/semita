@@ -247,11 +247,18 @@ def test_pinch_keeps_the_place_and_stops_at_the_limit(shown):
     assert shown.map.view.to_map(100, 210) == pytest.approx((x, y))
 
 
+def test_the_first_view_fits_also_after_a_resize(shown):
+    shown.window.set_default_size(700, 500)
+    until(lambda: shown.map.view.width > 500)
+    view = shown.map.view
+    assert view.zoom == pytest.approx(view.fitting((98, 126, 765, 420)).zoom)
+
+
 def test_a_resize_keeps_the_middle(shown):
     shown.map.centre_on(430, 250, zoom=3)
     shown.settle()
     shown.window.set_default_size(700, 500)
-    until(lambda: shown.map.view.width != 360)
+    until(lambda: shown.map.view.width > 500)
     assert (shown.map.view.x, shown.map.view.y) == (430, 250)
 
 

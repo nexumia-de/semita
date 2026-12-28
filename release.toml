@@ -3,15 +3,40 @@
 metainfo = "data/de.nexumia.Semita.metainfo.xml"
 version-files = ["meson.build", "semita/__init__.py"]
 
-# With the recorded answers in tests/ and synthetic tiles, without network
-# (semita/development.py).
+# An invented venue with an invented position, without network: no real map
+# data (semita/development.py, tests/demo_venue.py).
 [screenshots]
-env = { SEMITA_DEMO = "{root}/tests" }
+env = { SEMITA_DEMO = "{root}/tests", SEMITA_POSITION = "still" }
 expose = ["{root}/tests"]
 delay = 4
 
 # Taken by CI from the built Flatpak at 360x720 and 1000x700, light and
-# dark. Shots with map content need recorded data, never live data.
+# dark. The actions are those of docs/commands.md.
 [[screenshots.shot]]
-name = "main"
-caption = "Main window"
+name = "map"
+caption = "Every level of the building on one map, with your position"
+
+[[screenshots.shot]]
+name = "route"
+caption = "The way to a room, step by step over all levels"
+actions = ["app.show-route(('info-desk', 'room-4'))"]
+
+[[screenshots.shot]]
+name = "steps"
+caption = "All steps of a route at a glance"
+actions = ["app.show-route(('info-desk', 'room-4'))", "app.show-route-steps"]
+
+[[screenshots.shot]]
+name = "search"
+caption = "Places are found while you type, also without network"
+actions = ["app.search('room')"]
+
+[[screenshots.shot]]
+name = "place"
+caption = "A place on the map, one tap away from its route"
+actions = ["app.show-place('cafe')"]
+
+[[screenshots.shot]]
+name = "preferences"
+caption = "Position only if you agree, and the map for use without network"
+actions = ["app.preferences"]

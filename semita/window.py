@@ -12,8 +12,8 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 from phosh_toolkit import closing, tasks  # noqa: E402
 
 from semita import NAME, NIGHTLY  # noqa: E402
-from semita.api import address  # noqa: E402
 from semita.api.models import is_web_address  # noqa: E402
+from semita.development import server_name  # noqa: E402
 from semita.ui import texts  # noqa: E402
 from semita.ui.map_page import MapPage  # noqa: E402
 from semita.ui.map_setup import current_view, make_map, same_map  # noqa: E402
@@ -44,6 +44,7 @@ class Window(Adw.ApplicationWindow):
         self.client = self.venue = self.state = None
         self._loading = None
         self._loaded_at = 0
+        self._waiting = []  # calls of when_ready()
         self.map_version = None  # the server's last_map_update
         self.map_page = MapPage()
         # One navigation view per window; every further page is pushed onto it.
@@ -113,11 +114,12 @@ class Window(Adw.ApplicationWindow):
         self.navigation.pop_to_tag("map")
         self.places.close()
         self.routes.reset()
+        self._waiting = []
         self.client = client
         self.venue = self.map_version = None
         self.state = StateFile(client.server)
         self._enable_map(False)
-        self.map_page.title_widget.set_subtitle(address.host(client.server))
+        self.map_page.title_widget.set_subtitle(server_name(client.server))
         self.map_page.banner.set_revealed(False)
         self.map_page.show_loading()
         self.positioning.open(client)
@@ -141,6 +143,17 @@ class Window(Adw.ApplicationWindow):
         for page in self.navigation.get_navigation_stack():
             if isinstance(page, SearchPage):
                 page.venue_changed()
+        if venue.index is not None:
+            waiting, self._waiting = self._waiting, []
+            for call in waiting:
+                call()
+
+    def when_ready(self, call):
+        """Run `call` now, or once the places of this server are known."""
+        if self.venue is None or self.venue.index is None:
+            self._waiting.append(call)
+        else:
+            call()
 
     def _loaded(self, error):
         self._loaded_at = time.monotonic()

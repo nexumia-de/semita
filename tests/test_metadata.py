@@ -47,3 +47,20 @@ def test_one_toolkit_pin():
         assert found, path
         pins.add(found[0])
     assert len(pins) == 1
+
+
+def test_flatpak_permissions():
+    """A new one needs its line in docs/privacy.md."""
+    text = (ROOT / "de.nexumia.Semita.yml").read_text(encoding="utf-8")
+    block = text[text.index("finish-args:") : text.index("modules:")]
+    granted = re.findall(r"^  - (--\S+)$", block, re.MULTILINE)
+    assert granted == [
+        "--share=ipc",
+        "--socket=fallback-x11",
+        "--socket=wayland",
+        "--device=dri",
+        "--share=network",
+        "--system-talk-name=org.freedesktop.NetworkManager",
+    ]
+    explained = (ROOT / "docs/privacy.md").read_text(encoding="utf-8")
+    assert all(f"`{argument}`" in explained for argument in granted)

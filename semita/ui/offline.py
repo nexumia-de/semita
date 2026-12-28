@@ -32,7 +32,8 @@ class OfflineMap:
         if not ended or self.watched or download is not self.download:
             return
         if download.phase is Phase.FAILED:
-            full = download.error.kind == "storage"
+            # An unexpected exception has no kind.
+            full = getattr(download.error, "kind", None) == "storage"
             self._window.toast(
                 texts.problem(download.error) if full else "The offline map is not complete"
             )

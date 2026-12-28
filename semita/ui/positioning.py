@@ -8,7 +8,7 @@ import gi
 gi.require_version("Adw", "1")
 from gi.repository import Adw  # noqa: E402
 
-from semita.api import address  # noqa: E402
+from semita.development import is_played, server_name  # noqa: E402
 from semita.development import locator as make_locator  # noqa: E402
 from semita.map import Position  # noqa: E402
 from semita.position import State  # noqa: E402
@@ -24,7 +24,7 @@ def sent_text(server):
     """What leaves the device, for the question and the preferences."""
     return (
         "While the map is on the screen, the app sends what it hears of the event’s Wi-Fi "
-        f"access points to {address.host(server)}: their addresses, names, frequencies and "
+        f"access points to {server_name(server)}: their addresses, names, frequencies and "
         "signal strengths, and how old each value is. Other networks are never sent, and the "
         "app stores no positions."
     )
@@ -37,6 +37,8 @@ class Positioning:
     def __init__(self, window):
         self._window = window
         self.locator = None
+        self._played = None  # the demo's switch, never saved; None: a real server
+        self._question = None  # the open dialog
         self.following = False
         self.own_place = OwnPlace()
         self._explain = False  # the user waits for an answer to a tap
@@ -57,13 +59,18 @@ class Positioning:
 
     def open(self, client):
         self.close()
+        if self._question is not None:
+            # It was about another server.
+            self._question.force_close()
+            self._question = None
+        self._played = True if is_played(client.server) else None
         self.own_place = OwnPlace()
         self.locator = make_locator(client)
         self.locator.connect("state-changed", self._state_changed)
         self.locator.connect("fix-changed", self._fix_changed)
         self.update_visible()
         self._update_button()
-        if self._window.state.locating:
+        if self.allowed:
             self.locator.start()
 
     def close(self):
@@ -87,11 +94,14 @@ class Positioning:
 
     @property
     def allowed(self):
-        return self._window.state.locating
+        return self._window.state.locating if self._played is None else self._played
 
     @allowed.setter
     def allowed(self, value):
-        self._window.state.locating = value
+        if self._played is None:
+            self._window.state.locating = value
+        else:
+            self._played = value
         if value:
             self.locator.start()
         else:
@@ -99,8 +109,10 @@ class Positioning:
             self.locator.stop()
 
     def _ask(self):
+        if self._question is not None:
+            return
         window = self._window
-        dialog = Adw.AlertDialog(
+        self._question = dialog = Adw.AlertDialog(
             heading="Show Your Position?",
             body=f"{sent_text(window.client.server)}\n\nYou can turn this off in the preferences.",
         )
@@ -111,7 +123,9 @@ class Positioning:
         dialog.set_close_response("cancel")
         client = window.client
 
-        def answered(_dialog, response):
+        def answered(dialog, response):
+            if dialog is self._question:
+                self._question = None
             if response == "allow" and client is window.client:
                 self.allowed = True
                 self.locate()

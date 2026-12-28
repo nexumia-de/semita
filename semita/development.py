@@ -4,20 +4,38 @@ import os
 import sys
 from pathlib import Path
 
+from semita.api import address
 from semita.position import Locator
+
+DEMO_NAME = "map.example.org"
+_demo_servers = set()  # addresses of the invented venue in this run
 
 
 def server_address(kept):
     """The server to start with: `kept` in the settings, unless
     SEMITA_SERVER names another one. With
     SEMITA_DEMO, the path of this repository's folder tests/, the app plays
-    the recorded answers itself and needs no network."""
+    the server of an invented venue itself and needs no network."""
     if folder := os.environ.get("SEMITA_DEMO"):
         sys.path.append(str(Path(folder).resolve().parent))
-        from tests.recorded_server import serve
+        from tests.demo_server import serve
 
-        return serve().url
+        url = serve().url
+        _demo_servers.add(url)
+        return url
     return os.environ.get("SEMITA_SERVER") or kept
+
+
+def server_name(server):
+    """What to call `server` on screen. The demo's port changes with each
+    start."""
+    return DEMO_NAME if server in _demo_servers else address.host(server)
+
+
+def is_played(server):
+    """Whether the position and the server are both invented, so that there
+    is nothing to agree to. Never true for a server chosen by the user."""
+    return server in _demo_servers and bool(os.environ.get("SEMITA_POSITION"))
 
 
 def tile_fetch(client):
