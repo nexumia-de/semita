@@ -5,7 +5,7 @@ try:
 except ImportError:  # run from the source tree, config.py is not built
     APP_ID = "de.nexumia.Semita"
     BUILD_LABEL = ""
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 # The nightly app is built from every push to main.
 NIGHTLY = APP_ID.endswith(".Devel")
 NAME = "Venue Map (Nightly)" if NIGHTLY else "Venue Map"
