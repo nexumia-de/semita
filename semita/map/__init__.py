@@ -1,7 +1,7 @@
 """The map widget (docs/map-widget.md)."""
 
 from semita.map.floor_switcher import FloorSwitcher
-from semita.map.overlays import DESTINATION, ORIGIN, PLACE, Label, Marker, Position, RouteLine
+from semita.map.overlays import DESTINATION, ORIGIN, PLACE, Label, Marker, Position, RouteLine, Spot
 from semita.map.view import Level, MapView
 
 __all__ = [
@@ -15,4 +15,5 @@ __all__ = [
     "Marker",
     "Position",
     "RouteLine",
+    "Spot",
 ]

@@ -10,6 +10,8 @@ def install(app):
     for name, kind, call in (
         ("search", "s", _search),
         ("show-place", "s", _show_place),
+        ("categories", None, _categories),
+        ("show-categories", "as", _show_categories),
         ("show-route", "(ss)", _show_route),
         ("show-route-steps", None, _show_steps),
         ("locate", None, _locate),
@@ -38,6 +40,21 @@ def _show_place(window, name):
     if place := _place(window, name):
         window.navigation.pop_to_tag("map")
         window.places.choose(place)
+
+
+def _categories(window):
+    window.navigation.pop_to_tag("map")
+    window.filters.open_page()
+
+
+def _show_categories(window, *names):
+    known = {
+        name: group for group in window.venue.categories for name in (group.slug, str(group.id))
+    }
+    found = [known[name] for name in names if name in known]
+    if len(found) < len(names):
+        window.toast("This category is not on the map")
+    window.filters.choose(found)
 
 
 def _show_route(window, start, goal):

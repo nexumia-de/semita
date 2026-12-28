@@ -35,6 +35,12 @@ def for_place(place):
     return _PLACES.get(place.icon, PLACE)
 
 
+def for_spot(place):
+    """For a small disc on the map; None where only the common pin is
+    left, which says nothing there."""
+    return _PLACES.get(place.icon)
+
+
 def for_step(name):
     """`name`: "done", "more_vert", "stairs-up.svg" …"""
     return _STEPS.get(name.split(".")[0].split("-")[0], STEP)

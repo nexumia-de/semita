@@ -9,6 +9,7 @@ from phosh_toolkit import widgets as toolkit  # noqa: E402
 
 from semita import NAME  # noqa: E402
 from semita.map import FloorSwitcher  # noqa: E402
+from semita.ui.filter_chip import FilterChip  # noqa: E402
 from semita.ui.place_card import PlaceCard  # noqa: E402
 from semita.ui.route_card import RouteCard  # noqa: E402
 from semita.ui.widgets import bar, icon_button  # noqa: E402
@@ -21,7 +22,8 @@ TOAST = 64
 
 class MapPage(Adw.NavigationPage):
     """`map` is the MapView or None. `corner` is an empty box over the
-    map's lower left corner; positioning.py puts its button there."""
+    map's lower left corner; positioning.py puts its button there.
+    `filter_chip` is over its upper left one (filters.py)."""
 
     def __init__(self):
         super().__init__(title=NAME, tag="map")
@@ -38,6 +40,7 @@ class MapPage(Adw.NavigationPage):
             margin_start=12,
             margin_bottom=12,
         )
+        self.filter_chip = FilterChip()
         self._floors = None  # the FloorSwitcher
         self._toasts_shown = 0
         self.place_card = PlaceCard()
@@ -81,16 +84,23 @@ class MapPage(Adw.NavigationPage):
         self._show(page)
 
     def show_map(self, map_view):
-        if self.corner.get_parent():
-            self.corner.get_parent().remove_overlay(self.corner)
+        for kept in (self.corner, self.filter_chip):
+            if kept.get_parent():
+                kept.get_parent().remove_overlay(kept)
         overlay = Gtk.Overlay(child=map_view)
         self._floors = FloorSwitcher(map_view)
         overlay.add_overlay(self._floors)
         overlay.add_overlay(self.corner)
+        overlay.add_overlay(self.filter_chip)
         self._lift()
         self._show(overlay)
         self.map = map_view
         self._bottom.set_visible(True)
+
+    def mark_levels(self, levels, why=""):
+        """A dot on the level buttons of `levels` (FloorSwitcher.mark)."""
+        if self._floors is not None:
+            self._floors.mark(levels, why)
 
     def _show(self, content):
         self.map = None
@@ -161,6 +171,7 @@ def _search_bar():
     content.append(Gtk.Label(label="Search Places", xalign=0, hexpand=True))
     box = Gtk.Box(spacing=6)
     box.append(Gtk.Button(child=content, hexpand=True, action_name="win.search"))
+    box.append(icon_button("semita-categories-symbolic", "Categories", "win.categories"))
     box.append(icon_button("semita-route-symbolic", "Plan Route", "win.route"))
     return box
 

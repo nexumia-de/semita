@@ -83,7 +83,10 @@ def test_draws_everything_on_every_level(shown):
         shown.map.centre_on(400, 300, zoom=2)
         shown.settle()
         until(shown.loaded)
+    assert len(shown.map._spots.boxes(2)) == 2
+    assert shown.map._spots._icons["no-such-icon"] is None
     shown.map.set_route([])
+    shown.map.set_spots([])
     shown.map.set_markers([])
     shown.map.set_highlight()
     shown.map.set_position(None)
@@ -101,6 +104,12 @@ def test_floor_switcher_follows_and_sets_the_level(shown):
     assert buttons[216].get_active()
     assert not buttons[214].get_active()
     assert shown.map.view == before
+    switcher(shown.window).mark({214}, "has places shown")
+    assert buttons[214].has_css_class("semita-marked")
+    assert buttons[214].get_tooltip_text() == "Level 1, has places shown"
+    switcher(shown.window).mark(())
+    assert not buttons[214].has_css_class("semita-marked")
+    assert buttons[214].get_tooltip_text() == "Level 1"
     shown.map.set_level(419)  # a landing, not a main level
     assert shown.map.level == 216
     until(lambda: buttons[2].get_width())

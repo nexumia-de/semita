@@ -106,7 +106,11 @@ class Places:
     def _tapped(self, map_view, x, y, level):
         venue = self._window.venue
         view = map_view.view
-        if place := venue.nearest(level, x, y, view.zoom, REACH / view.scale):
+        reach = REACH / view.scale
+        # A spot of the filter is what the user sees there.
+        if place := self._window.filters.place_at(level, x, y, reach) or venue.nearest(
+            level, x, y, view.zoom, reach
+        ):
             self.choose(place, fly=False)
         else:
             self._ask(level, x, y, exact=False)

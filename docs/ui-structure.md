@@ -26,6 +26,7 @@ sources:
 | `ui/place_card.py`, `ui/route_card.py` | the bar below the map |
 | `ui/places.py` | `Places`: taps, the chosen place, its outline and details |
 | `ui/routes.py` | `Routes`: the ends, the request, the current step |
+| `ui/filters.py`, `ui/categories_page.py`, `ui/filter_chip.py` | `Filters`: the chosen categories and their spots; the page to choose them; what the map says about it |
 | `ui/search_page.py`, `details_page.py`, `plan_page.py`, `options_page.py`, `steps_page.py` | pushed pages |
 | `ui/positioning.py`, `ui/locate_button.py` | `Positioning`: consent, dot, following; the button |
 | `ui/route_choices.py` | the route options, for the route page and the preferences |
@@ -58,6 +59,29 @@ unwrapped text and cuts off the second line.
 
 A long press (secondary button) always takes the point. The map only moves
 if the card would hide the pin (`MapView.reveal()`).
+
+# Categories
+
+A category is a `locationgroup` with members, in the server's order of
+importance (`Venue.categories`). There are two uses, on purpose:
+
+- **Filter** (`Filters`, the funnel button in the search bar): any number
+  of categories; every place of them is a spot on the map, a disc with the
+  category's icon, until the filter is cleared. A tap on a spot chooses
+  that place, also at a zoom that shows no name there, and the filter
+  stays. The chip over the map names the category or their number, opens
+  the page and clears. Level buttons with spots get a dot. "Show on Map"
+  fits the spots of the shown level, or of the level with most of them.
+- **A category as a place** (search page): pins for its members and the
+  card, whose "Route To Here" lets the server pick the nearest one.
+
+A place in two chosen categories is one spot, with the icon of the one
+chosen first. Moving places have no point in the list and get no spot.
+The filter is not kept between two starts and ends with the server. A
+row of chips to scroll sideways, as phone map apps have it, was not
+built: at 360 px nothing scrolls horizontally
+([adaptive UI](../../phosh-toolkit/docs/adaptive-libadwaita.md)), and a
+server can have dozens of groups.
 
 # Routes
 

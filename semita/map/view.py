@@ -20,6 +20,7 @@ from semita.map.loader import TileLoader  # noqa: E402
 from semita.map.motion import Motion  # noqa: E402
 from semita.map.overlay_layer import OverlayLayer  # noqa: E402
 from semita.map.overlays import Outline  # noqa: E402
+from semita.map.spot_layer import SpotLayer  # noqa: E402
 from semita.map.tile_layer import TileLayer, decode  # noqa: E402
 from semita.map.viewport import Insets, Viewport  # noqa: E402
 
@@ -101,6 +102,7 @@ class MapView(Adw.Bin):
         self._tiles = TileLayer(self._loader, self._bounds)
         self._labels = LabelLayer(self)
         self._overlays = OverlayLayer()
+        self._spots = SpotLayer()
         self._swatches = self._add_swatches()
         self.motion = Motion(self)
         self._gestures = Gestures(self)
@@ -231,6 +233,11 @@ class MapView(Adw.Bin):
         self._overlays.markers = tuple(markers)
         self.queue_draw()
 
+    def set_spots(self, spots):
+        """overlays.Spot for each of many places shown at once."""
+        self._spots.set_spots(spots)
+        self.queue_draw()
+
     def set_route(self, lines):
         self._overlays.set_route(lines)
         self.queue_draw()
@@ -284,8 +291,9 @@ class MapView(Adw.Bin):
         palette = Palette(*(swatch.get_color() for swatch in self._swatches))
         self._tiles.draw(snapshot, view, level, surface.get_scale())
         self._overlays.draw_below_labels(snapshot, view, level, palette)
-        taken = self._overlays.marker_boxes(level)
+        taken = [*self._overlays.marker_boxes(level), *self._spots.boxes(level)]
         self._labels.draw(snapshot, view, level, palette, taken)
+        self._spots.draw(snapshot, view, level, palette)
         self._overlays.draw_above_labels(snapshot, view, level, palette)
 
 

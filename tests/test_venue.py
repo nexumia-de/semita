@@ -5,7 +5,15 @@ import json
 import pytest
 
 from semita.api import SearchIndex, address
-from semita.api.models import Bounds, Details, Location, Settings, parse_levels, parse_locations
+from semita.api.models import (
+    Bounds,
+    Details,
+    Location,
+    Point,
+    Settings,
+    parse_levels,
+    parse_locations,
+)
 from semita.api.route import RouteOptions, parse_answer
 from semita.venue.facts import shown_rows
 from semita.venue.state import RECENT, StateFile
@@ -49,6 +57,13 @@ def test_a_group_has_a_pin_per_known_member(venue):
     assert venue.area(group, 215) == (2, (240.71, 339.49, 240.71, 339.49))
     assert venue.markers(venue.by_id[2]) == []
     assert venue.area(venue.by_id[2], 2) is None
+
+
+def test_the_extent_of_points_is_on_one_level():
+    points = [Point(1, 0, 5), Point(2, 10, 0), Point(2, 30, 20), Point(2, 20, 40)]
+    assert Venue.extent(points, 1) == (1, (0, 5, 0, 5))
+    assert Venue.extent(points, 3) == (2, (10, 0, 30, 40))
+    assert Venue.extent([], 1) is None
 
 
 def test_the_area_of_a_place_is_its_box(venue):
