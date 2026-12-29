@@ -50,5 +50,12 @@
   background-image: radial-gradient(circle at 35px 9px, @accent_fg_color 3px, transparent 3.5px);
 }
 
-/* The way from an event of the schedule to the map: a target for a thumb. */
+/* The way from an event of the schedule to the map and its star: targets
+   for a thumb. */
 .semita-row-button { min-width: 44px; min-height: 44px; padding: 0; }
+
+/* A row that can be pulled to the left and the star that follows it, up to
+   the edges of the row; strong once letting go counts. */
+.semita-sliding { padding: 0; }
+.semita-slid { background-color: alpha(currentColor, 0.1); }
+.semita-slid.semita-strong { background-color: @accent_bg_color; color: @accent_fg_color; }

@@ -8,14 +8,16 @@ from gi.repository import Adw, Gtk, Pango  # noqa: E402
 from phosh_toolkit.headline import Headline  # noqa: E402
 
 from semita.ui import icons, times  # noqa: E402
+from semita.ui.star import StarButton  # noqa: E402
 from semita.ui.widgets import CONTENT_WIDTH, bar  # noqa: E402
 
 
 class EventPage(Adw.NavigationPage):
-    """`place`: where it is on the map, or None. `show_place(place)` leads
-    there, `open_link(url)` to the event's web page."""
+    """`favourite` and `toggle(event)` are those of an EventRow. `place`:
+    where it is on the map, or None. `show_place(place)` leads there,
+    `open_link(url)` to the event's web page."""
 
-    def __init__(self, event, place, show_place, open_link):
+    def __init__(self, event, favourite, toggle, place, show_place, open_link):
         super().__init__(title="Event")
         self.event = event
         head = Headline(48)
@@ -63,9 +65,18 @@ class EventPage(Adw.NavigationPage):
         )
         view = Adw.ToolbarView(content=scrolled, bottom_bar_style=Adw.ToolbarStyle.RAISED)
         view.add_top_bar(Adw.HeaderBar())
+        self.star = StarButton(event, favourite, toggle, "Favorite", hexpand=True)
+        buttons = Gtk.Box(spacing=6, homogeneous=True)
+        buttons.append(self.star)
         if place is not None:
             content = Adw.ButtonContent(icon_name=icons.PLACE, label="Show on Map")
             self.map_button = Gtk.Button(child=content, css_classes=["suggested-action"])
             self.map_button.connect("clicked", lambda *_: show_place(place))
-            view.add_bottom_bar(bar(self.map_button))
+            buttons.append(self.map_button)
+        view.add_bottom_bar(bar(buttons))
         self.set_child(view)
+
+    def show_favourite(self, event, favourite):
+        """`event` became a favourite or is none any more."""
+        if event.id == self.event.id:
+            self.star.show_favourite(favourite)

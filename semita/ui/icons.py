@@ -41,6 +41,11 @@ def for_spot(place):
     return _PLACES.get(place.icon)
 
 
+def star(favourite):
+    """Filled for what the user marked, else its outline."""
+    return "starred-symbolic" if favourite else "non-starred-symbolic"
+
+
 def for_step(name):
     """`name`: "done", "more_vert", "stairs-up.svg" …"""
     return _STEPS.get(name.split(".")[0].split("-")[0], STEP)

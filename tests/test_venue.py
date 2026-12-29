@@ -1,6 +1,7 @@
 """What the map shows of the recorded places, taps, details and state."""
 
 import json
+from types import SimpleNamespace
 
 import pytest
 
@@ -160,6 +161,37 @@ def test_recent_places_without_points_and_people(file, venue, recorded):
     assert state.recent[:2] == [3, 476]
     assert len(state.recent) == RECENT
     assert "c:0" not in file.read_text()
+
+
+def test_favourites_are_kept_by_id(file):
+    first, second = (SimpleNamespace(id=name, title="Talk") for name in ("a", "b"))
+    state = StateFile(SERVER)
+    for event, favourite in ((first, True), (second, True), (first, True), (first, False)):
+        state.mark(event, favourite)
+        assert (event.id in StateFile(SERVER).favourites) is favourite
+    state.mark(first, False)  # already none
+    assert json.loads(file.read_text())["account"]["favourites"] == ["b"]
+    assert StateFile("https://39c3.c3nav.de").favourites == []
+
+
+def test_a_state_from_before_the_favourites(file):
+    file.parent.mkdir(parents=True)
+    old = {"level": 2, "view": [1, 2, 3], "recent": [3, 476], "locating": True}
+    file.write_text(json.dumps({"version": 1, "account": old}))
+    state = StateFile(SERVER)
+    assert state.favourites == []
+    state.mark(SimpleNamespace(id="a"), True)
+    assert json.loads(file.read_text())["account"].items() >= (old | {"favourites": ["a"]}).items()
+
+
+@pytest.mark.parametrize("kept", [None, 5, "abc", {"a": 1}, [1, None, ["x"], {}]])
+def test_damaged_favourites_count_as_none(file, kept):
+    file.parent.mkdir(parents=True)
+    file.write_text(json.dumps({"version": 1, "account": {"recent": [3], "favourites": kept}}))
+    state = StateFile(SERVER)
+    assert (state.favourites, state.recent) == ([], [3])
+    state.mark(SimpleNamespace(id="a"), True)
+    assert StateFile(SERVER).favourites == ["a"]
 
 
 @pytest.mark.parametrize(

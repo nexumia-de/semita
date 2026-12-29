@@ -40,11 +40,11 @@ class EventList(Gtk.ListBox):
         """Show `rows` instead, from the top or with the one of `event` at
         the upper edge. `again`: they are newer data for what is shown. Then
         what the user sees stays where it is."""
-        focused = self.get_state_flags() & Gtk.StateFlags.FOCUS_WITHIN
+        focused = self._focused_row()
         if again and self.get_first_child() is not None:
             goal, distance = self._goal or self._at_edge()
             goal = _same(rows, goal)
-            focus = _same(rows, self.get_focus_child()) if focused else goal
+            focus = goal if focused is None else _same(rows, focused)
         else:
             # The first one has the page's margin above it: that is the top.
             goal, distance = next((row for row in rows[1:] if row.event is event), None), 0
@@ -55,9 +55,19 @@ class EventList(Gtk.ListBox):
         # The keyboard focus stays with its event, and comes in where the
         # list stands. GTK would take the first row and scroll there.
         self.set_focus_child(focus)
-        if focused and rows:
+        if focused is not None and rows:
             (focus or rows[0]).grab_focus()
         self._goal = goal, distance
+
+    def _focused_row(self):
+        """The one with the window's focus, or None. Not from FOCUS_WITHIN
+        or the focus child: GTK takes both away while another window is
+        active."""
+        root = self.get_root()
+        focus = root.get_focus() if root is not None else None
+        if focus is None or not focus.is_ancestor(self):
+            return None
+        return focus.get_ancestor(Gtk.ListBoxRow)
 
     def _at_edge(self):
         """The row at the upper edge and its distance from it. None at the

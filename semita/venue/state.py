@@ -27,6 +27,7 @@ class State:
     options: dict | None = None  # RouteOptions the user chose
     form: list = field(default_factory=list)  # OptionFields as lists
     locating: bool = False  # the user agreed to send Wi-Fi scans to this server
+    favourites: list = field(default_factory=list)  # ids of events in the schedule
 
 
 class StateFile:
@@ -74,6 +75,19 @@ class StateFile:
             others = [known for known in self.recent if known != place.id]
             self.state.recent = [place.id, *others][:RECENT]
             self.save()
+
+    @property
+    def favourites(self):
+        """Ids of the schedule's events the user marked, the last one last.
+        One that has gone from the schedule stays: it may come back."""
+        kept = self.state.favourites
+        return [i for i in kept if isinstance(i, str)] if isinstance(kept, list) else []
+
+    def mark(self, event, favourite):
+        """`event` is a favourite from now on, or no longer."""
+        others = [known for known in self.favourites if known != event.id]
+        self.state.favourites = [*others, event.id] if favourite else others
+        self.save()
 
     @property
     def options(self):
