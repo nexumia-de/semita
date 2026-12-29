@@ -140,7 +140,7 @@ def test_a_finger_that_moves_costs_no_layout(window):
     row = row_of(page)
     until(lambda: edge(page) == (NOW, 0))
     drag = pull(page, row, (-20, 0))
-    rest()
+    rest(page)
     done = []
     for phase in ("layout", "paint"):
         window.get_frame_clock().connect(phase, lambda *_, phase=phase: done.append(phase))
@@ -221,7 +221,7 @@ def test_marking_leaves_the_list_where_it_is(window):
     assert not row_of(page, SEEN).star.get_focus_on_click()
     row_of(page, SEEN).star.emit("clicked")
     swipe_by(page, row_of(page, BESIDE), (-100, 0))
-    rest()
+    rest(page)
     assert len(window.state.favourites) == 2
     assert set(drawn) == {(SEEN, -20)}
     assert window.get_focus() is focus
@@ -239,7 +239,7 @@ def test_newer_data_during_a_swipe(window, server):
     until(lambda: row._icon is None)
     assert row_of(page) is not row
     assert shown(row_of(page).star) == ON
-    rest()
+    rest(page)
     assert edge(page) == (NOW, 0)
 
 

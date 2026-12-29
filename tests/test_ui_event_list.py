@@ -83,8 +83,10 @@ def frames(window, page):
     return drawn
 
 
-def rest():
-    """GTK takes 0.2 s to scroll to a focus that has moved."""
+def rest(page):
+    """The rows have a size, and GTK has had the 0.2 s that it takes to
+    scroll to a focus that has moved."""
+    until(lambda: edge(page))
     end = time.monotonic() + 0.3
     until(lambda: time.monotonic() > end)
 
@@ -111,7 +113,7 @@ def test_no_frame_shows_it_elsewhere(window):
     page = opened(window)
     drawn = frames(window, page)
     until(lambda: drawn)
-    rest()
+    rest(page)
     assert set(drawn) == {(NOW, 0)}
     # The keys go on from there.
     assert window.get_focus().event.title == NOW
@@ -134,7 +136,7 @@ def test_the_first_start(window, monkeypatch):
     agenda._arrived(window.client, schedule, None, True)
     drawn.clear()
     until(lambda: drawn)
-    rest()
+    rest(page)
     assert set(drawn) == {(NOW, 0)}
     assert window.get_focus().event.title == NOW
 
@@ -144,7 +146,7 @@ def test_newer_data_before_the_first_frame(window):
     drawn = frames(window, page)
     window.agenda.venue_changed()
     until(lambda: drawn)
-    rest()
+    rest(page)
     assert set(drawn) == {(NOW, 0)}
 
 
@@ -161,7 +163,7 @@ def test_opened_again_it_is_at_the_time_of_then(window, monkeypatch):
     page = opened(window)
     until(lambda: edge(page) == (NOW, 0))
     scroll(page)
-    rest()
+    rest(page)
     assert edge(page) == (SEEN, -20)
     window.navigation.pop()
     monkeypatch.setenv("SEMITA_NOW", "12:35")
@@ -194,7 +196,7 @@ def test_after_the_event_at_the_top(window, server, monkeypatch):
     page = opened(window)
     place = page._scrolled.get_vadjustment()
     until(lambda: place.get_upper() > place.get_page_size() > 1)
-    rest()
+    rest(page)
     assert place.get_value() == 0
 
 
@@ -217,7 +219,7 @@ def test_newer_data_leaves_what_the_user_sees(window, server, change, there):
     assert top_of(window.get_focus(), page) > page._scrolled.get_height()
     drawn = frames(window, page)
     renew(window, server, change)
-    rest()
+    rest(page)
     assert set(drawn) <= {(SEEN, -20), (there, -20)}
     assert edge(page) == (there, -20)
     assert page._scrolled.get_vadjustment().get_value().is_integer()
@@ -232,7 +234,7 @@ def test_newer_data_behind_another_window(window, server):
     other.present()
     until(lambda: not window.is_active())
     renew(window, server)
-    rest()
+    rest(page)
     other.destroy()
     assert edge(page) == (NOW, 0)
     assert window.get_focus() in page.rows  # not on the back button
@@ -258,7 +260,7 @@ def test_back_from_an_event_it_is_where_it_was(window, server):
     renew(window, server)
     window.navigation.pop()
     until(lambda: page.rows[0].get_height())
-    rest()
+    rest(page)
     assert edge(page) == (SEEN, -20)
 
 
