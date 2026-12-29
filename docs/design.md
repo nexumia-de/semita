@@ -3,7 +3,7 @@ type: Concept
 title: Visual design
 description: Stock libadwaita with a raspberry accent, why that colour, the layout of the map page and the app's own icons.
 tags: [design, accent, layout]
-generated: { by: claude-code/2.1.358, at: 2026-12-28T02:30:00Z }
+generated: { by: claude-code/2.1.358, at: 2026-12-28T23:30:00Z }
 ---
 
 Semita follows the toolkit's
@@ -44,6 +44,9 @@ can be read on light and dark tiles in both styles.
 - The [schedule](schedule.md#pages-and-ways) is a list per day with the
   days as buttons in the bottom bar; the way to the map is a pin button
   of 44 px in each row. "Now" is a word and bold type, not a colour.
+  Beside the pin is the star of the [favourites](favourites.md), filled or
+  an outline; the accent colour is only behind the star of a swipe that
+  counts.
 - The search field is at the bottom, right above the on-screen keyboard.
 - While a toast is shown on the map, the buttons over the map move up.
 - "Delete Offline Data" is no red button: it can be undone.

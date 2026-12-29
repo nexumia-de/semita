@@ -12,6 +12,7 @@ from semita.schedule import current_day, current_event  # noqa: E402
 from semita.ui import texts, times  # noqa: E402
 from semita.ui.event_list import EventList  # noqa: E402
 from semita.ui.event_row import EventRow  # noqa: E402
+from semita.ui.swipe import LeftSwipe  # noqa: E402
 from semita.ui.widgets import CONTENT_WIDTH, bar  # noqa: E402
 
 # More days than this get a list to choose from instead of buttons.
@@ -61,6 +62,7 @@ class SchedulePage(Adw.NavigationPage):
                 margin_end=12,
             ),
         )
+        LeftSwipe(self._list, self._scrolled)
         self._chooser = Adw.Bin()
         self._bottom = bar(self._chooser)
         title = Adw.WindowTitle(title="Schedule", subtitle=place.title if place else "")
@@ -90,6 +92,13 @@ class SchedulePage(Adw.NavigationPage):
     def rows(self):
         """The EventRows shown."""
         return self._list.rows
+
+    def show_favourite(self, event, favourite):
+        """`event` became a favourite or is none any more. The rows stay the
+        same, and with them the place of the list."""
+        for row in self.rows:
+            if row.event.id == event.id:
+                row.star.show_favourite(favourite)
 
     # Days
 
@@ -149,11 +158,14 @@ class SchedulePage(Adw.NavigationPage):
         again = self._shown is not None and self._shown[1] == day
         self._shown = shown
         current = current_event(events, now) if events and day.holds(now) else None
-        self._list.fill([self._row(event, now) for event in events], current, again)
+        favourites = self._agenda.favourites
+        rows = [self._row(event, now, event.id in favourites) for event in events]
+        self._list.fill(rows, current, again)
         self._states.set_visible_child_name("events" if events else "nothing")
 
-    def _row(self, event, now):
+    def _row(self, event, now, favourite):
         place = self._agenda.place_of(event)
         if place is not None and self.place is not None and place.id == self.place.id:
             place = None  # the user comes from there
-        return EventRow(event, now, place, self._agenda.show_place)
+        agenda = self._agenda
+        return EventRow(event, now, favourite, agenda.toggle_favourite, place, agenda.show_place)

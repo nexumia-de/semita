@@ -4,7 +4,7 @@ title: Schedule of the event
 description: Where the schedule comes from, its format, how its rooms are found on the map (checked with 40C3), the package semita/schedule, the timeline pages, where a timeline opens and the ways between timeline and map.
 tags: [schedule, timeline, data, ui]
 resource: ../semita/schedule/
-generated: { by: claude-code/2.1.358, at: 2026-12-28T21:40:00Z }
+generated: { by: claude-code/2.1.358, at: 2026-12-29T00:15:00Z }
 verified: { by: claude-code/2.1.358, at: 2026-12-28T13:00:00Z }
 sources:
   - id: schedule
@@ -86,6 +86,7 @@ assembly are one place.
 | `ui/schedule_page.py`, `event_row.py` | the timeline |
 | `ui/event_list.py` | `EventList`: its rows, and where the list stands |
 | `ui/event_page.py` | one event |
+| `ui/star.py`, `swipe.py`, `sliding_row.py`, `scroller.py` | [favourites](favourites.md): the star button; when a drag on a row is a swipe; a row whose content moves aside; what GTK's scroller does with a finger that goes sideways |
 | `ui/times.py` | texts for times |
 
 The schedule is read with [`follow`](api-client.md): the copy on disk at
@@ -113,12 +114,15 @@ holds nothing about the user.
   Map" on the event's page go back to the map and choose the place, as a
   search does. From there "Route To Here" is one tap. Rooms that are not
   on the map have no pin.
+- **Favourites**: the star of a row or of the event's page, or a swipe of
+  the row to the left ([favourites](favourites.md)).
 - The line on the card is worked out when a place is chosen and when the
   schedule arrives, not by a clock.
 
 Tried on 2026-12-28 with the invented venue (`tests/demo_schedule.py`,
 today and tomorrow) at 360×720 and 1000×700, and with the live schedule
-of 40C3 on synthetic tiles: the 389 rows of its second day are made in 48 ms on the cloud host. Not verified: a phone.
+of 40C3 on synthetic tiles: the 391 rows of its second day are made in 0.2 s
+on the cloud host, 0.13 s of it without the star. Not verified: a phone.
 
 # Where the timeline opens
 

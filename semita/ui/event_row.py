@@ -6,29 +6,35 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk  # noqa: E402
 
 from semita.ui import icons, times  # noqa: E402
+from semita.ui.sliding_row import SlidingRow  # noqa: E402
+from semita.ui.star import StarButton  # noqa: E402
 from semita.ui.widgets import icon_button, text  # noqa: E402
 
 
-class EventRow(Gtk.ListBoxRow):
-    """`place`: where it is on the map, or None; `show_place(place)` runs
-    for the button that leads there, which is left out without it."""
+class EventRow(SlidingRow):
+    """`favourite`: whether the user marked it; `toggle(event)` runs for the
+    star and for a swipe to the left (swipe.py). `place`: where it is on the
+    map, or None; `show_place(place)` runs for the button that leads there,
+    which is left out without it."""
 
-    def __init__(self, event, now, place=None, show_place=None):
+    def __init__(self, event, now, favourite, toggle, place=None, show_place=None):
         super().__init__(activatable=True)
         self.event = event
+        self.star = StarButton(event, favourite, toggle, css_classes=["flat", "semita-row-button"])
+        self._toggle = toggle
         start = Gtk.Label(label=times.clock(event.start), xalign=0, css_classes=["numeric"])
         end = Gtk.Label(
             label=times.clock(event.end), xalign=0, css_classes=["numeric", "caption", "dim-label"]
         )
-        when = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+        when = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, margin_end=6)
         when.append(start)
         when.append(end)
-        title = text(lines=2, label=event.title)
+        title = text(lines=3, label=event.title)
         where = text("caption", "dim-label", lines=2, label=_where(event, now))
         words = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, spacing=2)
         words.append(title)
         words.append(where)
-        content = Gtk.Box(spacing=12, margin_top=8, margin_bottom=8, margin_start=12, margin_end=6)
+        content = Gtk.Box(spacing=6, margin_top=10, margin_bottom=10, margin_start=14, margin_end=8)
         content.append(when)
         content.append(words)
         if event.runs_at(now):
@@ -42,9 +48,17 @@ class EventRow(Gtk.ListBoxRow):
             )
             button.connect("clicked", lambda *_: show_place(place))
             content.append(button)
-        else:
-            content.set_margin_end(12)
+        content.append(self.star)
         self.set_child(content)
+
+    def follow(self, distance, counts):
+        """Behind the row is the star as it will be when the finger lets go."""
+        self.slide(distance, icons.star(self.star.favourite != counts), counts)
+
+    def let_go(self, counts):
+        self.slide_back()
+        if counts:
+            self._toggle(self.event)
 
 
 def _where(event, now):

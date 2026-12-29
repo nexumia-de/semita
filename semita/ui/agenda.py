@@ -1,5 +1,5 @@
 """The event's schedule in the window: loading it, which place an event is
-at, what the card of a place says, and the pages."""
+at, the favourites, what the card of a place says, and the pages."""
 
 import logging
 from datetime import UTC
@@ -16,9 +16,9 @@ log = logging.getLogger(__name__)
 
 
 class Agenda:
-    """`window` has `client`, `venue`, `places`, `navigation`, `map_page`
-    and `open_link()`. `schedule` is None until it has arrived, `error` why
-    the last look at it failed."""
+    """`window` has `client`, `venue`, `state`, `places`, `navigation`,
+    `map_page` and `open_link()`. `schedule` is None until it has arrived,
+    `error` why the last look at it failed."""
 
     def __init__(self, window):
         self._window = window
@@ -128,6 +128,20 @@ class Agenda:
                 coming = times.coming(events, self.now()) or ("Schedule", None)
         self._window.map_page.place_card.show_coming(coming)
 
+    # Favourites
+
+    @property
+    def favourites(self):
+        """Ids of the events the user marked."""
+        return self._window.state.favourites
+
+    def toggle_favourite(self, event):
+        favourite = event.id not in self.favourites
+        self._window.state.mark(event, favourite)
+        for page in self._window.navigation.get_navigation_stack():
+            if isinstance(page, SchedulePage | EventPage):
+                page.show_favourite(event, favourite)
+
     # Pages
 
     def open_page(self, place=None):
@@ -142,9 +156,15 @@ class Agenda:
 
     def show_event(self, event):
         window = self._window
-        window.navigation.push(
-            EventPage(event, self.place_of(event), self.show_place, window.open_link)
+        page = EventPage(
+            event,
+            event.id in self.favourites,
+            self.toggle_favourite,
+            self.place_of(event),
+            self.show_place,
+            window.open_link,
         )
+        window.navigation.push(page)
 
     def show_place(self, place):
         """From the timeline over to the map."""

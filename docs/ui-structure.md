@@ -3,7 +3,7 @@ type: Concept
 title: Structure of the user interface
 description: Which class does what between the API client and the map, how the bar below the map and the pushed pages work, what a tap means, the own position, the preferences and what is remembered.
 tags: [ui, architecture, search, route, state]
-generated: { by: claude-code/2.1.358, at: 2026-12-28T06:00:00Z }
+generated: { by: claude-code/2.1.358, at: 2026-12-29T00:15:00Z }
 sources:
   - id: web
     resource: https://github.com/c3nav/c3nav/blob/2d51d31/src/c3nav/site/static/site/js/c3nav.js
@@ -29,6 +29,7 @@ sources:
 | `ui/filters.py`, `ui/categories_page.py`, `ui/filter_chip.py` | `Filters`: the chosen categories and their spots; the page to choose them; what the map says about it |
 | `ui/search_page.py`, `details_page.py`, `plan_page.py`, `options_page.py`, `steps_page.py` | pushed pages |
 | `ui/agenda.py`, `schedule_page.py`, `event_list.py`, `event_row.py`, `event_page.py`, `times.py` | `Agenda`: the event's [schedule](schedule.md), its timeline and what the place card says of it |
+| `ui/star.py`, `swipe.py`, `sliding_row.py`, `scroller.py` | marking an event as a [favourite](favourites.md) |
 | `ui/positioning.py`, `ui/locate_button.py` | `Positioning`: consent, dot, following; the button |
 | `ui/route_choices.py` | the route options, for the route page and the preferences |
 | `ui/preferences.py`, `ui/server_page.py`, `ui/offline_group.py` | the preferences |
@@ -110,9 +111,10 @@ whatever app takes it, and the user sees only the server's title.
 # Kept per server
 
 `$XDG_DATA_HOME/semita/<server>/state.json`: level and view, the last 8
-places, chosen route options, the last `options_form` and whether the
-position may be asked for. Never points on the map or moving places, which
-can be where a person is.
+places, chosen route options, the last `options_form`, whether the
+position may be asked for and the ids of the
+[favourites](favourites.md#what-is-kept) in the schedule. Never points on
+the map or moving places, which can be where a person is.
 
 # Fresh data
 

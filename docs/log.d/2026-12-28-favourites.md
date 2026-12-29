@@ -1,0 +1,3 @@
+* **Feature**: events of the schedule can be marked as [favourites](../favourites.md), with a star in each row and on the event's page or by a swipe to the left. The server's `state.json` keeps their ids.
+* **Decision**: a swipe counts from 80 px on, 64 of them seen, and goes against the swipe back. A row's title may take three lines, because the star needs room. No filter for favourites only.
+* **Finding**: GTK's scroller takes the first pixel of a finger for its direction, and after one that went sideways the next tap let the list glide away. The timeline corrects both ([how](../favourites.md#gtk-and-a-finger-that-goes-sideways)).

@@ -24,6 +24,7 @@ Change history: one file per entry in [log.d/](log.d/).
 
 * [Structure of the UI](ui-structure.md) - Classes between client and map, the bar and the pages, what a tap means, the own position, the preferences, what is remembered.
 * [Schedule of the event](schedule.md) - Source and format of the schedule, its rooms on the map, the timeline and the ways between timeline and map.
+* [Favourites in the schedule](favourites.md) - The star and the swipe to the left, when a drag counts, where the marks are kept, GTK and sideways touches.
 * [Map widget](map-widget.md) - Public API of `semita/map/`, its files, gestures, caches and what was tested how.
 * [API client](api-client.md) - The package `semita/api`: calls, threading rule, cache, errors, keys, search index.
 * [Offline maps](offline-maps.md) - The package `semita/offline`: which tiles, how a download runs and goes on, deleting with Undo.
